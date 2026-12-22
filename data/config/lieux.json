@@ -1,0 +1,56 @@
+{
+  "_note": "Libellés publics des codes de la base ADEME. Un code absent d'ici bloque la publication.",
+  "_noms_remplaces": "Noms publiés sans le nom d'un particulier. Clé : début du nom d'origine, en minuscules.",
+  "noms_remplaces": {"les bouchons du coeur de normandie": "Les Bouchons du Cœur de Normandie"},
+  "gestes": {
+    "reparer": {"nom": "Réparer", "famille": "reparer"},
+    "donner": {"nom": "Donner", "famille": "reemployer"},
+    "echanger": {"nom": "Échanger", "famille": "reemployer"},
+    "acheter": {"nom": "Acheter d'occasion", "famille": "reemployer"},
+    "revendre": {"nom": "Revendre", "famille": "reemployer"},
+    "emprunter": {"nom": "Emprunter", "famille": "reemployer"},
+    "preter": {"nom": "Prêter", "famille": "reemployer"},
+    "louer": {"nom": "Louer", "famille": "reemployer"},
+    "mettreenlocation": {"nom": "Mettre en location", "famille": "reemployer"},
+    "rapporter": {"nom": "Rapporter", "famille": "trier"},
+    "trier": {"nom": "Trier", "famille": "trier"}
+  },
+  "familles": {
+    "reparer": "Réparer",
+    "reemployer": "Donner, emprunter, acheter d'occasion",
+    "trier": "Trier et rapporter"
+  },
+  "types": {
+    "pav_public": "Point d'apport volontaire public",
+    "pav_prive": "Point de collecte privé",
+    "pav_ponctuel": "Collecte ponctuelle",
+    "commerce": "Commerce",
+    "artisan": "Artisan",
+    "collectivite": "Équipement public",
+    "decheterie": "Déchèterie",
+    "ess": "Association ou structure solidaire",
+    "plateforme_inertes": "Plateforme pour déchets inertes",
+    "acteur_digital": "Service en ligne"
+  },
+  "objets": {
+    "Verre": ["emballage_verre"],
+    "Emballages et papiers": ["emballage_carton", "autres_emballages_menagers", "bouteilles_plastique", "emballage_metal", "papiers_graphiques", "emballage_reemployable"],
+    "Textile et chaussures": ["vetement", "chaussures", "linge_de_maison", "maroquinerie", "bijou_et_montre"],
+    "Électrique et électronique": ["autre_equipement_electronique", "smartphone_tablette_et_console", "materiel_hifi_et_video", "petit_electromenager", "luminaire", "materiel_photo_et_cinema", "materiel_informatique", "ecran", "gros_electromenager_hors_refrigerant", "gros_electromenager_refrigerant", "abj_electrique", "instrument_musique_electrique", "panneaux_photovoltaiques"],
+    "Meubles et décoration": ["literie_elements_d_ameublement", "meuble", "sieges_elements_d_ameublement", "decoration", "accessoire_et_meuble_de_jardin", "decorations_textiles_elements_d_ameublement", "rembourres_d_assise_ou_de_couchage_elements_d_ameublement"],
+    "Vélo, sport et mobilité": ["velo", "materiel_de_sport_hors_velo", "jels_mobilite_electrique"],
+    "Livres, jeux et maison": ["livre", "jouet", "puericulture", "vaisselle", "poele_casserole", "cd_dvd_et_jeu_video", "instrument_de_musique"],
+    "Bricolage et jardin": ["outil_de_bricolage_et_jardinage", "abj_outillage_du_peintre_usage", "abj_thermique", "dechets_verts", "machines_et_appareils_motorises_thermiques"],
+    "Piles, pneus et produits dangereux": ["batteries_et_piles_portables", "pneu", "huiles_lubrifiantes", "produits_pyrotechniques", "batteries_de_mtl"],
+    "Santé": ["medicaments", "dasri", "lunettes_de_vue_aides_techniques", "materiel_medical"],
+    "Matériaux de chantier": [],
+    "Divers": ["bouchons_en_liege", "encombrants_menagers_divers", "cheveux"]
+  },
+  "objets_par_motif": {
+    "pmcb": "Matériaux de chantier",
+    "inertes": "Matériaux de chantier",
+    "chimiques": "Piles, pneus et produits dangereux",
+    "peintures": "Piles, pneus et produits dangereux",
+    "solvants": "Piles, pneus et produits dangereux"
+  }
+}

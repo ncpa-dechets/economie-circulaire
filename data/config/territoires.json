@@ -1,0 +1,11 @@
+{
+  "_note": "Territoires de comparaison : code acteur SINOE et SIREN de l'intercommunalité.",
+  "ncpa": {"nom": "NCPA", "siren": "200065563", "sinoe": 57815, "departement": "14", "nb_communes": 38},
+  "comparaison": [
+    {"nom": "Cœur Côte Fleurie", "siren": "241400415", "sinoe": 1877},
+    {"nom": "Honfleur-Beuzeville", "siren": "200066827", "sinoe": 57820},
+    {"nom": "Terre d'Auge", "siren": "241400878", "sinoe": 21275},
+    {"nom": "Cœur de Nacre", "siren": "241400860", "sinoe": 21289},
+    {"nom": "Lisieux Normandie", "siren": "200069532", "sinoe": 57814}
+  ]
+}

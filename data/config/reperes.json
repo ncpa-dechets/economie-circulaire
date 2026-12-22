@@ -1,0 +1,4 @@
+{
+  "_note": "Valeurs de référence publiées sans API : saisies ici une seule fois, avec leur source, puis lues par les scripts.",
+  "dma_normandie": {"annee": 2024, "kg_insee": 668, "kg_dgf": 619, "source": "OBDEC Normandie", "lien": "https://obdec-normandie.org/dechets-menagers-et-assimiles/production-de-dma"}
+}

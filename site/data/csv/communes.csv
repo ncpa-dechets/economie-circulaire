@@ -1,0 +1,39 @@
+﻿code;nom;pop;dgf;lieux;reparer;trier;sirene_reparation;reparateur_km;recyclerie_km;recyclerie_nom;recyclerie_ville
+14009;Amfreville;1422;1462;4;0;3;1;1,8;9,1;Aciades - la Chiffo;Hérouville-Saint-Clair
+14012;Angerville;185;194;3;0;3;0;1,1;5,8;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14024;Auberville;619;851;8;1;7;2;0,4;6,0;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14045;Basseneville;255;264;3;0;3;0;2,7;8,5;Ressourcerie l'Auguste;Périers-en-Auge
+14046;Bavent;1916;1952;13;1;11;0;0,8;7,9;Ressourcerie l'Auguste;Périers-en-Auge
+14231;Beaufour-Druval;460;534;2;0;2;1;5,5;11,3;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14070;Beuvron-en-Auge;207;263;2;0;2;1;5,0;10,5;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14110;Brucourt;130;151;1;0;1;1;3,1;3,1;Ressourcerie l'Auguste;Périers-en-Auge
+14106;Bréville-les-Monts;667;676;7;0;6;1;2,0;9,2;Aciades - la Chiffo;Hérouville-Saint-Clair
+14117;Cabourg;3761;12529;34;0;27;5;0,8;1,8;Ressourcerie l'Auguste;Périers-en-Auge
+14198;Cresseveuille;267;303;2;0;1;0;3,8;8,6;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14203;Cricqueville-en-Auge;187;217;0;0;0;0;1,6;4,6;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14225;Dives-sur-Mer;5288;7168;49;8;35;6;0,2;1,2;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14227;Douville-en-Auge;222;275;2;0;2;0;3,2;5,5;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14229;Dozulé;2266;2354;16;2;12;4;0,5;6,2;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14246;Escoville;932;935;3;0;3;2;1,2;7,4;La Broc'Eco - Boutique Habitat;Hérouville-Saint-Clair
+14306;Gonneville-en-Auge;396;424;4;0;4;0;1,1;6,5;Ressourcerie l'Auguste;Périers-en-Auge
+14305;Gonneville-sur-Mer;659;864;7;0;7;2;3,1;4,2;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14308;Goustranville;378;395;0;0;0;0;4,4;6,3;Ressourcerie l'Auguste;Périers-en-Auge
+14316;Grangues;294;358;1;0;1;0;2,5;3,1;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14329;Heuland;149;189;1;0;1;0;4,0;6,7;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14335;Hotot-en-Auge;290;343;1;0;1;0;3,1;12,6;Ressourcerie l'Auguste;Périers-en-Auge
+14338;Houlgate;1860;5911;15;0;14;3;2,0;3,1;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14328;Hérouvillette;1371;1384;5;2;3;3;0,4;7,0;Aciades - la Chiffo;Hérouville-Saint-Clair
+14409;Merville-Franceville-Plage;2268;3978;15;3;11;3;0,1;7,3;Ressourcerie l'Auguste;Périers-en-Auge
+14499;Petiville;567;585;2;0;1;0;1,5;6,3;Ressourcerie l'Auguste;Périers-en-Auge
+14524;Putot-en-Auge;316;348;4;0;4;0;2,6;6,7;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14494;Périers-en-Auge;125;146;8;2;6;0;2,0;2,5;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14530;Ranville;2101;2127;17;1;13;1;0,7;6,8;Aciades - la Chiffo;Hérouville-Saint-Clair
+14550;Rumesnil;88;105;1;0;1;0;5,5;11,5;Pays D'Auge Ressourcerie;Saint-Désir
+14598;Saint-Jouin;309;353;0;0;0;0;3,4;9,4;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14606;Saint-Léger-Dubosq;252;281;1;0;1;0;1,0;7,0;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14657;Saint-Samson;309;311;0;0;0;0;0,3;11,0;Ressourcerie l'Auguste;Périers-en-Auge
+14660;Saint-Vaast-en-Auge;127;155;1;0;1;0;3,1;7,1;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer
+14665;Sallenelles;291;314;1;0;1;0;2,4;9,0;Ressourcerie l'Auguste;Périers-en-Auge
+14698;Touffréville;396;403;5;0;5;0;1,4;8,0;Coop 5 pour 100;Caen
+14724;Varaville;1036;2005;9;1;6;2;3,2;3,9;Ressourcerie l'Auguste;Périers-en-Auge
+14743;Victot-en-Auge;151;188;2;0;2;0;3,5;13,8;Association Solidarite Travail Autonomie (ASTA);Dives-sur-Mer

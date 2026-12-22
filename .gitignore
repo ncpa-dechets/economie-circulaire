@@ -1,0 +1,10 @@
+# Restent sur le poste : documents de travail et archive contenant des SIRET et adresses
+docs/
+data/archives/
+# Téléchargements bruts, régénérés par scripts/collecter.py
+data/raw/
+__pycache__/
+*.pyc
+.venv/
+~$*
+.claude/

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatoire de l'économie circulaire — Normandie Cabourg Pays d'Auge</title>
+<meta name="description" content="Déchets, réemploi, réparation et tissu économique dans les 38 communes de Normandie Cabourg Pays d'Auge : carte des lieux et principaux indicateurs.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23B91E27'/%3E%3Ccircle cx='16' cy='16' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="entete-1">
+    <div class="marque"><span class="eyebrow">Normandie Cabourg Pays d'Auge · 38 communes</span><h1>Observatoire de l'économie circulaire</h1></div>
+    <span class="etat">Version de travail</span>
+  </div>
+  <nav class="onglets" aria-label="Pages">
+    <a href="#synthese">Synthèse</a><a href="#carte">Carte</a><a href="#dechets">Déchets</a><a href="#economie">Activités et emploi</a><a href="#methode">Données et méthode</a>
+  </nav>
+</header>
+<main id="contenu" tabindex="-1">
+<noscript><p class="card">Ce site a besoin de JavaScript pour afficher la carte et les graphiques. Les données restent téléchargeables dans le dossier data/csv.</p></noscript>
+
+<section class="page" id="p-synthese">
+  <h2>L'essentiel</h2>
+  <div class="grille g3" id="kpis"></div>
+  <div class="retenir"><h3>À retenir</h3><ul id="retenir"></ul></div>
+  <p class="note">La <b>population DGF</b> ajoute notamment un habitant par résidence secondaire. Sur un territoire touristique, elle rend les comparaisons plus justes, sans mesurer la fréquentation réelle.</p>
+</section>
+
+<section class="page pleine" id="p-carte">
+  <h2 class="masque">Carte des lieux et des communes</h2>
+  <div class="carto">
+    <aside class="panneau" aria-label="Réglages de la carte">
+      <div class="seg" role="group" aria-label="Contenu de la carte"><button type="button" data-mode="lieux" aria-pressed="true">Lieux</button><button type="button" data-mode="communes" aria-pressed="false">Communes</button></div>
+      <div id="regl-lieux">
+        <label>Rechercher<input type="search" id="f-texte" placeholder="Nom, adresse, commune…" autocomplete="off"></label>
+        <fieldset><legend>Que voulez-vous faire ?</legend><div id="f-familles"></div></fieldset>
+        <label>Type d'objet<select id="f-objet"><option value="">Tous les objets</option></select></label>
+        <label>Commune<select id="f-commune"><option value="">Toutes les communes</option></select></label>
+        <p class="compteur" id="compteur" aria-live="polite"></p>
+        <ul class="liste" id="liste"></ul>
+      </div>
+      <div id="regl-communes" hidden>
+        <label>Indicateur<select id="f-indicateur"></select></label>
+        <div id="legende-communes" class="echelle"></div>
+        <p class="note" id="note-indicateur"></p>
+        <div class="tableau" id="t-communes"></div>
+      </div>
+    </aside>
+    <div class="zone-carte"><div id="map" role="application" aria-label="Carte interactive"></div></div>
+  </div>
+</section>
+
+<section class="page" id="p-dechets">
+  <h2>Déchets ménagers et assimilés</h2>
+  <p class="chapeau" id="ch-dechets"></p>
+  <div class="grille g2">
+    <article class="card" id="g-serie"></article>
+    <article class="card" id="g-comparaison"></article>
+    <article class="card" id="g-destination"></article>
+    <article class="card" id="g-sites"></article>
+    <article class="card" id="g-flux"></article>
+    <article class="card" id="g-couts"></article>
+  </div>
+</section>
+
+<section class="page" id="p-economie">
+  <h2>Activités et emploi</h2>
+  <p class="chapeau" id="ch-economie"></p>
+  <article class="card" id="g-filieres"></article>
+  <h3 class="inter">Salariés du privé par filière</h3>
+  <div class="grille g3" id="g-emploi"></div>
+  <p class="note">Chaque graphique a sa propre échelle. Source : URSSAF, salariés du secteur privé en fin d'année. Les indépendants, nombreux dans la réparation, n'y figurent pas.</p>
+</section>
+
+<section class="page" id="p-methode">
+  <h2>Données et méthode</h2>
+  <div class="card"><h3>Sources</h3><div class="tableau" id="t-sources"></div></div>
+  <div class="card texte"><h3>Précautions de lecture</h3><ul id="precautions"></ul></div>
+  <div class="card texte"><h3>Télécharger les données</h3><p>Fichiers CSV, séparateur point-virgule, lisibles dans Excel.</p><ul id="csv"></ul></div>
+</section>
+</main>
+<footer><span id="pied"></span></footer>
+<div id="bulle" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js" integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
+<script src="data/donnees.js"></script>
+<script src="assets/graphiques.js"></script>
+<script src="assets/carte.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

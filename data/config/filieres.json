@@ -1,0 +1,15 @@
+{
+  "_note": "Filières définies par préfixes de codes NAF rév. 2. « sauf » retire des codes du regroupement.",
+  "filieres": [
+    {"id": "reparation", "nom": "Réparation de biens", "groupe": "Économie circulaire", "naf": ["95"]},
+    {"id": "vehicules", "nom": "Réparation de véhicules", "groupe": "Économie circulaire", "naf": ["45.20", "45.40"]},
+    {"id": "occasion", "nom": "Commerce d'occasion", "groupe": "Économie circulaire", "naf": ["47.79"]},
+    {"id": "location", "nom": "Location de biens", "groupe": "Économie circulaire", "naf": ["77.2", "77.31", "77.32", "77.33", "77.39"]},
+    {"id": "btp", "nom": "Bâtiment et travaux publics", "groupe": "Filières à enjeu", "naf": ["41", "42", "43"], "sauf": ["41.10"]},
+    {"id": "restauration", "nom": "Restauration", "groupe": "Filières à enjeu", "naf": ["56"]},
+    {"id": "hebergement", "nom": "Hébergement", "groupe": "Filières à enjeu", "naf": ["55"]},
+    {"id": "alimentaire", "nom": "Commerce alimentaire", "groupe": "Filières à enjeu", "naf": ["47.11", "47.2", "47.81"]},
+    {"id": "industrie", "nom": "Industrie", "groupe": "Filières à enjeu", "naf": ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"]},
+    {"id": "agriculture", "nom": "Agriculture et pêche", "groupe": "Filières à enjeu", "naf": ["01", "03"], "sans_emploi": "Le régime agricole n'est pas couvert par l'URSSAF"}
+  ]
+}

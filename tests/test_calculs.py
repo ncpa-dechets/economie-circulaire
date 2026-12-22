@@ -1,0 +1,100 @@
+"""Tests des calculs, sur des cas vérifiables à la main, et des contrôles eux-mêmes."""
+import contextlib
+import copy
+import io
+import sys
+import unittest
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "scripts"))
+import calculer as c  # noqa: E402
+import controler as k  # noqa: E402
+from commun import CONFIG, lire_json  # noqa: E402
+
+LIEUX = lire_json(CONFIG / "lieux.json")
+
+
+class Calculs(unittest.TestCase):
+    def test_distance(self):
+        self.assertAlmostEqual(c.distance_km(49, 0, 50, 0), 111.19, places=1)  # un degré de latitude
+        self.assertEqual(c.distance_km(49.2, -.1, 49.2, -.1), 0)
+
+    def test_ratio(self):
+        self.assertEqual(c.kg_par_habitant(35277.442, 31566), 1117.6)  # 2022, faux dans SINOE (569)
+        self.assertIsNone(c.kg_par_habitant(100, None))
+
+    def test_filieres(self):
+        btp = {"naf": ["41", "42", "43"], "sauf": ["41.10"]}
+        self.assertTrue(c.dans_filiere("43.21A", btp))
+        self.assertTrue(c.dans_filiere("4321A", btp))  # écriture de l'URSSAF
+        self.assertFalse(c.dans_filiere("41.10A", btp))
+        self.assertFalse(c.dans_filiere("14.31Z", btp))
+
+    def test_filieres_sans_recouvrement(self):
+        filieres = lire_json(CONFIG / "filieres.json")["filieres"]
+        for code in ("95.11Z", "45.20A", "47.79Z", "77.29Z", "43.21A", "56.10A", "55.30Z", "47.11B", "10.71C", "33.12Z", "01.43Z"):
+            self.assertEqual(sum(c.dans_filiere(code, f) for f in filieres), 1, code)
+
+    def test_famille(self):
+        self.assertEqual(c.famille_principale(["trier", "reparer"], LIEUX, "ess"), "reparer")
+        self.assertEqual(c.famille_principale(["trier", "donner"], LIEUX, "commerce"), "reemployer")
+        self.assertEqual(c.famille_principale(["trier", "donner"], LIEUX, "pav_public"), "trier")
+
+    def test_dans_sa_commune(self):
+        carre = {"type": "MultiPolygon", "coordinates": [[[[0, 49], [.1, 49], [.1, 49.1], [0, 49.1], [0, 49]]]]}
+        self.assertTrue(c.dans_sa_commune(49.05, .05, carre))
+        self.assertTrue(c.dans_sa_commune(48.995, 0, carre))  # 550 m au-delà d'un sommet
+        self.assertFalse(c.dans_sa_commune(46.6, -.25, carre))
+
+    def test_objets(self):
+        self.assertEqual(c.groupe_objet("emballage_verre", LIEUX), "Verre")
+        self.assertEqual(c.groupe_objet("bois_pmcb_produits", LIEUX), "Matériaux de chantier")
+        self.assertIsNone(c.groupe_objet("code_inconnu", LIEUX))
+
+    def test_noms(self):
+        self.assertEqual(c.nettoyer_nom("ATELIER DE LA PLAGE (ASTA)"), "Atelier de la Plage (ASTA)")
+        self.assertEqual(c.nettoyer_nom("L'ATELIER DE CLAIRE"), "L'Atelier de Claire")
+        self.assertEqual(c.nettoyer_nom("Ressourcerie l'Auguste"), "Ressourcerie l'Auguste")
+
+
+class Controles(unittest.TestCase):
+    """Un contrôle n'a de valeur que s'il échoue sur des données fausses."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.texte = (RACINE / k.CHEMIN).read_text(encoding="utf-8")
+        cls.donnees = k.charger(cls.texte)
+
+    def erreurs(self, modifier=lambda d: None, texte=None):
+        d = copy.deepcopy(self.donnees)
+        modifier(d)
+        k.erreurs = 0
+        with contextlib.redirect_stdout(io.StringIO()):
+            k.controler(d, texte or self.texte)
+        return k.erreurs
+
+    def test_donnees_du_site(self):
+        self.assertEqual(self.erreurs(), 0)
+
+    def test_detecte_les_anomalies(self):
+        cas = {
+            "commune manquante": lambda d: d["communes"].pop(),
+            "tonnage faux": lambda d: d["dechets"]["serie"][3].update(dma_t=60000),
+            "année manquante": lambda d: d["dechets"]["serie"].pop(4),
+            "lieu en double": lambda d: d["lieux"].append(d["lieux"][0]),
+            "lieu hors territoire": lambda d: d["lieux"][0].update(lat=44.0),
+            "code inconnu": lambda d: d["controle"]["libelles_inconnus"].update(x=1),
+        }
+        for nom, modifier in cas.items():
+            with self.subTest(nom):
+                self.assertGreater(self.erreurs(modifier), 0)
+
+    def test_detecte_les_donnees_personnelles(self):
+        for fuite in ("20006556300013", "02 31 00 00 00", "prenom.nom@exemple.fr"):
+            with self.subTest(fuite):
+                self.assertGreater(self.erreurs(texte=self.texte + fuite), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
