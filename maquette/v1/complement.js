@@ -1,0 +1,1 @@
+window.COLLECTES=[{"annee": 2017, "omr": 12034, "tri": 3300.0, "domicile": 2255.0, "decheterie": 14099, "total": 31688}, {"annee": 2025, "omr": 10282, "tri": 4231.8, "domicile": 603.2, "decheterie": 20614, "total": 35731}];
