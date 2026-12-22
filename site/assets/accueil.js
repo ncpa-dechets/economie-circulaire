@@ -26,8 +26,7 @@
   /* Carte de points, ou communes colorées par classes */
   function carte(h, { points, fiche, valeur, bornes, unite }) {
     if (!window.L) { h.textContent = "La carte n'a pas pu se charger."; return; }
-    const map = L.map(h, { zoomControl: false, scrollWheelZoom: false, minZoom: 8 }), toile = document.createElement("canvas");
-    L.control.zoom({ position: "topright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(map); map.attributionControl.setPrefix(false);
+    const { map, fond } = socle(h);
     const parCode = new Map(D.communes.map(c => [c.code, c])), classe = v => bornes.filter(b => v >= b).length - 1, teintes = bornes && bornes.map((_, i) => RAMPE[Math.round(i * (RAMPE.length - 1) / (bornes.length - 1))]);
     const texte = c => `${c.nom} : ${nb(valeur(c))} ${valeur(c) < 2 ? unite.replace(/s$/, "") : unite}`;
     const contours = L.geoJSON(D.contours, points ? { style: { color: "#566163", weight: 1, fill: false }, interactive: false } : {
@@ -35,7 +34,7 @@
       onEachFeature: (g, couche) => couche.bindTooltip(texte(parCode.get(g.properties.code_insee)).replace(/[<>&]/g, ""), { sticky: true }).on({ mouseover: () => couche.setStyle({ weight: 3, color: "#1B211F" }).bringToFront(), mouseout: () => couche.setStyle({ weight: 1, color: "#7B8463" }) }) });
     const cadrer = () => { if (!h.isConnected) return; map.invalidateSize(); map.fitBounds(contours.getBounds(), { padding: [6, 6], animate: false }); };
     cadrer();
-    if (window.maplibregl && L.maplibreGL && (toile.getContext("webgl2") || toile.getContext("webgl"))) L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/positron", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    fond();
     contours.addTo(map);
     for (const l of points || []) if (l.place) L.circleMarker([l.lat, l.lon], { radius: 7.5, color: "#fff", weight: 2, fillColor: l.couleur, fillOpacity: 1 })
       .bindPopup(() => el("div", {}, ...fiche(l).filter(Boolean).map((t, i) => el(i ? "p" : "b", {}, t)))).addTo(map);
@@ -79,7 +78,11 @@
     // La colonne « Ce que fait NCPA » apparaît dès qu'une piste de l'étape a un troisième texte dans etapes.js
     const faits = e.implique.some(p => p[2]);
     const redessins = [], cartes = [], voisine = (v, sens) => v ? el("a", { href: "#" + v.id }, el("small", {}, sens), el("b", {}, v.q)) : el("a", { href: "#accueil" }, el("small", {}, "Retour"), el("b", {}, "Les six étapes"));
-    m.append(el("section", { class: "large question" }, el("p", { class: "rang" }, `Étape ${i + 1} : ${e.nom.toLowerCase()}`), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse), niveau(e.savoir)),
+    const v = e.vitrine && vitrine(e.vitrine);
+    if (v) cartes.push(v.demarrer);
+    m.append(el("section", { class: "large question" + (v ? " courte" : "") }, el("p", { class: "rang" }, `Étape ${i + 1} : ${e.nom.toLowerCase()}`), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse), niveau(e.savoir)),
+      ...(v ? [el("section", { class: "ample" }, el("h2", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))),
+        el("p", {}, el("a", { href: "explorer.html#carte" }, "Chercher un lieu par nom, objet ou commune")))] : []),
       el("section", { class: "preuve" }, el("div", { class: "large" }, el("h2", {}, e.preuve.titre), ...figure(e.preuve, redessins, cartes))),
       ...e.blocs.map(b => el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
       el("div", { class: "large" }, el("aside", { class: "attention" }, el("h2", {}, e.attention[0]), el("p", {}, e.attention[1]))),
