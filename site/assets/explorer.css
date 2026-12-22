@@ -1,0 +1,34 @@
+/* « Explorer les données » : reprend l'en-tête, les titres, les bandes et la carte des étapes (accueil.css). */
+.page{display:none} .page.on{display:block}
+.question .reponse{max-width:58ch} .page>.question:not(.courte) .reponse{font-size:22px}
+.preuve .note,.bloc .note{margin-top:12px;font-size:15px} .page h2{font-size:24px;line-height:1.25;margin-bottom:4px}
+
+/* Grilles de graphiques et de chiffres : un filet, pas d'encadré */
+.grille{display:grid;gap:44px 48px} .g2{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:48px;padding-bottom:56px} .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grille>*{min-width:0;border-top:1px solid var(--trait);padding-top:18px} .preuve .grille{margin-top:24px} .preuve .grille>*{border-color:var(--vert)}
+.g3 h2{font-size:19px} .page .unite{margin-bottom:10px} .grille .seg{margin-bottom:12px} .grille .note{font-size:15px;margin-top:8px}
+details{font-size:16px} .tableau table{font-size:16px} .tableau th{font-size:15px} .preuve .tableau th{background:var(--vert-clair)}
+#g-filieres{padding-bottom:48px} #g-filieres .tableau,#t-sources{max-height:none} #g-filieres td,#t-sources td{padding:11px 9px} #g-filieres th:first-child,#g-filieres td:first-child,#t-sources th:first-child,#t-sources td:first-child{padding-left:0} #g-filieres td:first-child{font-weight:600}
+#t-sources th,#t-sources td{text-align:left}
+.kpis{padding-bottom:56px} .kpi p:first-child{font-weight:600} .kpi .val{font-size:46px;font-weight:600;line-height:1.1;margin:6px 0} .kpi .val small{font-size:17px;font-weight:400;color:var(--ardoise)} .kpi .cap{font-size:16px;color:var(--ardoise)}
+.retenir,.fichiers{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px} .retenir li{border-top:1px solid var(--vert);padding-top:12px} .fichiers{gap:10px 48px}
+.bloc{padding-top:8px;padding-bottom:48px} .preuve+.bloc{padding-top:48px} .bloc ul{margin:10px 0 0;padding-left:20px;max-width:80ch} .bloc li{margin:8px 0}
+
+/* Carte */
+.panneau{display:flex;flex-direction:column;min-width:0} .panneau>.seg{display:flex;margin-bottom:12px} .panneau>.seg button{flex:1}
+.panneau label{display:block;font-size:15px;font-weight:600;margin-top:12px} .panneau select,.panneau input{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #BDB8AB;border-radius:6px;background:var(--craie);font-weight:400;font-size:16px}
+.panneau .cats{gap:6px} .panneau .cat{padding:5px 12px 5px 8px;gap:10px} .panneau .cat small{display:none} .panneau .cat b{font-size:16px} .panneau .cat .nb{font-size:18px} .panneau .cat .rond{width:32px;height:32px}
+.vitrine #map{height:clamp(600px,78vh,800px)} .leaflet-control-layers{font-size:15px}
+#regl-communes{display:flex;flex-direction:column;flex:1;min-height:0} #regl-communes label{margin-top:0} #t-communes{flex:1 1 0;min-height:160px;max-height:none;margin-top:10px} #t-communes table{font-size:15px} .panneau .note{font-size:14px}
+.echelle{margin:12px 0 8px;font-size:15px} .echelle div{display:flex;align-items:center;gap:8px;padding:2px 0} .echelle i{width:26px;height:15px;border-radius:3px;flex:none;border:1px solid rgba(27,33,31,.15)}
+#resultats{margin-top:32px} .liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 28px;max-height:460px;overflow:auto;border-top:1px solid var(--trait)}
+.liste button{display:flex;gap:10px;align-items:center;width:100%;height:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);background:none;padding:9px 4px;cursor:pointer;font-size:16px;line-height:1.3} .liste button:hover{background:var(--vert-clair)} .liste .rond{width:28px;height:28px} .liste small{display:block;color:var(--ardoise);font-size:14px}
+.info-carte{padding:30px;color:var(--ardoise)}
+
+@media(max-width:1000px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){
+  .g2,.g3,.retenir,.fichiers{grid-template-columns:minmax(0,1fr)} .grille{gap:32px} .g2{padding-top:32px;padding-bottom:36px} .kpi .val{font-size:38px}
+  .onglets ol{overflow-x:auto;gap:14px;scrollbar-width:none} .onglets li,.onglets li.ici{flex:none;font-size:15px;padding-top:0} #map .leaflet-control-scale{display:none} .page>.question .reponse,.page>.question:not(.courte) .reponse{font-size:19px}
+  .vitrine #map{height:440px} #t-communes{flex:none;max-height:260px} .liste{max-height:380px} .panneau .cat b{font-size:15px} #g-filieres td,#g-filieres th{padding:9px 7px}
+}
+@media print{.onglets,#p-carte .vitrine{display:none}}

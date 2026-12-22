@@ -1,7 +1,5 @@
-/* Carte Leaflet : lieux de la base ADEME, ou communes colorées selon un indicateur. */
+/* Carte Leaflet : lieux de la base ADEME, ou communes colorées selon un indicateur. Fond, catégories et repères : voir vitrine.js. */
 "use strict";
-const COULEURS = { reparer: "#B91E27", reemployer: "#B8741A", trier: "#1E78B4" };
-const RAMPE = ["#CFE2F0", "#93BFDD", "#4E95C6", "#1E6CA3", "#0F4269"];
 const INDICATEURS = {
   recyclerie: { nom: "Distance à la recyclerie la plus proche", unite: "km", d: 1, v: c => c.recyclerie.km, plus: c => `${c.recyclerie.nom} (${c.recyclerie.ville})`,
     note: "Distance à vol d'oiseau depuis la mairie, recycleries voisines comprises. Le trajet réel est plus long." },
@@ -13,7 +11,7 @@ const INDICATEURS = {
 };
 
 const carte = {
-  mode: "lieux", marqueurs: new Map(), prete: false,
+  mode: "lieux", actif: TOUT, prete: false,
 
   ouvrir() {
     if (this.prete) { this.map?.invalidateSize(); return; }
@@ -23,39 +21,24 @@ const carte = {
       document.getElementById("map").append(el("p", { class: "info-carte" }, "La carte n'a pas pu se charger. La liste des lieux reste utilisable."));
       this.filtrer(); return;
     }
-    const map = this.map = L.map("map", { preferCanvas: false, zoomControl: false, minZoom: 9 });
-    L.control.zoom({ position: "topright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(map);
+    const { map, fond } = socle(document.getElementById("map"), { zoomSnap: .25 });
+    Object.assign(this, territoire(), { map, points: L.layerGroup() });
+    this.cadrer();
     L.control.scale({ imperial: false }).addTo(map);
-    map.attributionControl.setPrefix(false);
-    this.fonds();
-    this.contours = L.geoJSON(DONNEES.contours, { style: { color: "#566163", weight: 1, fill: false }, interactive: false }).addTo(map);
-    this.limites = this.contours.getBounds();
-    this.points = L.layerGroup().addTo(map);
-    map.fitBounds(this.limites, { padding: [12, 12] });
+    const plan = fond(), satellite = L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image%2Fjpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", { maxNativeZoom: 19, maxZoom: 20, attribution: "© IGN / Géoplateforme" });
+    L.control.layers({ ...(plan ? { Plan: plan } : {}), Satellite: satellite }, null, { position: "topleft", collapsed: false }).addTo(map);
+    // Sur la photo aérienne, ni voile ni teinte : seuls restent les contours, en clair
+    map.on("baselayerchange", e => { const photo = e.layer === satellite; this.voile.setStyle({ fillOpacity: photo ? 0 : .72 }); this.contours.setStyle({ color: photo ? "#fff" : "#7B8463", fillOpacity: photo ? 0 : .22 }); });
+    this.voile.addTo(map); this.contours.addTo(map); this.points.addTo(map);
+    this.couche = coucheLieux(map, this.points, true);
     this.filtrer();
-    requestAnimationFrame(() => { map.invalidateSize(); map.fitBounds(this.limites, { padding: [12, 12] }); });
-  },
-
-  fonds() {
-    const satellite = L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image%2Fjpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", { maxNativeZoom: 19, maxZoom: 20, attribution: "© IGN / Géoplateforme" });
-    const fonds = {};
-    const toile = document.createElement("canvas");
-    if (window.maplibregl && L.maplibreGL && (toile.getContext("webgl2") || toile.getContext("webgl"))) {
-      fonds.Plan = L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/positron", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
-      fonds.Plan.addTo(this.map);
-    }
-    fonds.Satellite = satellite;
-    L.control.layers(fonds, null, { position: "topright", collapsed: false }).addTo(this.map);
+    map.on("resize", e => { if (Math.abs(e.newSize.x - e.oldSize.x) > 40) this.cadrer(); });
+    requestAnimationFrame(() => { map.invalidateSize(); this.cadrer(); });
   },
 
   reglages() {
     const lib = DONNEES.libelles, $ = id => document.getElementById(id);
-    this.familles = new Set(Object.keys(lib.familles));
-    for (const [f, nom] of Object.entries(lib.familles)) {
-      const n = DONNEES.lieux.filter(l => l.famille === f).length;
-      const case_ = el("input", { type: "checkbox", checked: true, onchange: e => { e.target.checked ? this.familles.add(f) : this.familles.delete(f); this.filtrer(); } });
-      $("f-familles").append(el("label", {}, case_, el("i", { style: `background:${COULEURS[f]}` }), nom, el("span", {}, nb(n))));
-    }
+    $("f-familles").append(boutonsCategories(CATEGORIES, DONNEES.lieux, c => { this.actif = c; this.filtrer(); }));
     $("f-objet").append(...lib.objets.filter(o => DONNEES.lieux.some(l => l.objets.includes(o))).map(o => el("option", {}, o)));
     $("f-commune").append(...DONNEES.communes.map(c => el("option", { value: c.code }, c.nom)));
     $("f-indicateur").append(...Object.entries(INDICATEURS).map(([k, i]) => el("option", { value: k }, i.nom)));
@@ -68,58 +51,38 @@ const carte = {
   basculer(mode) {
     this.mode = mode;
     document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
-    document.getElementById("regl-lieux").hidden = mode !== "lieux";
+    for (const id of ["regl-lieux", "resultats"]) document.getElementById(id).hidden = mode !== "lieux";
     document.getElementById("regl-communes").hidden = mode !== "communes";
     this.map?.closePopup();
     if (mode === "communes") { if (this.map) this.map.removeLayer(this.points); this.colorer(); }
     else { this.aplats?.remove(); this.points?.addTo(this.map); this.filtrer(); }
-    this.map?.fitBounds(this.limites, { padding: [12, 12] });
+    this.cadrer();
   },
 
   cadrer(code) {
     if (!this.map) return;
     let b = this.limites;
     this.contours.eachLayer(c => { if (c.feature.properties.code_insee === code) b = c.getBounds(); });
-    this.map.fitBounds(b, { padding: [20, 20] });
+    this.map.fitBounds(b, { padding: [14, 14], animate: false });
   },
 
   filtrer() {
     const sansAccent = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), v = id => document.getElementById(id).value;
     const q = sansAccent(v("f-texte").trim()), objet = v("f-objet"), commune = v("f-commune");
-    const choix = DONNEES.lieux.filter(l => this.familles.has(l.famille) && (!objet || l.objets.includes(objet)) && (!commune || l.commune === commune)
+    const choix = DONNEES.lieux.filter(l => this.actif.test(l) && (!objet || l.objets.includes(objet)) && (!commune || l.commune === commune)
       && (!q || sansAccent([l.nom, l.adresse, l.ville, l.type].join(" ")).includes(q)));
     const horsCarte = choix.filter(l => !l.place).length;
     document.getElementById("compteur").textContent = choix.length ? `${nb(choix.length)} lieu${choix.length > 1 ? "x" : ""}` + (horsCarte ? `, dont ${horsCarte} non situé${horsCarte > 1 ? "s" : ""} sur la carte` : "") : "Aucun lieu ne correspond. Élargissez les filtres.";
-    const liste = document.getElementById("liste");
-    liste.replaceChildren(...choix.map(l => el("li", {}, el("button", { type: "button", onclick: () => this.montrer(l) }, l.nom, el("small", {}, [l.famille === "trier" && l.adresse ? l.adresse : l.type, l.ville].join(", ") + (l.place ? "" : " (position à vérifier)"))))));
-    if (!this.map) return;
-    this.points.clearLayers(); this.marqueurs.clear();
-    // Les réparateurs et le réemploi, plus rares, sont dessinés au-dessus des points de tri
-    const ordre = ["trier", "reemployer", "reparer"];
-    for (const l of [...choix].sort((a, b) => ordre.indexOf(a.famille) - ordre.indexOf(b.famille))) {
-      if (!l.place) continue;
-      const m = L.circleMarker([l.lat, l.lon], { radius: l.famille === "trier" ? 6 : 8, color: "#fff", weight: 2, fillColor: COULEURS[l.famille], fillOpacity: 1 });
-      m.bindPopup(() => this.fiche(l), { maxWidth: 290 }).bindTooltip(l.nom.replace(/[<>&]/g, ""));
-      m.addTo(this.points); this.marqueurs.set(l.id, m);
-    }
+    const liste = document.getElementById("liste"), rond = l => { const c = this.actif === TOUT ? categorie(l) : this.actif; return el("span", { class: "rond", style: `--c:${c.couleur}` }, icone(c.id)); };
+    liste.replaceChildren(...choix.map(l => el("li", {}, el("button", { type: "button", onclick: () => this.montrer(l) }, rond(l), el("span", {}, l.nom, el("small", {}, [l.famille === "trier" && l.adresse ? l.adresse : l.type, l.ville].join(", ") + (l.place ? "" : " (position à vérifier)")))))));
+    this.couche?.afficher(choix, this.actif);
   },
 
   montrer(l) {
-    const m = this.marqueurs.get(l.id);
-    if (!m) { if (this.map) L.popup().setLatLng(this.limites.getCenter()).setContent(this.fiche(l)).openOn(this.map); return; }
-    this.map.setView(m.getLatLng(), Math.max(this.map.getZoom(), 15), { animate: false });
-    m.openPopup();
-    if (innerWidth <= 850) document.getElementById("map").scrollIntoView({ block: "center" });
-  },
-
-  fiche(l) {
-    const gestes = DONNEES.libelles.gestes;
-    return el("div", {}, el("b", {}, l.nom), el("p", {}, l.type), el("p", {}, [l.adresse, l.ville].filter(Boolean).join(", ")),
-      el("p", {}, el("strong", {}, l.gestes.map(g => gestes[g].nom).join(", "))), l.objets.length ? el("p", {}, l.objets.join(", ")) : null,
-      l.bonus ? el("p", {}, "Propose le bonus réparation") : null,
-      l.place ? null : el("p", {}, "Position erronée dans la base ADEME : ce lieu n'est pas placé sur la carte."),
-      l.web ? el("p", {}, el("a", { href: l.web, target: "_blank", rel: "noopener" }, "Site internet")) : null,
-      l.maj ? el("p", { class: "note" }, `Fiche mise à jour le ${new Date(l.maj + "T12:00").toLocaleDateString("fr-FR")}`) : null);
+    if (!this.map) return;
+    if (l.place) { this.map.setView([l.lat, l.lon], Math.max(this.map.getZoom(), 16), { animate: false }); this.couche.marqueurs.get(l.id)?.openPopup(); }
+    else L.popup().setLatLng(this.limites.getCenter()).setContent(ficheLieu(l, true)).openOn(this.map);
+    document.getElementById("map").scrollIntoView({ block: "center" });
   },
 
   classes(valeurs, entier) {
@@ -142,11 +105,11 @@ const carte = {
     if (this.map) {
       this.aplats?.remove();
       this.aplats = L.geoJSON(DONNEES.contours, {
-        style: g => ({ color: "#fff", weight: 1.5, fillColor: k.couleur(ind.v(parCode.get(g.properties.code_insee))), fillOpacity: .82 }),
+        style: g => ({ color: "#7B8463", weight: 1, fillColor: k.couleur(ind.v(parCode.get(g.properties.code_insee))), fillOpacity: .88 }),
         onEachFeature: (g, couche) => {
           const c = parCode.get(g.properties.code_insee); couches.set(c.code, couche);
           couche.bindPopup(() => fiche(c)).bindTooltip(`${c.nom} : ${f(ind.v(c))}`, { sticky: true });
-          couche.on({ mouseover: () => couche.setStyle({ weight: 3, color: "#1B211F" }).bringToFront(), mouseout: () => couche.setStyle({ weight: 1.5, color: "#fff" }) });
+          couche.on({ mouseover: () => couche.setStyle({ weight: 3, color: "#1B211F" }).bringToFront(), mouseout: () => couche.setStyle({ weight: 1, color: "#7B8463" }) });
         }
       }).addTo(this.map);
     }

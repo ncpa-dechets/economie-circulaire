@@ -11,12 +11,15 @@
   const comp = D.dechets.comparaison, moi = comp[0], an = D.dechets.annee_comparaison;
   const ecartReg = k => (moi[k] / D.normandie["kg_" + k] - 1) * 100;
   const F = Object.fromEntries(D.economie.filieres.map(f => [f.id, f])), ansE = D.economie.annees;
+  $("ch-carte").textContent = `${nb(D.lieux.length)} lieux pour réparer, donner, emprunter, louer ou trier, et des indicateurs pour chacune des ${D.communes.length} communes.`;
   const reparateurs = D.lieux.filter(l => l.gestes.includes("reparer")).length;
   const loin = D.communes.filter(c => !c.recyclerie.ncpa);
 
+  // Mêmes couleurs que dans les étapes : NCPA en rouge, les barres simples en gris bleuté
+  const M = "#7C98A8";
   const carteGraphe = (id, titre, sous, dessiner, { legende, table, note, reglage } = {}) => {
     const hote = el("div");
-    $(id).replaceChildren(el("h3", {}, titre), el("p", { class: "sous" }, sous), ...(reglage ? [reglage] : []),
+    $(id).replaceChildren(el("h2", {}, titre), el("p", { class: "unite" }, sous), ...(reglage ? [reglage] : []),
       ...(legende ? [el("div", { class: "leg" }, ...legende.map(l => el("span", {}, el("i", { style: `background:${l.couleur}`, class: l.trait ? "trait" : null }), l.nom)))] : []),
       hote, ...(note ? [el("p", { class: "note" }, note)] : []), ...(table ? [el("details", {}, el("summary", {}, "Voir les chiffres"), el("div", { class: "tableau" }, table))] : []));
     dessiner(hote);
@@ -51,19 +54,19 @@
       const lgS = [{ nom: "Par habitant INSEE", couleur: R, valeurs: S.map(s => s.dma_insee) }, { nom: "Par habitant DGF", couleur: B, valeurs: S.map(s => s.dma_dgf) }];
       let base = "dgf", dessinComp;
       const seg = el("div", { class: "seg", role: "group", "aria-label": "Population de référence" }, ...[["dgf", "Habitant DGF"], ["insee", "Habitant INSEE"]].map(([k, n]) => el("button", { type: "button", "aria-pressed": String(k === base), onclick: e => { base = k; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); dessinComp(); } }, n)));
-      const traceComp = h => barres(h, { unite: "kg/hab", couleur: B, lignes: [...comp].sort((a, b) => b[base] - a[base]).map(c => ({ nom: c.nom, valeur: c[base], fort: c === moi, detail: [{ valeur: `${nb(c.dgf)} kg`, nom: "par habitant DGF" }, { valeur: `${nb(c.insee)} kg`, nom: "par habitant INSEE" }] })), reperes: [{ nom: "Normandie", valeur: D.normandie["kg_" + base] }] });
+      const traceComp = h => barres(h, { unite: "kg/hab", couleur: R, lignes: [...comp].sort((a, b) => b[base] - a[base]).map(c => ({ nom: c.nom, valeur: c[base], fort: c === moi, detail: [{ valeur: `${nb(c.dgf)} kg`, nom: "par habitant DGF" }, { valeur: `${nb(c.insee)} kg`, nom: "par habitant INSEE" }] })), reperes: [{ nom: "Normandie", valeur: D.normandie["kg_" + base] }] });
       const flux = D.dechets.flux.filter(f => f[a1] >= 10);
       dessinComp = carteGraphe("g-comparaison", `Comparaison avec les territoires voisins, ${an}`, "Kilogrammes par habitant, gravats compris", traceComp, { reglage: seg,
         note: `Repère national : ${nb(D.dechets.touristiques.mediane)} kg par habitant INSEE, médiane de ${D.dechets.touristiques.nombre} collectivités très touristiques. Repère normand : ${D.normandie.source}.`,
         table: tableau(["Territoire", "kg/hab DGF", "kg/hab INSEE"], [...comp.map(c => [c.nom, nb(c.dgf), nb(c.insee)]), ["Normandie", nb(D.normandie.kg_dgf), nb(D.normandie.kg_insee)]]) });
       return [dessinComp,
-        carteGraphe("g-serie", "Déchets ménagers et assimilés", "Kilogrammes par habitant, gravats compris", h => courbes(h, { annees: ans, series: lgS, unite: "kg", hauteur: 270 }), { legende: lgS.map(s => ({ ...s, trait: true })), note: "La population DGF n'est disponible qu'à partir de 2018 dans la source utilisée.",
+        carteGraphe("g-serie", "Quantités produites par habitant", "Kilogrammes par habitant, gravats compris", h => courbes(h, { annees: ans, series: lgS, unite: "kg", hauteur: 270 }), { legende: lgS.map(s => ({ ...s, trait: true })), note: "La population DGF n'est disponible qu'à partir de 2018 dans la source utilisée.",
           table: tableau(["Année", "Tonnes", "kg/hab INSEE", "kg/hab DGF", "Ordures résiduelles, kg/hab INSEE"], S.map(s => [s.annee, nb(s.dma_t), nb(s.dma_insee), nb(s.dma_dgf), nb(s.omr_insee)])) }),
         carteGraphe("g-destination", "Que deviennent les déchets ?", "Part des tonnages selon le premier traitement, en %", h => empile(h, { donnees: S, parts }), { legende: parts, note: "Le stockage comprend les déchets inertes, comme les gravats.",
           table: tableau(["Année", ...parts.map(p => p.nom + " (t)"), "Autre (t)"], S.map(s => [s.annee, ...parts.map(p => nb(s[p.cle])), nb(s.autre)])) }),
-        carteGraphe("g-sites", `Apports par déchèterie, ${a1}`, "Tonnes", h => barres(h, { unite: "t", couleur: B, lignes: D.dechets.sites.filter(s => s[a1] > 0).map(s => ({ nom: s.nom.replace("Périers-en-Auge, professionnels", "Périers (pro)"), valeur: s[a1] })) }), { note: "La déchèterie professionnelle de Périers-en-Auge n'est comptée à part que depuis 2019.",
+        carteGraphe("g-sites", `Apports par déchèterie, ${a1}`, "Tonnes", h => barres(h, { unite: "t", couleur: M, lignes: D.dechets.sites.filter(s => s[a1] > 0).map(s => ({ nom: s.nom.replace("Périers-en-Auge, professionnels", "Périers (pro)"), valeur: s[a1] })) }), { note: "La déchèterie professionnelle de Périers-en-Auge n'est comptée à part que depuis 2019.",
           table: tableau(["Déchèterie", ...aD], D.dechets.sites.map(s => [s.nom, ...aD.map(a => nb(s[a]))])) }),
-        carteGraphe("g-flux", `Ce qui est déposé en déchèterie, ${a1}`, "Tonnes, flux de plus de 10 tonnes", h => barres(h, { unite: "t", couleur: B, lignes: flux.map(f => ({ nom: f.nom === "DEEE" ? "Appareils électriques" : f.nom, valeur: f[a1], detail: [{ valeur: `${nb(f[a1])} t`, nom: `en ${a1}` }, { valeur: `${nb(f[a0])} t`, nom: `en ${a0}` }] })) }), { table: tableau(["Flux", ...aD], D.dechets.flux.map(f => [f.nom, ...aD.map(a => nb(f[a]))])), note: "Le détail n'est publié que pour les années d'enquête." }),
+        carteGraphe("g-flux", `Ce qui est déposé en déchèterie, ${a1}`, "Tonnes, flux de plus de 10 tonnes", h => barres(h, { unite: "t", couleur: M, lignes: flux.map(f => ({ nom: f.nom === "DEEE" ? "Appareils électriques" : f.nom, valeur: f[a1], detail: [{ valeur: `${nb(f[a1])} t`, nom: `en ${a1}` }, { valeur: `${nb(f[a0])} t`, nom: `en ${a0}` }] })) }), { table: tableau(["Flux", ...aD], D.dechets.flux.map(f => [f.nom, ...aD.map(a => nb(f[a]))])), note: "Le détail n'est publié que pour les années d'enquête." }),
         carteGraphe("g-couts", "Coût aidé du service", "Euros hors taxes par habitant INSEE", h => courbes(h, { annees: couts.map(c => c.annee), series: [{ nom: "Coût aidé", couleur: B, valeurs: couts.map(c => c.eur_insee) }], unite: "€", hauteur: 230 }), { note: `Coût restant à financer après les recettes et les aides. Dernière année disponible dans SINOE : ${couts.at(-1).annee}.`,
           table: tableau(["Année", "€/hab INSEE", "€/hab DGF", "€/tonne"], couts.map(c => [c.annee, nb(c.eur_insee), nb(c.eur_dgf), nb(c.eur_tonne)])) })];
     },
@@ -71,7 +74,7 @@
     economie() {
       $("ch-economie").textContent = `Le territoire compte ${nb(D.economie.etablissements_total)} établissements actifs, dont ${nb(D.economie.employeurs_total)} employeurs. Le secteur privé emploie ${nb(D.economie.salaries_total.at(-1))} salariés en ${ansE.at(-1)}, contre ${nb(D.economie.salaries_total[0])} en ${ansE[0]}.`;
       const [e0, e1] = [ansE[0], ansE.at(-1)];
-      $("g-filieres").replaceChildren(el("h3", {}, "Les filières suivies"), el("p", { class: "sous" }, `Établissements : SIRENE au ${date(D.sirene_au)}. Salariés : URSSAF, secteur privé.`),
+      $("g-filieres").replaceChildren(el("h2", {}, "Les filières suivies"), el("p", { class: "unite" }, `Établissements : SIRENE au ${date(D.sirene_au)}. Salariés : URSSAF, secteur privé.`),
         el("div", { class: "tableau" }, tableau(["Filière", "Établissements actifs", "dont employeurs", `Salariés ${e0}`, `Salariés ${e1}`, "Évolution"], D.economie.filieres.map(f => {
           const s = f.salaries; return [f.nom, nb(f.etablissements), nb(f.employeurs), s ? nb(s[0]) : "non couvert", s ? nb(s.at(-1)) : "non couvert", !s ? "–" : s[0] < 50 ? "effectif trop faible" : signe(evol(s[0], s.at(-1)))]; }))));
       const suivies = D.economie.filieres.filter(f => f.salaries);
@@ -114,10 +117,8 @@
   function afficher() {
     const p = ["synthese", "carte", "dechets", "economie", "methode"].find(x => "#" + x === location.hash) || "carte";
     document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
-    document.querySelectorAll(".onglets a").forEach(a => a.hash === "#" + p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    document.querySelector("footer").hidden = p === "carte";
+    document.querySelectorAll(".onglets a").forEach(a => { const ici = a.hash === "#" + p; a.parentNode.classList.toggle("ici", ici); ici ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); if (ici) a.parentNode.scrollIntoView({ block: "nearest", inline: "center" }); });
     bulle.cacher();
-    document.documentElement.style.setProperty("--entete", document.querySelector(".entete").offsetHeight + "px");
     if (p === "carte") carte.ouvrir();
     else traces[p] ? traces[p].forEach(f => f()) : traces[p] = pages[p]();
     scrollTo(0, 0);

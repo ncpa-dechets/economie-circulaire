@@ -1,7 +1,7 @@
 /* Accueil et modèle de page commun aux six étapes (contenu dans etapes.js). */
 "use strict";
 (() => {
-  const D = window.DONNEES, RAMPE = ["#EEF0E6", "#CDD4B4", "#A3AF82", "#74834F", "#434E2B"];
+  const D = window.DONNEES;
 
   /* La boucle : six arcs dont la couleur dit ce que l'on sait mesurer */
   function boucle(h) {

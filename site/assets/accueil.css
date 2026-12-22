@@ -74,7 +74,7 @@ a.q h3{color:var(--encre)} a.q:hover h3{color:var(--rouge)}
 
 /* Grande carte d'ouverture d'une étape (vitrine.js) */
 .question.courte{padding-top:36px;padding-bottom:28px}
-@media(min-width:1000px){.question.courte{max-width:1480px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:0 64px;align-items:end} .question.courte>*{grid-column:1;margin-bottom:0} .question.courte .reponse{grid-area:1/2/3/3;font-size:22px} .question.courte .niveau{margin-top:8px}}
+@media(min-width:1000px){.question.courte{max-width:1480px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-rows:1fr auto;gap:0 64px;align-items:end} .question.courte>*{grid-column:1;margin-bottom:0} .question.courte .reponse{grid-area:1/2/3/3;font-size:22px} .question.courte .niveau{margin-top:8px}}
 .ample{max-width:1480px;margin:0 auto;padding:0 28px 48px} .ample h2{font-size:24px;margin-bottom:14px}
 .vitrine{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:stretch} .vitrine .plan{height:clamp(500px,74vh,760px)}
 .cats{display:flex;flex-direction:column;gap:8px}

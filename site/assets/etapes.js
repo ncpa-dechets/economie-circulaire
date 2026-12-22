@@ -106,12 +106,7 @@ const ETAPES = (() => {
       mini: () => mini.lignes([["Réparation", rep.etablissements, T.fonce], ["Commerce d'occasion", F.occasion.etablissements, T.moyen], ["Recycleries", C.recycleries, T.moyen]]),
       reponse: `Oui, mais l'offre tient à de très petites entreprises : ${nb(rep.etablissements)} réparateurs, dont ${rep.employeurs} seulement emploient des salariés.`,
       vitrine: { titre: `${eviter.length} lieux pour réparer, donner, emprunter ou acheter d'occasion`, lieux: eviter,
-        categories: [
-          { id: "recyclerie", nom: "Recycleries", sous: "Donner et acheter d'occasion au même endroit", couleur: "#12876F", test: l => l.recyclerie },
-          { id: "reparer", nom: "Faire réparer", sous: "Appareils, vélos, meubles, vêtements", couleur: T.rouge, test: l => l.gestes.includes("reparer") },
-          { id: "livres", nom: "Emprunter un livre", sous: "Bibliothèques et boîtes à lire", couleur: "#2560A8", test: l => l.gestes.includes("emprunter") },
-          { id: "occasion", nom: "Donner ou acheter d'occasion", sous: "Vêtements, meubles, lunettes", couleur: "#C97A0A", test: l => l.gestes.includes("acheter") || l.gestes.includes("donner") && !l.gestes.includes("emprunter") },
-          { id: "louer", nom: "Louer", sous: "Vélos et matériel de sport", couleur: "#3A4446", test: l => l.gestes.includes("louer") }],
+        categories: CATEGORIES.filter(c => c.id !== "trier"),
         constats: [`${villes[0][0]} et ${villes[1][0]} réunissent ${pct((villes[0][1] + villes[1][1]) / eviter.length * 100)} des lieux. ${nc - servies} communes sur ${nc} n'en ont aucun.`,
           `Pour ${loin.length} communes, la recyclerie la plus proche est hors du territoire. ${maxi.nom} est la plus éloignée, à ${nb(maxi.recyclerie.km)} km à vol d'oiseau.`] },
       preuve: { titre: "Une offre proche de celle des voisins", unite: "Réparateurs de biens pour 10 000 habitants, hors automobile", choix: POPULATION,

@@ -79,11 +79,13 @@ function barres(hote, { lignes, unite = "", couleur = "#1E78B4", reperes = [], d
   const svg = el("svg", { class: "g", viewBox: `0 0 ${L} ${H}`, height: H, role: "group" });
   lignes.forEach((r, i) => {
     const y = haut + i * pas, w = Math.max(2, x(r.valeur)), ray = Math.min(4, w), c = r.fort === false ? "#9DB9CB" : couleur;
+    // L'étiquette passe à droite d'un repère qui la barrerait
+    const gene = reperes.map(p => g + x(p.valeur)).find(p => p > g + w && p < g + w + 44), tx = gene ? gene + 7 : g + w + 7;
     const nom = el("text", { x: g - 10, y: y + 20, "text-anchor": "end", class: r.fort ? "fort" : null }, r.nom);
     const barre = el("g", { class: "barre", tabindex: 0, role: "img", "aria-label": `${r.nom} : ${nb(r.valeur, decimales)} ${unite}` },
       el("rect", { class: "zone", x: 1, y: y + 1, width: L - 2, height: pas - 2 }), nom,
       el("path", { class: "m", fill: c, d: `M${g},${y + 7}h${w - ray}a${ray},${ray} 0 0 1 ${ray},${ray}v${18 - 2 * ray}a${ray},${ray} 0 0 1 ${-ray},${ray}h${-(w - ray)}z` }),
-      el("text", { x: g + w + 7, y: y + 20, class: "fort" }, nb(r.valeur, decimales)));
+      el("text", { x: tx, y: y + 20, class: "fort" }, nb(r.valeur, decimales)));
     svg.append(survol(barre, r.nom, r.detail || [{ valeur: `${nb(r.valeur, decimales)} ${unite}` }]));
   });
   reperes.forEach((r, i) => {
