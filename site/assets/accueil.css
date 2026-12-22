@@ -1,0 +1,73 @@
+/* Accueil et pages des étapes : reprend les couleurs de site.css, change l'échelle et le rythme. */
+body{background:var(--craie);font-size:18px;line-height:1.55}
+:root{--col:1120px;--pale:#A9BAC4}
+.tete{display:flex;align-items:center;gap:20px;padding:12px 28px;border-top:4px solid var(--rouge);border-bottom:1px solid var(--trait)}
+.tete .titre{color:var(--encre);text-decoration:none;font-weight:600;font-size:18px;line-height:1.25} .tete .explorer{margin-left:auto;font-size:16px} .tete .etat{margin-left:0}
+.large{max-width:var(--col);margin:0 auto;padding-left:28px;padding-right:28px}
+h1,h2,h3{text-wrap:balance}
+
+/* Accueil */
+.ouverture{background:var(--vert-clair);padding:56px 0 44px}
+.ouverture .large{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+.ouverture h1 span{display:block} .q>div:nth-child(2){align-self:start} .questions li:last-child{border-bottom:1px solid var(--trait)}
+.ouverture h1{font-size:42px;line-height:1.1;letter-spacing:-.01em;margin-bottom:20px} .ouverture p{max-width:46ch}
+.ouverture figure{margin:0} figcaption{font-size:15px;color:var(--ardoise)}
+.ouverture figcaption b{color:var(--encre)}
+.bouton{display:inline-block;margin-top:24px;background:var(--rouge);color:#fff;text-decoration:none;font-weight:600;padding:10px 20px;border-radius:6px} .bouton:hover{background:#96171E}
+.questions{padding-top:56px;padding-bottom:28px} .questions>h2{font-size:28px;margin-bottom:8px}
+.questions ol{list-style:none;margin:0;padding:0}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr) 300px;gap:0 20px;align-items:center;padding:26px 0;border-top:1px solid var(--trait);color:inherit;text-decoration:none}
+.q .n{font-size:26px;font-weight:600;color:var(--ardoise);align-self:start;line-height:1.3} .q h3{font-size:23px;line-height:1.3} .q p{color:var(--ardoise);max-width:54ch;margin-top:4px}
+a.q h3{color:var(--rouge)} a.q .n{color:var(--rouge)} a.q:hover h3{text-decoration:underline}
+.bientot{font-size:14px;font-weight:400;color:var(--ardoise);white-space:nowrap}
+.mini{font-size:14px;color:var(--ardoise)} .mini .l{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:3px 0} .mini .l b{color:var(--encre)} .mini .l i{grid-column:1/-1;display:block;height:9px;border-radius:0 4px 4px 0}
+.mini .bande{display:flex;gap:2px;height:22px;margin-bottom:6px} .mini .bande i{border-radius:2px}
+.mini .pts{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin-bottom:6px} .mini .pts i{aspect-ratio:1;border-radius:50%}
+.libre{padding-top:12px;padding-bottom:56px} .libre p{max-width:68ch}
+
+/* Fil des chapitres */
+.fil{border-bottom:1px solid var(--trait)} .fil ol{display:flex;gap:6px;list-style:none;margin:0 auto;padding:12px 28px;max-width:var(--col)} .fil li{flex:1;border-top:4px solid var(--trait);padding-top:6px;font-size:15px;line-height:1.3;color:var(--ardoise)} .fil li.ici{border-color:var(--rouge);color:var(--encre);font-weight:600}
+
+/* Chapitre */
+.question{padding-top:48px;padding-bottom:40px} .question .rang{color:var(--rouge);font-weight:600} .question h1{font-size:44px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 18px} .question .reponse{font-size:24px;line-height:1.4;max-width:42ch}
+.preuve{background:var(--vert-clair);padding:36px 0} .preuve svg.g text.fort{stroke:var(--vert-clair)}
+.preuve h2,.pourquoi h2{font-size:24px;margin-bottom:4px;line-height:1.25} .unite{font-size:16px;color:var(--ardoise);margin-bottom:16px}
+.pourquoi{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:start;padding-top:48px;padding-bottom:8px} .pourquoi p+p{margin-top:12px} .pourquoi .txt{max-width:48ch} .pourquoi h2{margin-bottom:12px} .pourquoi .unite{margin-bottom:8px}
+.attention{border-left:4px solid var(--ambre);padding:2px 0 2px 20px;margin-top:48px;max-width:75ch} .attention h2{font-size:20px;margin-bottom:4px}
+.suite{padding-top:56px} .suite h2{font-size:28px;margin-bottom:12px}
+.suite table{font-size:17px} .suite th,.suite td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;position:static} .suite th{font-size:15px} .suite td:first-child{font-weight:600;width:24%} .suite td:last-child{width:32%}
+.vide{border:1.5px dashed #9A958A;border-radius:6px;padding:8px 12px;color:var(--ardoise);font-size:16px}
+.methode{padding-top:36px} .methode details{font-size:16px;margin:0;border-top:1px solid var(--trait);padding:12px 0} .methode ul{max-width:80ch;padding-left:20px}
+.voisins{display:flex;justify-content:space-between;gap:20px;margin-top:20px;padding-top:24px;padding-bottom:56px} .voisins div{color:var(--ardoise)} .voisins b{display:block;color:var(--encre)}
+svg.g text{font-size:15px} svg.g text.gros{font-size:24px;font-weight:600;fill:var(--encre)}
+footer{max-width:var(--col);margin:0 auto}
+@media(max-width:850px){
+  body{font-size:17px} .large{padding-left:16px;padding-right:16px} .tete{padding:10px 16px;gap:8px 14px;flex-wrap:wrap} .tete .titre{flex:1 1 100%} .tete .explorer{margin-left:0} .tete .etat{margin-left:auto}
+  .ouverture{padding:32px 0} .ouverture .large,.pourquoi{grid-template-columns:minmax(0,1fr);gap:24px} .ouverture h1,.question h1{font-size:33px} .question{padding-top:28px;padding-bottom:28px} .question .reponse{font-size:21px}
+  .q{grid-template-columns:30px minmax(0,1fr);gap:12px 8px} .q .mini{grid-column:2} .questions{padding-top:36px}
+  .fil ol{padding:10px 16px} .fil li{font-size:0;padding:0} .fil li.ici{flex:4;font-size:15px;padding-top:6px}
+  .suite thead{display:none} .suite tr{display:block;border-bottom:1px solid var(--trait);padding:14px 0} .suite td,.suite td:first-child,.suite td:last-child{display:block;width:auto;border:0;padding:3px 0} .suite .vide{margin-top:8px}
+}
+@media print{.tete .explorer,.fil,.voisins,.bouton{display:none}}
+
+/* La boucle en six étapes */
+.ouverture{padding:44px 0 32px} .ouverture .large{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px}
+.boucle a{cursor:pointer} .boucle a:hover .nom{text-decoration:underline} .boucle .nom{font-size:19px;font-weight:600;fill:var(--encre)} .boucle a .nom{fill:var(--rouge)} .boucle .centre{font-size:19px;font-weight:600;fill:var(--encre)} .boucle .num{font-size:16px;font-weight:600}
+.savoir{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--ardoise);justify-content:center} .savoir i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:7px}
+.niveau{display:inline-block;font-size:14px;color:var(--ardoise);margin-top:6px} .niveau i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:6px}
+i.mesure{background:#5D6643} i.partiel{background:var(--vert)} i.construire{background:none;border:1.5px dashed #7B8463}
+.mini .vide{font-size:14px} .question .reponse{max-width:46ch} .preuve .seg{margin:6px 0 14px}
+.pourquoi .leg{font-size:15px}
+@media(max-width:850px){.ouverture{padding:28px 0 24px} .ouverture .large{grid-template-columns:minmax(0,1fr)} .boucle .nom{font-size:16px} .boucle .centre{font-size:15px} .savoir{justify-content:flex-start}}
+
+/* Pages des étapes */
+.boucle a .nom{fill:var(--encre)} .boucle a:hover .arc,.boucle a:focus-visible .arc{opacity:.8} .boucle a:focus-visible .nom{text-decoration:underline}
+a.q h3{color:var(--encre)} a.q:hover h3{color:var(--rouge)}
+.plan{height:420px;border:1px solid var(--trait);border-radius:6px;background:#EDEBE4;z-index:0} .preuve .plan{height:480px}
+.leg{font-size:15px} .leg i{border:1px solid rgba(27,33,31,.15)} .pourquoi{padding-top:56px} .pourquoi .seg{margin-bottom:12px}
+.fil li{padding-top:0} .fil a{display:block;padding-top:6px;color:inherit;text-decoration:none} .fil a:hover{color:var(--rouge)}
+.voisins a{display:block;max-width:46%;text-decoration:none} .voisins a:last-child{text-align:right} .voisins a:hover b{color:var(--rouge)} .voisins small{font-size:15px;color:var(--ardoise)}
+.echanges table{font-size:16px} .echanges th,.echanges td{text-align:left;position:static;padding:9px 12px 9px 0} .echanges td:nth-child(2){font-weight:600}
+@media(max-width:850px){.plan,.preuve .plan{height:350px} .fil a{padding-top:8px;min-height:22px} .pourquoi{padding-top:36px} .suite table{font-size:16px}}
+
+.suite .unite{margin-bottom:8px}

@@ -1,4 +1,4 @@
-"""Étape 3 : contrôle les données du site. Une ERREUR bloque la publication, une ALERTE est seulement signalée.
+"""Dernière étape : contrôle les données du site. Une ERREUR bloque la publication, une ALERTE est seulement signalée.
 
 Usage : python scripts/controler.py
 """
@@ -13,11 +13,12 @@ from commun import CONFIG, RACINE, SITE, lire_json
 
 EN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 CHEMIN = "site/data/donnees.js"
+CHEMIN_ETAPES = "site/data/complement.js"
 erreurs = 0
 
 
 def charger(texte):
-    return json.loads(texte.strip().removeprefix("window.DONNEES=").removesuffix(";"))
+    return json.loads(texte[texte.index("{"):texte.rindex("}") + 1])
 
 
 def verifier(condition, message, bloquant=True):
@@ -93,10 +94,49 @@ def controler(d, texte, precedent=None):
         verifier(all(ecart(x["dma_t"], avant[x["annee"]]) < .05 for x in s if x["annee"] in avant), "années passées stables (à 5 % près)", False)
 
 
+def controler_etapes(d, site, texte):
+    """Cohérence des chiffres des six étapes, puis des constats affirmés dans les titres de assets/etapes.js."""
+    ter, codes = lire_json(CONFIG / "territoires.json"), {c["code"] for c in site["communes"]}
+    v, filieres = d["voisins"], {f["id"]: f for f in site["economie"]["filieres"]}
+    moi, autres = v[0], v[1:]
+    verifier([x["nom"] for x in v] == [ter["ncpa"]["nom"], *(t["nom"] for t in ter["comparaison"])], "étapes : tous les territoires comparés sont présents")
+    verifier(all(set(d[k]["communes"]) == codes for k in ("bio", "emploi")), "étapes : 38 communes pour le bio et l'emploi")
+    verifier(abs(sum(d["emploi"]["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "étapes : emploi par commune = total du territoire")
+    verifier(all(abs(moi[c] - filieres[f]["etablissements"]) <= 3 for f, c in (("reparation", "reparateurs"), ("location", "location"), ("agriculture", "agricoles"))),
+             "étapes : effectifs proches du fichier SIRENE officiel")
+    verifier(sum(x["n"] for x in d["agriculture"]) == filieres["agriculture"]["etablissements"], "étapes : activités agricoles = total de la filière")
+    verifier(d["bio"]["producteurs"] <= d["bio"]["operateurs"] and moi["bio"] == d["bio"]["producteurs"], "étapes : producteurs bio cohérents")
+    verifier(d["batiment"]["annees"] == list(range(d["batiment"]["debut"], d["batiment"]["fin"] + 1)), "étapes : série des permis continue")
+    verifier(not re.search(r"\d{14}|@|siret|gerant|telephone", texte, re.I), "étapes : aucune donnée personnelle")
+    age = (date.today() - date.fromisoformat(d["collecte_le"])).days
+    verifier(age <= 120, f"étapes : données collectées il y a {age} jour(s)", False)
+
+    emplois = sorted(d["emploi"]["communes"].values(), reverse=True)
+    par_emploi = sorted((f for f in filieres.values() if f["salaries"]), key=lambda f: -f["salaries"][-1])
+    serie, flux = site["dechets"]["serie"], site["dechets"]["flux"]
+    a, z = serie[0], serie[-1]
+    hausses = {f["nom"]: f[str(z["annee"])] - f[str(a["annee"])] for f in flux}
+    for vrai, constat in [
+        (moi["part_bio"] > max(x["part_bio"] for x in autres), "1, la plus forte part de producteurs bio"),
+        ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "1, bovins et chevaux en tête"),
+        (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "2, la transformation reste rare"),
+        (moi["part_vacants"] < 4, "2, peu de logements vacants"),
+        (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "3, la plus faible offre de location par habitant DGF"),
+        (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "4, une offre de réparation proche des voisins"),
+        ([f["id"] for f in par_emploi[:3]] == ["industrie", "restauration", "btp"], "5, industrie, restauration puis bâtiment"),
+        (sum(emplois[:3]) > sum(emplois) / 2, "5, trois communes réunissent plus de la moitié de l'emploi"),
+        (max(hausses, key=hausses.get) == "Déblais et gravats", "6, les gravats tirent la hausse"),
+        ((z["matiere"] + z["organique"]) / z["dma_t"] > (a["matiere"] + a["organique"]) / a["dma_t"] and z["dma_t"] > a["dma_t"], "6, recyclage et tonnages en hausse"),
+    ]:
+        verifier(vrai, f"constat toujours vrai, étape {constat} (sinon, réécrire site/assets/etapes.js)")
+
+
 def main():
     texte = (RACINE / CHEMIN).read_text(encoding="utf-8")
     r = subprocess.run(["git", "show", f"HEAD:{CHEMIN}"], cwd=RACINE, capture_output=True)
     controler(charger(texte), texte, charger(r.stdout.decode("utf-8")) if r.returncode == 0 else None)
+    etapes = (RACINE / CHEMIN_ETAPES).read_text(encoding="utf-8")
+    controler_etapes(charger(etapes), charger(texte), etapes)
     print(f"\n{erreurs} erreur(s)")
     sys.exit(1 if erreurs else 0)
 

@@ -1,8 +1,8 @@
 /* Pages et indicateurs. Aucun chiffre n'est écrit ici : tout vient de data/donnees.js, produit par les scripts. */
 "use strict";
 (() => {
-  const D = window.DONNEES, $ = id => document.getElementById(id);
-  if (!D) { $("contenu").prepend(el("p", { class: "card" }, "Les données n'ont pas pu être chargées.")); return; }
+  const D = window.DONNEES, C = window.COMPLEMENT, $ = id => document.getElementById(id);
+  if (!D || !C) { $("contenu").prepend(el("p", { class: "card" }, "Les données n'ont pas pu être chargées.")); return; }
   const S = D.dechets.serie, fin = S.at(-1), debut = S[0], B = "#1E78B4", R = "#B91E27";
   const date = iso => new Date(iso + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ");
   const evol = (a, b) => (b - a) / a * 100, signe = v => (v > 0 ? "+" : v < 0 ? "−" : "") + nb(Math.abs(v)) + " %";
@@ -89,6 +89,11 @@
         [lien("URSSAF", "https://open.urssaf.fr/explore/dataset/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last"), "Salariés du privé", `${ansE[0]}-${ansE.at(-1)}`],
         [lien("DGCL, via l'OFGL", "https://data.ofgl.fr/explore/dataset/dotations-communes"), "Populations INSEE et DGF", `2018-${D.annee_population}`],
         [lien(D.normandie.source, D.normandie.lien), "Moyenne normande des déchets ménagers", String(D.normandie.annee)],
+        [lien("Agence Bio", "https://www.data.gouv.fr/datasets/professionnels-engages-en-bio"), "Opérateurs bio engagés, en totaux", date(C.collecte_le)],
+        [lien("Ministère de la Transition écologique, Sitadel", "https://www.statistiques.developpement-durable.gouv.fr/liste-des-permis-de-construire-et-autres-autorisations-durbanisme"), "Surfaces de logement autorisées", `${C.batiment.debut}-${C.batiment.fin}`],
+        [lien("INSEE, recensement", "https://catalogue-donnees.insee.fr/fr/catalogue/recherche/DS_RP_SERIE_HISTORIQUE"), "Logements vacants et résidences secondaires", String(C.logements.at(-1).annee)],
+        [lien("Cerema, Cartofriches", "https://www.data.gouv.fr/datasets/sites-references-dans-cartofriches"), "Friches recensées", date(C.collecte_le)],
+        [lien("Géorisques", "https://www.georisques.gouv.fr/risques/installations"), "Installations classées, en totaux", date(C.collecte_le)],
         [lien("IGN", "https://geoservices.ign.fr/adminexpress"), "Contours des communes", "–"]]));
       const mal = D.lieux.filter(l => !l.place).length;
       $("precautions").replaceChildren(...[
@@ -100,14 +105,14 @@
         "Les distances sont mesurées à vol d'oiseau depuis la mairie.",
         "La classification des activités change en janvier 2027. Les comptages SIRENE devront alors être adaptés pour rester comparables."
       ].map(t => el("li", {}, t)));
-      $("csv").replaceChildren(...[["dechets_serie", "Déchets : tonnages, ratios et destinations par an"], ["dechets_comparaison", "Déchets : comparaison avec les voisins"], ["decheteries_sites", "Apports par déchèterie"], ["decheteries_flux", "Apports par flux"], ["couts", "Coût aidé du service"], ["filieres", "Établissements et salariés par filière"], ["communes", "Indicateurs par commune"], ["lieux", "Lieux de la carte"]].map(([f, n]) => el("li", {}, el("a", { href: `data/csv/${f}.csv`, download: `${f}.csv` }, n))));
+      $("csv").replaceChildren(...[["dechets_serie", "Déchets : tonnages, ratios et destinations par an"], ["dechets_comparaison", "Déchets : comparaison avec les voisins"], ["decheteries_sites", "Apports par déchèterie"], ["decheteries_flux", "Apports par flux"], ["couts", "Coût aidé du service"], ["etapes_comparaison", "Six étapes : comparaison avec les voisins"], ["etapes_communes", "Six étapes : opérateurs bio et emploi par commune"], ["filieres", "Établissements et salariés par filière"], ["communes", "Indicateurs par commune"], ["lieux", "Lieux de la carte"]].map(([f, n]) => el("li", {}, el("a", { href: `data/csv/${f}.csv`, download: `${f}.csv` }, n))));
       return [];
     }
   };
 
   const traces = {};
   function afficher() {
-    const p = ["synthese", "carte", "dechets", "economie", "methode"].find(x => "#" + x === location.hash) || "synthese";
+    const p = ["synthese", "carte", "dechets", "economie", "methode"].find(x => "#" + x === location.hash) || "carte";
     document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
     document.querySelectorAll(".onglets a").forEach(a => a.hash === "#" + p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     document.querySelector("footer").hidden = p === "carte";
