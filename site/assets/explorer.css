@@ -1,4 +1,4 @@
-/* « Explorer les données » : reprend l'en-tête, les titres, les bandes et la carte des étapes (accueil.css). */
+/* « Explorer les données » : reprend l'en-tête, les titres, les bandes et la carte des thèmes (accueil.css). */
 .page{display:none} .page.on{display:block}
 .question .reponse{max-width:58ch} .page>.question:not(.courte) .reponse{font-size:22px}
 .preuve .note,.bloc .note{margin-top:12px;font-size:15px} .page h2{font-size:24px;line-height:1.25;margin-bottom:4px}

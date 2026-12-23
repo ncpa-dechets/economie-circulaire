@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-ETAPES = [["collecter.py"], ["extraire_sirene.py"], ["calculer.py"], ["calculer_etapes.py"], ["-m", "unittest", "discover", "-s", str(ICI.parent / "tests")], ["controler.py"]]
+ETAPES = [["collecter.py"], ["extraire_sirene.py"], ["calculer.py"], ["calculer_themes.py"], ["-m", "unittest", "discover", "-s", str(ICI.parent / "tests")], ["controler.py"]]
 if "--sans-sirene" in sys.argv:
     ETAPES.remove(["extraire_sirene.py"])
 

@@ -90,15 +90,15 @@ class Controles(unittest.TestCase):
             with self.subTest(nom):
                 self.assertGreater(self.erreurs(modifier), 0)
 
-    def test_etapes(self):
-        texte = (RACINE / k.CHEMIN_ETAPES).read_text(encoding="utf-8")
+    def test_themes(self):
+        texte = (RACINE / k.CHEMIN_THEMES).read_text(encoding="utf-8")
 
         def erreurs(modifier=lambda d: None, texte=texte):
             d = k.charger(texte)
             modifier(d)
             k.erreurs = 0
             with contextlib.redirect_stdout(io.StringIO()):
-                k.controler_etapes(d, self.donnees, texte)
+                k.controler_themes(d, self.donnees, texte)
             return k.erreurs
         self.assertEqual(erreurs(), 0)
         for nom, modifier in {
@@ -106,6 +106,10 @@ class Controles(unittest.TestCase):
             "emploi faux": lambda d: d["emploi"]["communes"].update({"14117": 0}),
             "territoire manquant": lambda d: d["voisins"].pop(),
             "constat devenu faux": lambda d: d["voisins"][1].update(part_bio=50),
+            "année de cimenterie manquante": lambda d: d["cimenterie"].pop(3),
+            "marchés incohérents": lambda d: d["marches"].update(total=500),
+            "résidences incomplètes": lambda d: d["residences"]["communes"].popitem(),
+            "hébergement écolabellisé": lambda d: d["ecolabel"].update(ncpa=1),
         }.items():
             with self.subTest(nom):
                 self.assertGreater(erreurs(modifier), 0)

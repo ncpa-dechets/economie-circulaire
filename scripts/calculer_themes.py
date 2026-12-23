@@ -1,8 +1,8 @@
-"""Étape 4 : collecte et calcule les chiffres propres aux six étapes de l'économie circulaire.
+"""Étape 4 : collecte et calcule les chiffres propres aux six thèmes de l'économie circulaire.
 
 Produit site/data/complement.js et deux fichiers CSV. Seuls des totaux sont enregistrés, jamais de nom ni d'adresse.
 Toute incohérence arrête le script : les anciens fichiers sont alors conservés.
-Usage, après collecter.py et calculer.py : python scripts/calculer_etapes.py
+Usage, après collecter.py et calculer.py : python scripts/calculer_themes.py
 """
 import csv
 import gzip
@@ -15,8 +15,10 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+import sources_themes as sources
 from calculer import ecrire_csv
 from commun import AGENT, BRUT, CONFIG, SITE, TRAITE, appeler, ecrire, lire_json
+from sources_themes import exiger
 
 T = lire_json(CONFIG / "territoires.json")
 EPCI = [T["ncpa"], *T["comparaison"]]
@@ -29,11 +31,6 @@ LOCATION = {"Sport et loisirs": ["77.21"], "Voitures et utilitaires": ["77.11", 
 LOCATION_BIENS = ("77.2", "77.31", "77.32", "77.33", "77.39")  # même définition que la filière « location » du site
 SITES = {"2510": "Carrières", "2523": "Briques et céramiques", "2552": "Fonderie", "3510": "Ciment", "2518": "Béton et granulats",
          "2102": "Élevage", "2710": "Déchèteries"}
-
-
-def exiger(condition, message):
-    if not condition:
-        raise SystemExit(f"ERREUR : {message}")
 
 
 def population():
@@ -188,15 +185,32 @@ def report(serie):
     return round(v[0] - v[1])
 
 
+def vegetaux():
+    """Végétaux : tonnes apportées en déchèterie et tonnes de végétaux et biodéchets collectées à domicile, par année."""
+    pop = {r["annee"]: r["perf_biodechet_ag"] for r in lire_json(BRUT / "sinoe_performance.json")["lignes"]}
+    texte = (SITE / "data" / "donnees.js").read_text(encoding="utf-8")
+    d = json.loads(texte[texte.index("{"):texte.rindex("}") + 1])["dechets"]
+    flux, habitants = next(f for f in d["flux"] if f["nom"] == "Déchets verts"), {s["annee"]: s["pop_insee"] for s in d["serie"]}
+    exiger(set(pop) == set(d["annees_decheteries"]), "SINOE : les années des collectes et des déchèteries diffèrent")
+    return [{"annee": a, "decheterie": round(flux[str(a)]), "domicile": round(pop[a] * habitants[a] / 1000)} for a in sorted(pop)]
+
+
 def main():
     codes = sorted(COMMUNES)
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(12) as pool:
+        nouveaux = {"cantines": pool.submit(sources.cantines, COMMUNES), "marches": pool.submit(sources.marches), "aides": pool.submit(sources.aides),
+                    "cimenterie": pool.submit(sources.dechets_cimenterie), "ecolabel": pool.submit(sources.ecolabel, COMMUNES),
+                    "residences": pool.submit(sources.residences_secondaires, COMMUNES)}
+        f_heb = [pool.submit(sources.hebergements, e["siren"]) for e in EPCI]
         f_bio, f_bat = [pool.submit(bio, d) for d in (14, 27)], pool.submit(batiment)
         f_sir, f_fri = pool.submit(sirene_voisins), pool.submit(friches)
         f_log = [pool.submit(logements, e["siren"]) for e in EPCI]
         f_icpe = [pool.submit(installations, codes[i:i + 10]) for i in range(0, len(codes), 10)]
         b, bat, sir, fri = bilan_bio([i for f in f_bio for i in f.result()]), f_bat.result(), f_sir.result(), f_fri.result()
         log, icpe = [f.result() for f in f_log], bilan_installations([x for f in f_icpe for x in f.result()])
+        nouveaux, heb = {k: f.result() for k, f in nouveaux.items()}, [f.result() for f in f_heb]
+    exiger(nouveaux["residences"]["annee"] == log[0][-1]["annee"] and abs(nouveaux["residences"]["nombre"] - log[0][-1]["secondaires"]) < 5,
+           "résidences secondaires : la somme des communes ne retrouve pas le total")
     texte = (SITE / "data" / "donnees.js").read_text(encoding="utf-8")
     site = json.loads(texte[texte.index("{"):texte.rindex("}") + 1])
     filieres = {f["id"]: f for f in site["economie"]["filieres"]}
@@ -206,12 +220,13 @@ def main():
             naf[r["naf_rev2"]] += int(r["etablissements"])
 
     voisins = []
-    for e, lg in zip(EPCI, log):
+    for e, lg, h in zip(EPCI, log, heb):
         s, n, dgf = e["siren"], sir[e["siren"]], POP[e["siren"], "Population DGF"]
         insee, agri = POP[s, "Population INSEE"], compter(n, ["01", "03"])
         exiger(dgf >= insee > 5000 and agri > 50, f"{e['nom']} : données incomplètes")
         rep, loc = compter(n, ["95"]), compter(n, LOCATION_BIENS)
-        voisins.append({"nom": e["nom"], "reparateurs": rep, "insee": round(rep / insee * 1e4, 1), "dgf": round(rep / dgf * 1e4, 1),
+        lits = h["hotels"] + h["campings"] + h["collectifs"] + lg[-1]["secondaires"] * sources.LITS_RESIDENCE
+        voisins.append({"lits": lits, "lits_100": round(lits / insee * 100), "nom": e["nom"], "reparateurs": rep, "insee": round(rep / insee * 1e4, 1), "dgf": round(rep / dgf * 1e4, 1),
                         "location": loc, "location_insee": round(loc / insee * 1e4, 1), "location_dgf": round(loc / dgf * 1e4, 1),
                         "agricoles": agri, "bio": b["producteurs_epci"][s], "part_bio": round(b["producteurs_epci"][s] / agri * 100, 1),
                         "transforme": bat["epci"][s], "vacants": lg[-1]["vacants"], "part_vacants": round(lg[-1]["vacants"] / lg[-1]["total"] * 100, 1)})
@@ -220,24 +235,29 @@ def main():
     pret = [x for x in site["lieux"] if "emprunter" in x["gestes"]]
     biblio = sum(bool(re.search(r"biblioth|médiath", x["nom"], re.I)) for x in pret)
     boites = sum(bool(re.search(r"boîte à lire", x["nom"], re.I)) for x in pret)
-    exiger(biblio + boites == len(pret), "un lieu de prêt ne concerne pas les livres : revoir l'étape 3")
+    exiger(biblio + boites == len(pret), "un lieu de prêt ne concerne pas les livres : revoir le thème 3")
     e = emploi()
     exiger(abs(sum(e["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "l'emploi par commune ne retrouve pas le total")
     del b["producteurs_epci"], bat["epci"]
     d = {"collecte_le": date.today().isoformat(), "bio": b, "batiment": bat, "logements": log[0], "friches": fri, "installations": icpe, "voisins": voisins,
          "agriculture": classer(naf, AGRICULTURE, ["01", "03"]), "location": classer(naf, LOCATION, ["77.1", "77.2", "77.31", "77.32", "77.33", "77.39"]),
          "autres_biens": naf["95.29Z"], "pret": {"bibliotheques": biblio, "boites": boites},
-         "recycleries": sum(x["recyclerie"] for x in site["lieux"]), "emploi": e, "report_t": report(site["dechets"]["serie"])}
+         "recycleries": sum(x["recyclerie"] for x in site["lieux"]), "emploi": e, "report_t": report(site["dechets"]["serie"]),
+         "hebergements": heb[0], "vegetaux": vegetaux(), **nouveaux}
     ecrire(SITE / "data" / "complement.js", "window.COMPLEMENT=" + json.dumps(d, ensure_ascii=False) + ";\n")
-    ecrire_csv("etapes_comparaison.csv", [{"territoire": v["nom"], "etablissements_agricoles_et_peche": v["agricoles"], "producteurs_bio": v["bio"],
+    ecrire_csv("themes_comparaison.csv", [{"territoire": v["nom"], "etablissements_agricoles_et_peche": v["agricoles"], "producteurs_bio": v["bio"],
                                            "bio_pour_100_etablissements": v["part_bio"], "logement_issu_de_transformation_pct": v["transforme"],
                                            "logements_vacants": v["vacants"], "logements_vacants_pct": v["part_vacants"], "loueurs_de_biens": v["location"],
                                            "loueurs_pour_10000_hab_insee": v["location_insee"], "loueurs_pour_10000_hab_dgf": v["location_dgf"],
                                            "reparateurs": v["reparateurs"], "reparateurs_pour_10000_hab_insee": v["insee"],
-                                           "reparateurs_pour_10000_hab_dgf": v["dgf"]} for v in voisins])
-    ecrire_csv("etapes_communes.csv", [{"code": c["code"], "commune": c["nom"], "operateurs_bio": b["communes"][c["code"]],
+                                           "reparateurs_pour_10000_hab_dgf": v["dgf"], "lits_touristiques": v["lits"],
+                                           "lits_touristiques_pour_100_hab_insee": v["lits_100"]} for v in voisins])
+    ecrire_csv("themes_communes.csv", [{"code": c["code"], "commune": c["nom"], "operateurs_bio": b["communes"][c["code"]],
+                                        "residences_secondaires_pct": nouveaux["residences"]["communes"][c["code"]],
                                         f"salaries_prives_{e['annee']}": round(e["communes"][c["code"]])} for c in site["communes"]])
-    print(f"Étapes : {b['operateurs']} opérateurs bio, {icpe['total']} installations classées, {len(voisins)} territoires comparés")
+    ecrire_csv("cimenterie_dechets.csv", nouveaux["cimenterie"])
+    ecrire_csv("vegetaux.csv", d["vegetaux"])
+    print(f"Thèmes : {b['operateurs']} opérateurs bio, {icpe['total']} installations classées, {len(voisins)} territoires comparés")
 
 
 if __name__ == "__main__":

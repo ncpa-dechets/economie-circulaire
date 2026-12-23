@@ -2,8 +2,8 @@
 
 Où en est l'économie circulaire dans les 38 communes de Normandie Cabourg Pays d'Auge. **Version de travail.**
 
-Le site suit six étapes : produire, construire, partager, faire durer, coopérer, recycler.
-`site/index.html` présente les étapes, `site/explorer.html` donne accès à la carte et aux données détaillées.
+Le site suit six thèmes : se nourrir et cultiver, bâtir et aménager, s'équiper, accueillir, entreprendre, montrer l'exemple. Un bilan des déchets les complète.
+`site/index.html` présente les thèmes, `site/explorer.html` donne accès à la carte et aux données détaillées.
 
 ## Mettre à jour les données
 
@@ -26,7 +26,7 @@ La commande enchaîne six étapes et s'arrête à la première erreur :
 | 1. Collecte | `collecter.py` | Données ouvertes dans `data/raw/` (non versionné) |
 | 2. SIRENE | `extraire_sirene.py` | Totaux par commune et activité dans `data/processed/` |
 | 3. Calcul | `calculer.py` | `site/data/donnees.js` et `site/data/csv/` |
-| 4. Six étapes | `calculer_etapes.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi par commune |
+| 4. Six thèmes | `calculer_themes.py`, `sources_themes.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi, cantines, marchés publics, aides, cimenterie, tourisme |
 | 5. Tests | `tests/test_calculs.py` | Calculs vérifiés sur des cas connus |
 | 6. Contrôles | `controler.py` | Cohérence, complétude, absence de données personnelles |
 
@@ -36,8 +36,8 @@ GitHub relance les tests et les contrôles, et ne publie que s'ils réussissent.
 ## Règles
 
 - Aucun chiffre n'est saisi dans les pages. Les rares valeurs sans API sont dans `data/config/reperes.json`, avec leur source.
-- Les textes des étapes sont dans `site/assets/etapes.js`. Leurs principaux constats sont contrôlés : si les données les contredisent, la publication est bloquée.
-- La colonne « Ce que fait NCPA » d'une étape s'affiche dès qu'une de ses pistes (`implique`) reçoit un troisième texte.
+- Les textes des thèmes et du bilan sont dans `site/assets/themes.js`. Leurs principaux constats sont contrôlés : si les données les contredisent, la publication est bloquée.
+- Chaque piste (`implique`) indique son levier : `eviter`, `prolonger` ou `recycler`. La colonne « Ce que fait NCPA » d'un thème s'affiche dès qu'une de ses pistes reçoit un quatrième texte.
 - Les filières (codes NAF), les territoires comparés et les libellés se règlent dans `data/config/`.
 - Seul le dossier `site/` est publié. `docs/` et `data/archives/` restent sur le poste.
 - En janvier 2027, SIRENE passe à la NAF 2025 : `extraire_sirene.py` s'arrêtera avec un message tant que `filieres.json` n'aura pas été adapté.
