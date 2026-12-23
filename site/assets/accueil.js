@@ -34,10 +34,10 @@
   /* Indicateurs : ceux que l'on sait chiffrer, puis ceux qui demandent une enquête ou une donnée interne */
   const connus = p => p.indicateurs.filter(x => !x.source).length;
   const jauge = p => el("span", { class: "jauge", style: couleur(p) }, el("span", { "aria-hidden": "true" }, ...p.indicateurs.map((_, i) => el("i", { class: i < connus(p) ? "plein" : null }))), `${connus(p)} indicateur${connus(p) > 1 ? "s" : ""} sur ${p.indicateurs.length}`);
-  const indicateurs = p => {
-    const manque = p.indicateurs.filter(x => x.source);
-    return el("section", { class: "large indicateurs" }, el("h2", {}, "Les indicateurs"), el("ul", { class: "connus" }, ...p.indicateurs.filter(x => !x.source).map(x => el("li", {}, el("b", {}, x.valeur), el("span", {}, x.nom), el("small", {}, x.note)))),
-      manque.length ? el("div", { class: "manque" }, el("h3", {}, "À collecter"), el("ul", {}, ...manque.map(x => el("li", {}, x.nom, el("small", {}, "Où chercher : " + x.source))))) : null);
+  const connusListe = p => el("ul", { class: "connus" }, ...p.indicateurs.filter(x => !x.source).map(x => el("li", {}, el("b", {}, x.valeur), el("span", {}, x.nom), el("small", {}, x.note))));
+  const manque = p => {
+    const l = p.indicateurs.filter(x => x.source);
+    return l.length ? el("div", { class: "manque" }, el("h3", {}, "À collecter"), el("ul", {}, ...l.map(x => el("li", {}, x.nom, el("small", {}, "Où chercher : " + x.source))))) : null;
   };
   /* Initiatives concrètes : une fiche par projet */
   const fichesProjets = l => el("ul", { class: "projets" }, ...l.map(x => el("li", {}, el("small", {}, `${x.ville}, ${x.annee}`), el("h3", {}, x.titre), el("p", {}, x.texte), el("p", {}, el("b", {}, x.nom)), el("small", {}, `Aide de ${nb(x.montant)} €`))));
@@ -58,20 +58,17 @@
 
   /* Pour avancer : ce qui est déjà prévu ici, et ce que d'autres territoires ont fait (retours.js) */
   const lien = (href, nom) => el("a", { href, target: "_blank", rel: "noopener" }, nom);
-  const prevu = ([texte, doc]) => el("div", {}, texte, el("small", {}, lien(R.documents[doc].lien, R.documents[doc].nom)));
-  const ailleurs = l => el("section", { class: "large ailleurs" }, el("h2", {}, "D'autres l'ont fait"), el("ul", {}, ...l.map(x => el("li", {},
-    el("h3", {}, x.lieu), el("small", {}, `${x.ou}, ${x.annee}`), el("p", {}, x.action), el("p", {}, el("b", {}, x.resultat)), el("small", {}, "Source : ", lien(x.lien, x.source))))));
-  const ecologieIndustrielle = () => el("section", { class: "large eit" }, el("h2", {}, "L'écologie industrielle, en clair"),
+  const ecologieIndustrielle = () => el("section", { class: "large eit" }, el("h3", {}, "L'écologie industrielle, en clair"),
     el("p", {}, "Des entreprises voisines s'organisent pour consommer et jeter moins, comme dans la nature où les restes de l'un nourrissent l'autre. Deux façons de faire :"),
-    el("div", {}, el("div", {}, el("h3", {}, "Partager"), el("p", {}, "Plusieurs entreprises paient ensemble ce que chacune payait seule : une collecte de cartons, une benne, une machine, une formation.")),
-      el("div", {}, el("h3", {}, "Échanger"), el("p", {}, "Le déchet de l'une devient la matière de l'autre : palettes, chutes de bois, gravats, chaleur perdue."))),
+    el("div", {}, el("div", {}, el("h4", {}, "Partager"), el("p", {}, "Plusieurs entreprises paient ensemble ce que chacune payait seule : une collecte de cartons, une benne, une machine, une formation.")),
+      el("div", {}, el("h4", {}, "Échanger"), el("p", {}, "Le déchet de l'une devient la matière de l'autre : palettes, chutes de bois, gravats, chaleur perdue."))),
     el("p", {}, "Mieux vaut commencer par le partage, souvent plus simple à organiser. " + R.ecologie_industrielle.chiffre), el("small", {}, "Source : ", lien(R.ecologie_industrielle.lien, R.ecologie_industrielle.source)));
 
   /* Sous-partie d'un pilier, avec sa propre grande carte. Son identifiant sert d'adresse : #circuits-courts */
   function sousPartie(b, cartes) {
     const v = vitrine(b.vitrine);
     cartes.push(v.demarrer);
-    return el("section", { class: "ample partie", id: b.id }, el("h2", {}, b.titre), el("p", { class: "chapeau" }, b.chapeau), ...v.noeuds, el("div", { class: "constats" }, ...b.vitrine.constats.map(t => el("p", {}, t))));
+    return el("section", { class: "ample partie", id: b.id }, el("h3", {}, b.titre), el("p", { class: "chapeau" }, b.chapeau), ...v.noeuds, el("div", { class: "constats" }, ...b.vitrine.constats.map(t => el("p", {}, t))));
   }
 
   function accueil(m) {
@@ -85,29 +82,64 @@
     return { redessiner: () => {}, cartes: [] };
   }
 
+  /* Présentation en quatre volets : sommaire, état des lieux, déjà engagé, ailleurs, à engager */
+  const adresse = (e, cle) => `${e.id}-${cle}`;
+  const engagees = e => el("ul", { class: "fiches-volet" }, ...e.engage.map(x => el("li", {}, el("span", { class: "statut " + x.statut }, STATUTS[x.statut]), el("h3", {}, x.titre), el("p", {}, x.texte),
+    el("small", {}, `Porté par ${x.porteur}. Source : `, x.page ? lien(`${R.documents[x.doc].lien}#page=${x.page}`, `${R.documents[x.doc].nom}, page ${x.page}`) : R.documents[x.doc].lien ? lien(R.documents[x.doc].lien, R.documents[x.doc].nom) : R.documents[x.doc].nom))));
+  // Pas de retour à la ligne au milieu d'un nombre ou avant son unité
+  const lie = s => s.replace(/(\d) (?=\d{3}(?!\d)|[€%]|kg|km|g\b)/g, "$1\u00a0");
+  // La première phrase du résultat sert de titre, la suite vient sous l'action
+  const experiences = e => el("ul", { class: "fiches-volet" + (R.exemples[e.id].length === 4 ? " deux" : "") }, ...R.exemples[e.id].map((x, k) => {
+    const [titre, ...suite] = lie(x.resultat).split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/);
+    return el("li", { id: `${adresse(e, "exemple")}-${k}`, tabindex: "-1" }, el("small", {}, `${x.lieu}, ${x.ou}, ${x.annee}`), el("h3", {}, titre.replace(/\.$/, "")), el("p", {}, lie(x.action)), suite.length ? el("p", {}, suite.join(" ")) : null, el("small", {}, "Source : ", lien(x.lien, x.source)));
+  }));
+  function pistes(e) {
+    const plusieurs = new Set(e.implique.map(p => p[0])).size > 1;
+    // Le renvoi vers un exemple défile sans changer l'adresse de la page
+    const renvoi = nom => { const k = R.exemples[e.id].findIndex(x => x.lieu === nom); return el("small", {}, "Déjà fait ailleurs : ", el("button", { type: "button", class: "renvoi", onclick: () => { const f = document.getElementById(`${adresse(e, "exemple")}-${k}`); f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); } }, nom)); };
+    const liste = el("ul", { class: "pistes" }, ...e.implique.map(([levier, sujet, quoi, plus]) => el("li", {}, el("h3", {}, sujet, plusieurs ? el("span", { class: "levier " + levier, title: LEVIERS[levier][1] }, LEVIERS[levier][0]) : null), el("div", {}, el("p", {}, quoi), plus?.exemple ? renvoi(plus.exemple) : null))));
+    return [liste, plusieurs ? el("p", { class: "note" }, Object.values(LEVIERS).map(([n, quoi]) => `${n} : ${quoi.toLowerCase()}`).join(". ") + ". Du plus efficace au moins efficace.") : null];
+  }
+  const sommaire = e => {
+    const n = { engage: e.engage.length, ailleurs: R.exemples[e.id].length, engager: e.implique.length };
+    return el("nav", { class: "sommaire", "aria-label": "Dans cette page" }, el("ol", {}, ...VOLETS.map(([cle, nom]) => el("li", {}, el("a", { href: "#" + adresse(e, cle) }, nom, n[cle] ? el("span", {}, ` (${n[cle]})`) : null)))));
+  };
+  /* Souligne dans le sommaire le volet en cours de lecture */
+  function suivre(m) {
+    const liens = [...m.querySelectorAll(".sommaire a")], volets = liens.map(a => document.getElementById(a.hash.slice(1)));
+    const situer = () => { const k = volets.findLastIndex(v => v.getBoundingClientRect().top < innerHeight * .35); liens.forEach((a, i) => i === Math.max(k, 0) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")); };
+    addEventListener("scroll", situer, { passive: true }); situer();
+    return () => removeEventListener("scroll", situer);
+  }
+
   function pilier(m, e, i) {
-    // La colonne « Déjà lancé ou prévu ici » apparaît dès qu'une piste a un quatrième élément dans piliers.js : [texte, document]
-    const faits = e.implique.some(p => p[3]);
     const redessins = [], cartes = [], voisine = (v, sens) => v ? el("a", { href: "#" + v.id }, el("small", {}, sens), el("b", {}, v.nom)) : el("a", { href: "#accueil" }, el("small", {}, "Retour"), el("b", {}, "Les sept piliers"));
     const v = e.vitrine && vitrine(e.vitrine);
     if (v) cartes.push(v.demarrer);
-    m.append(el("section", { class: "large question" + (v ? " courte" : "") }, el("p", { class: "rang" }, el("span", { class: "rond" }, icone(e.icone)), el("span", {}, e.nom, el("small", {}, AXES[e.axe].nom))), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse),
-        ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers)))),
-      indicateurs(e),
-      ...(v ? [el("section", { class: "ample" }, el("h2", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))),
+    // La carte vient en premier, puis les graphiques
+    const bloc = b => b.vitrine ? sousPartie(b, cartes) : b.fiches ? el("section", { class: "large" }, el("h3", { class: "titre-fiches" }, b.titre), ...figure(b, redessins, cartes)) : el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h3", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)));
+    const premiere = v ? null : e.blocs.find(b => b.vitrine) || e.blocs.find(b => b.carte);
+    const constat = [
+      ...(v ? [el("section", { class: "ample" }, el("h3", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))),
         el("p", {}, el("a", { href: "explorer.html#carte" }, "Chercher un lieu par nom, objet ou commune")))] : []),
-      el("section", { class: "preuve" }, el("div", { class: "large" }, el("h2", {}, e.preuve.titre), ...figure(e.preuve, redessins, cartes))),
-      ...e.blocs.map(b => b.vitrine ? sousPartie(b, cartes) : b.fiches ? el("section", { class: "large" }, el("h2", { class: "titre-fiches" }, b.titre), ...figure(b, redessins, cartes)) : el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
-      el("div", { class: "large" }, el("aside", { class: "attention" }, el("h2", {}, e.attention[0]), el("p", {}, e.attention[1]))),
-      ...(e.id === "ecologie" ? [ecologieIndustrielle()] : []),
-      el("section", { class: "large suite" }, el("h2", {}, "Pour avancer"), el("p", { class: "unite" }, "Des premiers pas simples, à discuter. Ils n'engagent pas la collectivité."),
-        tableau(["Sujet", "Levier", "Par où commencer", ...(faits ? ["Déjà lancé ou prévu ici"] : [])], e.implique.map(([levier, x, y, fait]) => [x, el("span", { class: "levier " + levier, title: LEVIERS[levier][1] }, LEVIERS[levier][0]), y, ...(faits ? [fait ? prevu(fait) : ""] : [])])),
-        el("p", { class: "note" }, Object.values(LEVIERS).map(([n, quoi]) => `${n} : ${quoi.toLowerCase()}`).join(". ") + ". Du plus efficace au moins efficace." + (faits ? " La dernière colonne est relevée dans des documents publics. L'avancement réel reste à vérifier avec les services." : ""))),
-      ...(R.exemples[e.id] ? [ailleurs(R.exemples[e.id])] : []),
+      ...(premiere ? [bloc(premiere)] : []),
+      el("section", { class: "preuve" }, el("div", { class: "large" }, el("h3", {}, e.preuve.titre), ...(e.preuve.textes || []).map(t => el("p", {}, t)), ...figure(e.preuve, redessins, cartes))),
+      ...e.blocs.filter(b => b !== premiere).map(bloc),
+      el("div", { class: "large" }, el("aside", { class: "attention" }, el("h3", {}, e.attention[0]), el("p", {}, e.attention[1]))),
+      ...(e.id === "ecologie" ? [ecologieIndustrielle()] : [])];
+    const volet = (cle, ...contenu) => { const [, nom, sous] = VOLETS.find(x => x[0] === cle); return el("section", { class: "volet volet-" + cle, id: adresse(e, cle) }, el("div", { class: "large titre-volet" }, el("h2", {}, nom), el("p", {}, sous)), ...contenu); };
+    const large = (...x) => el("div", { class: "large" }, ...x.filter(Boolean));
+    m.append(el("section", { class: "large question" }, el("p", { class: "rang" }, el("span", { class: "rond" }, icone(e.icone)), el("span", {}, e.nom, el("small", {}, AXES[e.axe].nom))), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse),
+        ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers)))),
+      sommaire(e),
+      volet("etat", large(connusListe(e)), ...constat, large(manque(e))),
+      volet("engage", large(engagees(e), el("p", { class: "note" }, "Relevé dans les documents cités. L'avancement réel reste à vérifier avec les services.")), ...(e.zoom ? [bloc(e.zoom)] : [])),
+      volet("ailleurs", large(experiences(e))),
+      volet("engager", large(...pistes(e))),
       el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s))))),
       el("nav", { class: "large voisins", "aria-label": "Piliers voisins" }, voisine(PILIERS[i - 1], "Précédent"), voisine(PILIERS[i + 1], "Suivant")));
     redessins.forEach(f => f());
-    return { redessiner: () => redessins.forEach(f => f()), cartes: cartes.map(f => f()).filter(Boolean) };
+    return { redessiner: () => redessins.forEach(f => f()), cartes: cartes.map(f => f()).filter(Boolean), quitter: suivre(m) };
   }
 
   // Anciennes adresses du site : elles mènent à la page « Explorer les données »
@@ -116,11 +148,15 @@
   const ANCIENNES = { "#produire": "#approvisionnement", "#nourrir": "#approvisionnement", "#exemple": "#approvisionnement", "#construire": "#ecoconception", "#batir": "#ecoconception", "#cooperer": "#ecologie", "#entreprendre": "#ecologie",
     "#partager": "#fonctionnalite", "#accueillir": "#consommation", "#faire-durer": "#duree", "#equiper": "#duree", "#recycler": "#recyclage", "#bilan": "#recyclage" };
 
-  let page;
+  let page, affiche;
   function afficher() {
     if (location.hash === "#contenu") return;
     if (ANCIENNES[location.hash]) history.replaceState(null, "", ANCIENNES[location.hash]);
-    const cible = b => "#" + b.id === location.hash, i = PILIERS.findIndex(e => cible(e) || e.blocs?.some(cible)), m = document.getElementById("contenu"), fil = document.getElementById("fil");
+    const cible = b => "#" + b.id === location.hash, i = PILIERS.findIndex(e => cible(e) || e.blocs?.some(cible) || VOLETS.some(([cle]) => "#" + adresse(e, cle) === location.hash)), m = document.getElementById("contenu"), fil = document.getElementById("fil");
+    // Même page, autre partie : le navigateur a déjà défilé, inutile de tout reconstruire
+    if (page && i >= 0 && i === affiche) { if (cible(PILIERS[i])) scrollTo(0, 0); return; }
+    affiche = i;
+    page?.quitter?.();
     page?.cartes.forEach(c => c.remove());
     fil.hidden = i < 0;
     fil.replaceChildren(el("ol", {}, ...PILIERS.map((e, k) => el("li", { class: k === i ? "ici" : null, style: couleur(e) }, el("a", { href: "#" + e.id, "aria-current": k === i ? "page" : null, "aria-label": e.nom }, e.court || e.nom)))));

@@ -98,6 +98,21 @@ function barres(hote, { lignes, unite = "", couleur = "#1E78B4", reperes = [], d
 }
 
 /* Colonnes empilées à 100 % : parts = [{cle, nom, couleur}] */
+/* Une colonne par période, valeur écrite au-dessus. « court » remplace le nom quand la place manque */
+function colonnes(hote, { lignes, unite = "", couleur = "#1E78B4", hauteur = 240, decimales = 0 }) {
+  const L = hote.clientWidth || 480, haut = 24, bas = 26, H = hauteur - haut - bas, pas = L / lignes.length, lb = Math.min(48, pas - 6), max = Math.max(...lignes.map(r => r.valeur));
+  const svg = el("svg", { class: "g", viewBox: `0 0 ${L} ${hauteur}`, height: hauteur, role: "group" }, el("line", { x1: 0, x2: L, y1: haut + H, y2: haut + H, stroke: "#BDB8AB" }));
+  lignes.forEach((r, i) => {
+    const h = Math.max(2, r.valeur / max * H), c = i * pas + pas / 2;
+    svg.append(survol(el("g", { class: "barre", tabindex: 0, role: "img", "aria-label": `${r.titre || r.nom} : ${nb(r.valeur, decimales)} ${unite}` },
+      el("rect", { class: "zone", x: i * pas + 1, y: 1, width: pas - 2, height: hauteur - 2 }),
+      el("rect", { class: "m", x: c - lb / 2, y: haut + H - h, width: lb, height: h, rx: 2, fill: couleur }),
+      el("text", { x: c, y: haut + H - h - 7, "text-anchor": "middle", class: "fort" }, nb(r.valeur, decimales)),
+      el("text", { x: c, y: hauteur - 6, "text-anchor": "middle" }, pas < 44 && r.court ? r.court : r.nom)), r.titre || r.nom, r.detail || [{ valeur: `${nb(r.valeur, decimales)} ${unite}` }]));
+  });
+  hote.replaceChildren(svg);
+}
+
 function empile(hote, { donnees, parts, hauteur = 260 }) {
   const L = hote.clientWidth || 480, g = 42, b = 24, H = hauteur - b - 8, pas = (L - g) / donnees.length, lb = Math.min(48, pas - 8);
   const svg = el("svg", { class: "g", viewBox: `0 0 ${L} ${hauteur}`, height: hauteur, role: "group" });

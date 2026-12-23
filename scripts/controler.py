@@ -102,10 +102,20 @@ def controler_retours(r, textes):
     verifier(len(piliers) == 7 and set(r["exemples"]) == piliers and all(len(l) >= 3 for l in r["exemples"].values()), "retours d'expérience : sept piliers, au moins trois exemples chacun")
     verifier(all(set(x) == champs and all(x.values()) for x in exemples), "retours d'expérience : lieu, date, action, résultat et source renseignés")
     verifier(all(2015 <= x.get("annee", 0) <= date.today().year for x in exemples), "retours d'expérience : de 2015 à aujourd'hui")
-    liens = [x.get("lien", "") for x in [*exemples, *r["documents"].values(), r["ecologie_industrielle"]]]
+    liens = [x.get("lien", "") for x in [*exemples, *(d for d in r["documents"].values() if "interne" not in d["nom"]), r["ecologie_industrielle"]]]
     verifier(all(re.fullmatch(r"https://[\w.-]+/\S+", l) for l in liens), f"retours d'expérience : {len(liens)} liens complets")
-    cites = set(re.findall(r'", "(\w+)"\]\]', textes))
-    verifier(cites and cites <= set(r["documents"]), "retours d'expérience : chaque document local cité existe")
+    mois = r["biodechets"]["mois"]
+    rangs = [int(m[:4]) * 12 + int(m[5:]) for m, _ in mois]
+    verifier(rangs == list(range(rangs[0], rangs[0] + len(mois))) and all(kg > 0 for _, kg in mois) and r["biodechets"]["compost_t"] < sum(kg for _, kg in mois) / 1000,
+             f"biodéchets : {len(mois)} mois de suite, {sum(kg for _, kg in mois) / 1000:.1f} tonnes")
+    # Pages en quatre volets : actions engagées et renvois des pistes vers les exemples
+    for bloc in re.split(r'\n    (?=\{ id: ")', textes)[1:]:
+        pilier = re.match(r'\{ id: "(\w+)"', bloc)[1]
+        actions = re.findall(r'\{ statut: "(\w+)", titre: "[^"]+", texte: "[^"]+", porteur: "[^"]+", doc: "(\w+)"(?:, page: ([1-9]\d*))? \}', bloc)
+        verifier("engage: [" in bloc and actions and len(actions) == bloc.count("{ statut:") and all(s in ("place", "prevu", "envisage") and d in r["documents"] and bool(page) == r["documents"][d].get("lien", "").endswith(".pdf") for s, d, page in actions),
+                 f"{pilier} : {len(actions)} actions engagées, chacune avec statut, porteur et source (la page si c'est un PDF)")
+        renvois = set(re.findall(r'\{ exemple: "([^"]+)" \}', bloc))
+        verifier(renvois <= {x.get("lieu") for x in r["exemples"].get(pilier, [])}, f"{pilier} : chaque piste renvoie vers un exemple existant")
 
 
 def controler_themes(d, site, texte):
@@ -132,7 +142,6 @@ def controler_themes(d, site, texte):
     cc = d["circuits"]
     lx, ra = cc["lieux"], cc["recensement"]
     fermes = [l for l in lx if l["circuit"] == "ferme" and not l["annexe"]]
-    produits = sorted((sum(p in l["produits"] for l in fermes), p) for p in {p for l in fermes for p in l["produits"]})
     verifier(len({l["nom"] for l in lx}) == len(lx) >= 40 and all(l["commune"] in codes and l["sources"] and set(l["sources"]) <= set(cc["sources"]) for l in lx),
              f"circuits courts : {len(lx)} lieux sans doublon, chacun avec sa commune et sa source")
     verifier({l["circuit"] for l in lx} == {"ferme", "artisan", "marche", "panier"}, "circuits courts : les quatre catégories de la carte sont remplies")
@@ -148,30 +157,22 @@ def controler_themes(d, site, texte):
     verifier(len(zones) >= 3 and all(sum(z["secteurs"].values()) == z["etablissements"] >= z["employeurs"] for z in zones), f"piliers : {len(zones)} zones d'activités, secteurs = total")
     verifier({p["theme"] for p in projets} == {"ecoconception", "tourisme"} and all(p["montant"] > 0 and p["titre"] and p["texte"] for p in projets), f"piliers : {len(projets)} projets aidés par l'ADEME, tous décrits")
 
-    emplois = sorted(d["emploi"]["communes"].values(), reverse=True)
-    par_emploi = sorted((f for f in filieres.values() if f["salaries"]), key=lambda f: -f["salaries"][-1])
     serie, flux = site["dechets"]["serie"], site["dechets"]["flux"]
     a, z = serie[0], serie[-1]
     pros = [v for k, v in next(x for x in site["dechets"]["sites"] if "professionnels" in x["nom"]).items() if k != "nom" and v]
     hausses = {f["nom"]: f[str(z["annee"])] - f[str(a["annee"])] for f in flux}
     for vrai, constat in [
         (moi["part_bio"] > max(x["part_bio"] for x in autres), "approvisionnement : la plus forte part de producteurs bio"),
-        ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "approvisionnement : bovins et chevaux en tête"),
         (23 <= ra[0]["part"] <= 27 and ra[0]["part"] > cc["normandie_pct"], "approvisionnement : une ferme sur quatre en circuit court, plus que la moyenne normande"),
         (ra[0]["circuits_courts"][1] > ra[0]["circuits_courts"][0] and ra[0]["exploitations"][1] < ra[0]["exploitations"][0], "approvisionnement : plus de circuits courts, moins d'exploitations"),
-        (produits[-1][1] == "Cidre et calvados" and produits[-1][0] > produits[-2][0], "approvisionnement : les produits cidricoles en tête des ventes à la ferme"),
         (len(fermes) < ra[0]["vente_directe"][1], "approvisionnement : la carte des circuits courts reste incomplète"),
         (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "écoconception : la transformation reste rare"),
-        (moi["part_vacants"] < 4, "écoconception : peu de logements vacants"),
         (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "fonctionnalité : la plus faible offre de location par habitant DGF"),
         (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "durée d'usage : une offre de réparation proche des voisins"),
-        ([f["id"] for f in par_emploi[:3]] == ["industrie", "restauration", "btp"], "écologie industrielle : industrie, restauration puis bâtiment"),
-        (sum(emplois[:3]) > sum(emplois) / 2, "écologie industrielle : trois communes réunissent plus de la moitié de l'emploi"),
         (can["objectif_bio"] == 0 and can["declarees"] < can["recensees"] / 2, "approvisionnement : peu de cantines déclarent, aucune à 20 % de bio"),
         (veg[-1]["domicile"] < veg[0]["domicile"] and veg[-1]["decheterie"] > veg[0]["decheterie"] and sum(veg[-1][k] - veg[0][k] for k in ("domicile", "decheterie")) < 0,
          "recyclage : végétaux en baisse à domicile, en hausse en déchèterie, en recul au total"),
         (hausses["Déblais et gravats"] > 0, "recyclage : toujours plus de gravats"),
-        (moi["lits_100"] > 300, "consommation : plus de trois lits touristiques par habitant"),
         (d["ecolabel"]["ncpa"] == 0, "consommation : aucun hébergement écolabellisé"),
         (cim[-1]["matiere"] + cim[-1]["energie"] > z["dma_t"], "écologie industrielle : la cimenterie utilise plus de déchets que NCPA n'en collecte"),
         (cim[-1]["calvados"] < (cim[-1]["matiere"] + cim[-1]["energie"]) / 2, "écologie industrielle : ces déchets viennent surtout d'autres départements"),
