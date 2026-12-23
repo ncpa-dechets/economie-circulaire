@@ -35,9 +35,10 @@ GitHub relance les tests et les contrôles, et ne publie que s'ils réussissent.
 
 ## Règles
 
-- Aucun chiffre n'est saisi dans les pages. Les rares valeurs sans API sont dans `data/config/reperes.json`, avec leur source.
+- Aucun chiffre n'est saisi dans les pages. Les rares valeurs sans API sont dans `data/config/reperes.json`, avec leur source. Les chiffres cités par d'autres territoires sont dans `site/assets/retours.js`, avec un lien vers la page d'origine.
 - Les textes des thèmes et du bilan sont dans `site/assets/themes.js`. Leurs principaux constats sont contrôlés : si les données les contredisent, la publication est bloquée.
-- Chaque piste (`implique`) indique son levier : `eviter`, `prolonger` ou `recycler`. La colonne « Ce que fait NCPA » d'un thème s'affiche dès qu'une de ses pistes reçoit un quatrième texte.
+- Chaque piste (`implique`) indique son levier : `eviter`, `prolonger` ou `recycler`. La colonne « Déjà lancé ou prévu ici » s'affiche dès qu'une piste reçoit un quatrième élément : `["texte", "document"]`, où le document est déclaré dans `retours.js`.
+- Pour ajouter un exemple d'un autre territoire, compléter `site/assets/retours.js`. Lieu, année, action, résultat, source et lien sont obligatoires, et la publication est bloquée s'il en manque un. N'y mettre que ce qui a été lu dans la source.
 - Les filières (codes NAF), les territoires comparés et les libellés se règlent dans `data/config/`.
 - Seul le dossier `site/` est publié. `docs/` et `data/archives/` restent sur le poste.
 - En janvier 2027, SIRENE passe à la NAF 2025 : `extraire_sirene.py` s'arrêtera avec un message tant que `filieres.json` n'aura pas été adapté.

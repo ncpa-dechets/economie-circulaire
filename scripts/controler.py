@@ -14,6 +14,7 @@ from commun import CONFIG, RACINE, SITE, lire_json
 EN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 CHEMIN = "site/data/donnees.js"
 CHEMIN_THEMES = "site/data/complement.js"
+CHEMIN_RETOURS, CHEMIN_TEXTES = "site/assets/retours.js", "site/assets/themes.js"
 erreurs = 0
 
 
@@ -94,6 +95,19 @@ def controler(d, texte, precedent=None):
         verifier(all(ecart(x["dma_t"], avant[x["annee"]]) < .05 for x in s if x["annee"] in avant), "années passées stables (à 5 % près)", False)
 
 
+def controler_retours(r, textes):
+    """Exemples d'autres territoires (assets/retours.js) : chacun a un lieu, une date et une source, et chaque thème en a au moins trois."""
+    themes, exemples = set(re.findall(r'\{ id: "(\w+)"', textes)) - {"bilan"}, [x for l in r["exemples"].values() for x in l]
+    champs = {"lieu", "ou", "annee", "action", "resultat", "source", "lien"}
+    verifier(set(r["exemples"]) == themes and all(len(l) >= 3 for l in r["exemples"].values()), "retours d'expérience : au moins trois par thème")
+    verifier(all(set(x) == champs and all(x.values()) for x in exemples), "retours d'expérience : lieu, date, action, résultat et source renseignés")
+    verifier(all(2015 <= x.get("annee", 0) <= date.today().year for x in exemples), "retours d'expérience : de 2015 à aujourd'hui")
+    liens = [x.get("lien", "") for x in [*exemples, *r["documents"].values(), r["ecologie_industrielle"]]]
+    verifier(all(re.fullmatch(r"https://[\w.-]+/\S+", l) for l in liens), f"retours d'expérience : {len(liens)} liens complets")
+    cites = set(re.findall(r'", "(\w+)"\]\]', textes))
+    verifier(cites and cites <= set(r["documents"]), "retours d'expérience : chaque document local cité existe")
+
+
 def controler_themes(d, site, texte):
     """Cohérence des chiffres des six thèmes et du bilan, puis des constats affirmés dans les textes de assets/themes.js."""
     ter, codes = lire_json(CONFIG / "territoires.json"), {c["code"] for c in site["communes"]}
@@ -155,6 +169,7 @@ def main():
     controler(charger(texte), texte, charger(r.stdout.decode("utf-8")) if r.returncode == 0 else None)
     themes = (RACINE / CHEMIN_THEMES).read_text(encoding="utf-8")
     controler_themes(charger(themes), charger(texte), themes)
+    controler_retours(charger((RACINE / CHEMIN_RETOURS).read_text(encoding="utf-8")), (RACINE / CHEMIN_TEXTES).read_text(encoding="utf-8"))
     print(f"\n{erreurs} erreur(s)")
     sys.exit(1 if erreurs else 0)
 

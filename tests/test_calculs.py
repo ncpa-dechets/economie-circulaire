@@ -115,6 +115,28 @@ class Controles(unittest.TestCase):
                 self.assertGreater(erreurs(modifier), 0)
         self.assertGreater(erreurs(texte=texte.replace("}", ', "siret": 1}', 1)), 0)
 
+    def test_retours_d_experience(self):
+        lire = lambda chemin: (RACINE / chemin).read_text(encoding="utf-8")
+
+        def erreurs(modifier=lambda r: None, textes=lire(k.CHEMIN_TEXTES)):
+            r = k.charger(lire(k.CHEMIN_RETOURS))
+            modifier(r)
+            k.erreurs = 0
+            with contextlib.redirect_stdout(io.StringIO()):
+                k.controler_retours(r, textes)
+            return k.erreurs
+        self.assertEqual(erreurs(), 0)
+        for nom, modifier in {
+            "sans source": lambda r: r["exemples"]["batir"][0].pop("lien"),
+            "résultat vide": lambda r: r["exemples"]["nourrir"][0].update(resultat=""),
+            "lien incomplet": lambda r: r["exemples"]["exemple"][0].update(lien="www.exemple.fr"),
+            "date impossible": lambda r: r["exemples"]["equiper"][0].update(annee=2099),
+            "thème sans exemple": lambda r: r["exemples"].pop("accueillir"),
+            "document local inconnu": lambda r: r["documents"].pop("fdr"),
+        }.items():
+            with self.subTest(nom):
+                self.assertGreater(erreurs(modifier), 0)
+
     def test_detecte_les_donnees_personnelles(self):
         for fuite in ("20006556300013", "02 31 00 00 00", "prenom.nom@exemple.fr"):
             with self.subTest(fuite):

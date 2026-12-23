@@ -1,7 +1,7 @@
 /* Accueil et modèle de page commun aux six thèmes et au bilan (contenu dans themes.js). */
 "use strict";
 (() => {
-  const D = window.DONNEES;
+  const D = window.DONNEES, R = window.RETOURS;
 
   const PAGES = [...THEMES, BILAN];
 
@@ -48,10 +48,21 @@
     return [...tete, hote, ...(f.note ? [el("p", { class: "note" }, f.note)] : [])];
   }
 
+  /* Pour avancer : ce qui est déjà prévu ici, et ce que d'autres territoires ont fait (retours.js) */
+  const lien = (href, nom) => el("a", { href, target: "_blank", rel: "noopener" }, nom);
+  const prevu = ([texte, doc]) => el("div", {}, texte, el("small", {}, lien(R.documents[doc].lien, R.documents[doc].nom)));
+  const ailleurs = l => el("section", { class: "large ailleurs" }, el("h2", {}, "D'autres l'ont fait"), el("ul", {}, ...l.map(x => el("li", {},
+    el("h3", {}, x.lieu), el("small", {}, `${x.ou}, ${x.annee}`), el("p", {}, x.action), el("p", {}, el("b", {}, x.resultat)), el("small", {}, "Source : ", lien(x.lien, x.source))))));
+  const ecologieIndustrielle = () => el("section", { class: "large eit" }, el("h2", {}, "L'écologie industrielle, en clair"),
+    el("p", {}, "Des entreprises voisines s'organisent pour consommer et jeter moins, comme dans la nature où les restes de l'un nourrissent l'autre. Deux façons de faire :"),
+    el("div", {}, el("div", {}, el("h3", {}, "Partager"), el("p", {}, "Plusieurs entreprises paient ensemble ce que chacune payait seule : une collecte de cartons, une benne, une machine, une formation.")),
+      el("div", {}, el("h3", {}, "Échanger"), el("p", {}, "Le déchet de l'une devient la matière de l'autre : palettes, chutes de bois, gravats, chaleur perdue."))),
+    el("p", {}, "Mieux vaut commencer par le partage, souvent plus simple à organiser. " + R.ecologie_industrielle.chiffre), el("small", {}, "Source : ", lien(R.ecologie_industrielle.lien, R.ecologie_industrielle.source)));
+
   function accueil(m) {
     m.append(el("section", { class: "ouverture" }, el("div", { class: "large" },
       el("div", {}, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
-        el("p", {}, "L'économie circulaire se joue bien avant la poubelle : dans ce qu'on mange, ce qu'on bâtit, ce qu'on achète. Cet observatoire suit six thèmes et indique, pour chacun, ce que l'on sait et ce qui reste à découvrir.")),
+        el("p", {}, "L'économie circulaire se joue bien avant la poubelle : dans ce qu'on mange, ce qu'on bâtit, ce qu'on achète. Cet observatoire suit six thèmes et indique, pour chacun, ce que l'on sait, ce qui reste à découvrir et comment avancer.")),
       el("div", {}, tuiles(), el("div", { class: "savoir" }, ...Object.entries(SAVOIR).map(([k, [n]]) => el("span", {}, el("i", { class: k }), n)))))),
       el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#bilan" }, "Voir le bilan en détail"))),
       el("section", { class: "large questions" }, el("h2", {}, "Une question par thème"), el("ol", {}, ...THEMES.map((e, i) => el("li", {}, el("a", { class: "q", href: "#" + e.id },
@@ -61,7 +72,7 @@
   }
 
   function theme(m, e, i) {
-    // La colonne « Ce que fait NCPA » apparaît dès qu'une piste du thème a un quatrième texte dans themes.js
+    // La colonne « Déjà lancé ou prévu ici » apparaît dès qu'une piste a un quatrième élément dans themes.js : [texte, document]
     const faits = e.implique.some(p => p[3]);
     const redessins = [], cartes = [], voisine = (v, sens) => v ? el("a", { href: "#" + v.id }, el("small", {}, sens), el("b", {}, v.q)) : el("a", { href: "#accueil" }, el("small", {}, "Retour"), el("b", {}, "Les six thèmes"));
     const v = e.vitrine && vitrine(e.vitrine);
@@ -73,9 +84,11 @@
       el("section", { class: "preuve" }, el("div", { class: "large" }, el("h2", {}, e.preuve.titre), ...figure(e.preuve, redessins, cartes))),
       ...e.blocs.map(b => el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
       el("div", { class: "large" }, el("aside", { class: "attention" }, el("h2", {}, e.attention[0]), el("p", {}, e.attention[1]))),
-      el("section", { class: "large suite" }, el("h2", {}, "Ce que cela implique"), el("p", { class: "unite" }, "Ces pistes ouvrent la discussion. Elles n'engagent pas la collectivité."),
-        tableau(["Enjeu", "Levier", "Piste à discuter", ...(faits ? ["Ce que fait NCPA"] : [])], e.implique.map(([levier, x, y, fait]) => [x, el("span", { class: "levier " + levier, title: LEVIERS[levier][1] }, LEVIERS[levier][0]), y, ...(faits ? [fait || "–"] : [])])),
-        el("p", { class: "note" }, Object.values(LEVIERS).map(([n, quoi]) => `${n} : ${quoi.toLowerCase()}`).join(". ") + ". Du plus efficace au moins efficace.")),
+      ...(e.id === "entreprendre" ? [ecologieIndustrielle()] : []),
+      el("section", { class: "large suite" }, el("h2", {}, "Pour avancer"), el("p", { class: "unite" }, "Des premiers pas simples, à discuter. Ils n'engagent pas la collectivité."),
+        tableau(["Sujet", "Levier", "Par où commencer", ...(faits ? ["Déjà lancé ou prévu ici"] : [])], e.implique.map(([levier, x, y, fait]) => [x, el("span", { class: "levier " + levier, title: LEVIERS[levier][1] }, LEVIERS[levier][0]), y, ...(faits ? [fait ? prevu(fait) : ""] : [])])),
+        el("p", { class: "note" }, Object.values(LEVIERS).map(([n, quoi]) => `${n} : ${quoi.toLowerCase()}`).join(". ") + ". Du plus efficace au moins efficace." + (faits ? " La dernière colonne est relevée dans des documents publics. L'avancement réel reste à vérifier avec les services." : ""))),
+      ...(R.exemples[e.id] ? [ailleurs(R.exemples[e.id])] : []),
       el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s))))),
       el("nav", { class: "large voisins", "aria-label": "Thèmes voisins" }, voisine(PAGES[i - 1], "Précédent"), voisine(PAGES[i + 1], "Suivant")));
     redessins.forEach(f => f());
