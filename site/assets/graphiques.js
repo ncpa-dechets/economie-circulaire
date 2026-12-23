@@ -9,7 +9,8 @@ function el(nom, attrs = {}, ...enfants) {
     if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else if (v != null && v !== false) e.setAttribute(k, v === true ? "" : v);
   }
-  e.append(...enfants.filter(x => x != null));
+  // Espace insécable avant la ponctuation double : « ? » ou « : » ne passe pas seul à la ligne
+  e.append(...enfants.filter(x => x != null).map(x => typeof x === "string" ? x.replace(/ (?=[:?!;»%€])/g, "\u00a0") : x));
   return e;
 }
 

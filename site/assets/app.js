@@ -15,7 +15,7 @@
   const reparateurs = D.lieux.filter(l => l.gestes.includes("reparer")).length;
   const loin = D.communes.filter(c => !c.recyclerie.ncpa);
 
-  // Mêmes couleurs que dans les étapes : NCPA en rouge, les barres simples en gris bleuté
+  // Mêmes couleurs que dans les thèmes : NCPA en rouge, les barres simples en gris bleuté
   const M = "#7C98A8";
   const carteGraphe = (id, titre, sous, dessiner, { legende, table, note, reglage } = {}) => {
     const hote = el("div");
@@ -108,7 +108,7 @@
         "Les distances sont mesurées à vol d'oiseau depuis la mairie.",
         "La classification des activités change en janvier 2027. Les comptages SIRENE devront alors être adaptés pour rester comparables."
       ].map(t => el("li", {}, t)));
-      $("csv").replaceChildren(...[["dechets_serie", "Déchets : tonnages, ratios et destinations par an"], ["dechets_comparaison", "Déchets : comparaison avec les voisins"], ["decheteries_sites", "Apports par déchèterie"], ["decheteries_flux", "Apports par flux"], ["couts", "Coût aidé du service"], ["etapes_comparaison", "Six étapes : comparaison avec les voisins"], ["etapes_communes", "Six étapes : opérateurs bio et emploi par commune"], ["filieres", "Établissements et salariés par filière"], ["communes", "Indicateurs par commune"], ["lieux", "Lieux de la carte"]].map(([f, n]) => el("li", {}, el("a", { href: `data/csv/${f}.csv`, download: `${f}.csv` }, n))));
+      $("csv").replaceChildren(...[["dechets_serie", "Déchets : tonnages, ratios et destinations par an"], ["dechets_comparaison", "Déchets : comparaison avec les voisins"], ["decheteries_sites", "Apports par déchèterie"], ["decheteries_flux", "Apports par flux"], ["couts", "Coût aidé du service"], ["themes_comparaison", "Six thèmes : comparaison avec les voisins"], ["themes_communes", "Six thèmes : bio, emploi et résidences secondaires par commune"], ["vegetaux", "Végétaux : déchèterie et collecte à domicile"], ["cimenterie_dechets", "Déchets traités par la cimenterie de Ranville"], ["filieres", "Établissements et salariés par filière"], ["communes", "Indicateurs par commune"], ["lieux", "Lieux de la carte"]].map(([f, n]) => el("li", {}, el("a", { href: `data/csv/${f}.csv`, download: `${f}.csv` }, n))));
       return [];
     }
   };

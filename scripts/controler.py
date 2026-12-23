@@ -13,7 +13,8 @@ from commun import CONFIG, RACINE, SITE, lire_json
 
 EN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 CHEMIN = "site/data/donnees.js"
-CHEMIN_ETAPES = "site/data/complement.js"
+CHEMIN_THEMES = "site/data/complement.js"
+CHEMIN_RETOURS, CHEMIN_TEXTES = "site/assets/retours.js", "site/assets/themes.js"
 erreurs = 0
 
 
@@ -94,49 +95,81 @@ def controler(d, texte, precedent=None):
         verifier(all(ecart(x["dma_t"], avant[x["annee"]]) < .05 for x in s if x["annee"] in avant), "années passées stables (à 5 % près)", False)
 
 
-def controler_etapes(d, site, texte):
-    """Cohérence des chiffres des six étapes, puis des constats affirmés dans les titres de assets/etapes.js."""
+def controler_retours(r, textes):
+    """Exemples d'autres territoires (assets/retours.js) : chacun a un lieu, une date et une source, et chaque thème en a au moins trois."""
+    themes, exemples = set(re.findall(r'\{ id: "(\w+)"', textes)) - {"bilan"}, [x for l in r["exemples"].values() for x in l]
+    champs = {"lieu", "ou", "annee", "action", "resultat", "source", "lien"}
+    verifier(set(r["exemples"]) == themes and all(len(l) >= 3 for l in r["exemples"].values()), "retours d'expérience : au moins trois par thème")
+    verifier(all(set(x) == champs and all(x.values()) for x in exemples), "retours d'expérience : lieu, date, action, résultat et source renseignés")
+    verifier(all(2015 <= x.get("annee", 0) <= date.today().year for x in exemples), "retours d'expérience : de 2015 à aujourd'hui")
+    liens = [x.get("lien", "") for x in [*exemples, *r["documents"].values(), r["ecologie_industrielle"]]]
+    verifier(all(re.fullmatch(r"https://[\w.-]+/\S+", l) for l in liens), f"retours d'expérience : {len(liens)} liens complets")
+    cites = set(re.findall(r'", "(\w+)"\]\]', textes))
+    verifier(cites and cites <= set(r["documents"]), "retours d'expérience : chaque document local cité existe")
+
+
+def controler_themes(d, site, texte):
+    """Cohérence des chiffres des six thèmes et du bilan, puis des constats affirmés dans les textes de assets/themes.js."""
     ter, codes = lire_json(CONFIG / "territoires.json"), {c["code"] for c in site["communes"]}
     v, filieres = d["voisins"], {f["id"]: f for f in site["economie"]["filieres"]}
     moi, autres = v[0], v[1:]
-    verifier([x["nom"] for x in v] == [ter["ncpa"]["nom"], *(t["nom"] for t in ter["comparaison"])], "étapes : tous les territoires comparés sont présents")
-    verifier(all(set(d[k]["communes"]) == codes for k in ("bio", "emploi")), "étapes : 38 communes pour le bio et l'emploi")
-    verifier(abs(sum(d["emploi"]["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "étapes : emploi par commune = total du territoire")
+    verifier([x["nom"] for x in v] == [ter["ncpa"]["nom"], *(t["nom"] for t in ter["comparaison"])], "thèmes : tous les territoires comparés sont présents")
+    verifier(all(set(d[k]["communes"]) == codes for k in ("bio", "emploi")), "thèmes : 38 communes pour le bio et l'emploi")
+    verifier(abs(sum(d["emploi"]["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "thèmes : emploi par commune = total du territoire")
     verifier(all(abs(moi[c] - filieres[f]["etablissements"]) <= 3 for f, c in (("reparation", "reparateurs"), ("location", "location"), ("agriculture", "agricoles"))),
-             "étapes : effectifs proches du fichier SIRENE officiel")
-    verifier(sum(x["n"] for x in d["agriculture"]) == filieres["agriculture"]["etablissements"], "étapes : activités agricoles = total de la filière")
-    verifier(d["bio"]["producteurs"] <= d["bio"]["operateurs"] and moi["bio"] == d["bio"]["producteurs"], "étapes : producteurs bio cohérents")
-    verifier(d["batiment"]["annees"] == list(range(d["batiment"]["debut"], d["batiment"]["fin"] + 1)), "étapes : série des permis continue")
-    verifier(not re.search(r"\d{14}|@|siret|gerant|telephone", texte, re.I), "étapes : aucune donnée personnelle")
+             "thèmes : effectifs proches du fichier SIRENE officiel")
+    verifier(sum(x["n"] for x in d["agriculture"]) == filieres["agriculture"]["etablissements"], "thèmes : activités agricoles = total de la filière")
+    verifier(d["bio"]["producteurs"] <= d["bio"]["operateurs"] and moi["bio"] == d["bio"]["producteurs"], "thèmes : producteurs bio cohérents")
+    verifier(d["batiment"]["annees"] == list(range(d["batiment"]["debut"], d["batiment"]["fin"] + 1)), "thèmes : série des permis continue")
+    verifier(not re.search(r"\d{14}|@|siret|gerant|telephone", texte, re.I), "thèmes : aucune donnée personnelle")
+    cim, veg, can, mar, res = d["cimenterie"], d["vegetaux"], d["cantines"], d["marches"], d["residences"]
+    verifier([x["annee"] for x in cim] == list(range(2017, cim[-1]["annee"] + 1)), "thèmes : série de la cimenterie continue depuis 2017")
+    verifier([x["annee"] for x in veg] == site["dechets"]["annees_decheteries"], "thèmes : végétaux, mêmes années que les déchèteries")
+    verifier(can["recensees"] >= can["declarees"] >= can["objectif_bio"] >= 0, "thèmes : effectifs des cantines cohérents")
+    verifier(sum(x["total"] for x in mar["annees"]) == mar["total"] == sum(mar["types"].values()) >= mar["avec_mention"], "thèmes : marchés, le détail retrouve le total")
+    verifier(set(res["communes"]) == codes and all(0 <= x <= 100 for x in res["communes"].values()), "thèmes : résidences secondaires dans 38 communes")
+    verifier(abs(res["nombre"] - d["logements"][-1]["secondaires"]) < 5, "thèmes : résidences secondaires, communes = total du territoire")
     age = (date.today() - date.fromisoformat(d["collecte_le"])).days
-    verifier(age <= 120, f"étapes : données collectées il y a {age} jour(s)", False)
+    verifier(age <= 120, f"thèmes : données collectées il y a {age} jour(s)", False)
 
     emplois = sorted(d["emploi"]["communes"].values(), reverse=True)
     par_emploi = sorted((f for f in filieres.values() if f["salaries"]), key=lambda f: -f["salaries"][-1])
     serie, flux = site["dechets"]["serie"], site["dechets"]["flux"]
     a, z = serie[0], serie[-1]
+    pros = [v for k, v in next(x for x in site["dechets"]["sites"] if "professionnels" in x["nom"]).items() if k != "nom" and v]
     hausses = {f["nom"]: f[str(z["annee"])] - f[str(a["annee"])] for f in flux}
     for vrai, constat in [
-        (moi["part_bio"] > max(x["part_bio"] for x in autres), "1, la plus forte part de producteurs bio"),
-        ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "1, bovins et chevaux en tête"),
-        (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "2, la transformation reste rare"),
-        (moi["part_vacants"] < 4, "2, peu de logements vacants"),
-        (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "3, la plus faible offre de location par habitant DGF"),
-        (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "4, une offre de réparation proche des voisins"),
-        ([f["id"] for f in par_emploi[:3]] == ["industrie", "restauration", "btp"], "5, industrie, restauration puis bâtiment"),
-        (sum(emplois[:3]) > sum(emplois) / 2, "5, trois communes réunissent plus de la moitié de l'emploi"),
-        (max(hausses, key=hausses.get) == "Déblais et gravats", "6, les gravats tirent la hausse"),
-        ((z["matiere"] + z["organique"]) / z["dma_t"] > (a["matiere"] + a["organique"]) / a["dma_t"] and z["dma_t"] > a["dma_t"], "6, recyclage et tonnages en hausse"),
+        (moi["part_bio"] > max(x["part_bio"] for x in autres), "thème 1 : la plus forte part de producteurs bio"),
+        ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "thème 1 : bovins et chevaux en tête"),
+        (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "thème 2 : la transformation reste rare"),
+        (moi["part_vacants"] < 4, "thème 2 : peu de logements vacants"),
+        (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "thème 4 : la plus faible offre de location par habitant DGF"),
+        (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "thème 3 : une offre de réparation proche des voisins"),
+        ([f["id"] for f in par_emploi[:3]] == ["industrie", "restauration", "btp"], "thème 5 : industrie, restauration puis bâtiment"),
+        (sum(emplois[:3]) > sum(emplois) / 2, "thème 5 : trois communes réunissent plus de la moitié de l'emploi"),
+        (can["objectif_bio"] == 0 and can["declarees"] < can["recensees"] / 2, "thème 1 : peu de cantines déclarent, aucune à 20 % de bio"),
+        (veg[-1]["domicile"] < veg[0]["domicile"] and veg[-1]["decheterie"] > veg[0]["decheterie"] and sum(veg[-1][k] - veg[0][k] for k in ("domicile", "decheterie")) < 0,
+         "thème 1 : végétaux en baisse à domicile, en hausse en déchèterie, en recul au total"),
+        (hausses["Déblais et gravats"] > 0, "thème 2 : toujours plus de gravats"),
+        (moi["lits_100"] > 300, "thème 4 : plus de trois lits touristiques par habitant"),
+        (d["ecolabel"]["ncpa"] == 0, "thème 4 : aucun hébergement écolabellisé"),
+        (cim[-1]["matiere"] + cim[-1]["energie"] > z["dma_t"], "thème 5 : la cimenterie utilise plus de déchets que NCPA n'en collecte"),
+        (cim[-1]["calvados"] < (cim[-1]["matiere"] + cim[-1]["energie"]) / 2, "thème 5 : ces déchets viennent surtout d'autres départements"),
+        (pros[-1] >= 2 * pros[0], "thème 5 : apports professionnels au moins doublés"),
+        (mar["avec_mention"] < mar["total"] / 4 and mar["bio_sans_mention"] > 0, "thème 6 : peu de mentions environnementales, déclaration incomplète"),
+        (max(hausses, key=hausses.get) == "Déblais et gravats", "bilan : les gravats tirent la hausse"),
+        ((z["matiere"] + z["organique"]) / z["dma_t"] > (a["matiere"] + a["organique"]) / a["dma_t"] and z["dma_t"] > a["dma_t"], "bilan : recyclage et tonnages en hausse"),
     ]:
-        verifier(vrai, f"constat toujours vrai, étape {constat} (sinon, réécrire site/assets/etapes.js)")
+        verifier(vrai, f"constat toujours vrai, {constat} (sinon, réécrire site/assets/themes.js)")
 
 
 def main():
     texte = (RACINE / CHEMIN).read_text(encoding="utf-8")
     r = subprocess.run(["git", "show", f"HEAD:{CHEMIN}"], cwd=RACINE, capture_output=True)
     controler(charger(texte), texte, charger(r.stdout.decode("utf-8")) if r.returncode == 0 else None)
-    etapes = (RACINE / CHEMIN_ETAPES).read_text(encoding="utf-8")
-    controler_etapes(charger(etapes), charger(texte), etapes)
+    themes = (RACINE / CHEMIN_THEMES).read_text(encoding="utf-8")
+    controler_themes(charger(themes), charger(texte), themes)
+    controler_retours(charger((RACINE / CHEMIN_RETOURS).read_text(encoding="utf-8")), (RACINE / CHEMIN_TEXTES).read_text(encoding="utf-8"))
     print(f"\n{erreurs} erreur(s)")
     sys.exit(1 if erreurs else 0)
 
