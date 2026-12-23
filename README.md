@@ -28,7 +28,7 @@ La commande enchaîne six étapes et s'arrête à la première erreur :
 | 1. Collecte | `collecter.py` | Données ouvertes dans `data/raw/` (non versionné) |
 | 2. SIRENE | `extraire_sirene.py` | Totaux par commune et activité dans `data/processed/` |
 | 3. Calcul | `calculer.py` | `site/data/donnees.js` et `site/data/csv/` |
-| 4. Sept piliers | `calculer_themes.py`, `sources_themes.py`, `sources_piliers.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi, cantines, marchés publics, aides, cimenterie, tourisme, circuits courts, zones d'activités, projets aidés, temps d'accès |
+| 4. Sept piliers | `calculer_themes.py`, `sources_themes.py`, `sources_piliers.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi, cantines, marchés publics, cimenterie, tourisme, circuits courts, zones d'activités, projets aidés, temps d'accès |
 | 5. Tests | `tests/test_calculs.py` | Calculs vérifiés sur des cas connus |
 | 6. Contrôles | `controler.py` | Cohérence, complétude, absence de données personnelles |
 

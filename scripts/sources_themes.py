@@ -1,4 +1,4 @@
-"""Sources propres aux sept piliers : cantines, marchés publics, aides, déchets de l'industrie, tourisme, circuits courts.
+"""Sources propres aux sept piliers : cantines, marchés publics, déchets de l'industrie, tourisme, circuits courts.
 
 Chaque fonction renvoie des totaux, jamais de nom de personne ni d'identifiant. Appelé par calculer_themes.py.
 """
@@ -86,14 +86,6 @@ def marches():
             "annees": [{"annee": a, "total": len(par_annee[a]), "avec_mention": sum(map(mention, par_annee[a]))} for a in annees],
             "types": dict(Counter(m["type"] for m in retenus).most_common()),
             "bio_sans_mention": sum(m["bio"] and not mention(m) for m in retenus)}
-
-
-def aides():
-    """Aides de l'ADEME dont NCPA est le bénéficiaire direct."""
-    r = appeler(AIDES, {"q": "Cabourg", "size": 200, "select": "idBeneficiaire,objet,montant,dateConvention"})
-    lignes = [x for x in r["results"] if str(x["idBeneficiaire"]).startswith(SIREN)]
-    exiger(lignes, "ADEME : aucune aide retrouvée pour NCPA")
-    return sorted(({"objet": x["objet"], "montant": round(x["montant"]), "annee": int(x["dateConvention"][:4])} for x in lignes), key=lambda x: -x["montant"])
 
 
 def dechets_cimenterie():

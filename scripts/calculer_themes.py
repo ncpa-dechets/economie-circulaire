@@ -200,8 +200,7 @@ def vegetaux():
 def main():
     codes = sorted(COMMUNES)
     with ThreadPoolExecutor(12) as pool:
-        nouveaux = {"cantines": pool.submit(sources.cantines, COMMUNES), "marches": pool.submit(sources.marches), "aides": pool.submit(sources.aides),
-                    "cimenterie": pool.submit(sources.dechets_cimenterie), "ecolabel": pool.submit(sources.ecolabel, COMMUNES),
+        nouveaux = {"cantines": pool.submit(sources.cantines, COMMUNES), "marches": pool.submit(sources.marches), "cimenterie": pool.submit(sources.dechets_cimenterie), "ecolabel": pool.submit(sources.ecolabel, COMMUNES),
                     "residences": pool.submit(sources.residences_secondaires, COMMUNES), "zones": pool.submit(piliers.zones_activites),
                     "projets": pool.submit(piliers.projets_ademe), "cuma": pool.submit(piliers.cuma), "covoiturage": pool.submit(piliers.covoiturage)}
         f_heb = [pool.submit(sources.hebergements, e["siren"]) for e in EPCI]
