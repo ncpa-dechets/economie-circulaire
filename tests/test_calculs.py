@@ -141,9 +141,16 @@ class Controles(unittest.TestCase):
             "date impossible": lambda r: r["exemples"]["duree"][0].update(annee=2099),
             "pilier sans exemple": lambda r: r["exemples"].pop("consommation"),
             "document local inconnu": lambda r: r["documents"].pop("fdr"),
+            "mois de biodéchets manquant": lambda r: r["biodechets"]["mois"].pop(3),
+            "piste qui renvoie vers un exemple disparu": lambda r: r["exemples"]["duree"][0].update(lieu="Ailleurs"),
         }.items():
             with self.subTest(nom):
                 self.assertGreater(erreurs(modifier), 0)
+        textes = lire(k.CHEMIN_TEXTES)
+        for nom, avant, apres in (("statut inconnu", 'statut: "prevu"', 'statut: "fini"'), ("action sans page", ', page: 47 }', ' }'), ("document cité inconnu", 'doc: "pcaet", page', 'doc: "autre", page'), ("pilier sans action engagée", "      engage: [", "      autre: [")):
+            with self.subTest(nom):
+                self.assertIn(avant, textes)
+                self.assertGreater(erreurs(textes=textes.replace(avant, apres, 1)), 0)
 
     def test_detecte_les_donnees_personnelles(self):
         for fuite in ("20006556300013", "02 31 00 00 00", "prenom.nom@exemple.fr"):
