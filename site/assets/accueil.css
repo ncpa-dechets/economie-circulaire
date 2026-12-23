@@ -103,3 +103,8 @@ a.q h3{color:var(--encre)} a.q:hover h3{color:var(--rouge)}
 .ailleurs li{border-top:1px solid var(--trait);padding-top:14px} .ailleurs h3{font-size:20px;line-height:1.3} .ailleurs small{display:block;font-size:15px;color:var(--ardoise)} .ailleurs p{margin-top:8px} .ailleurs p b{font-weight:600} .ailleurs p+small{margin-top:8px}
 @media(min-width:851px){.ailleurs ul:not(:has(li:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 36px}}
 @media(max-width:850px){.suite td:nth-child(4):not(:empty)::before{content:"Déjà lancé ou prévu ici";display:block;margin-top:6px;font-size:14px;font-weight:600} .eit,.ailleurs{padding-top:40px} .eit>div,.ailleurs ul{grid-template-columns:minmax(0,1fr)} .ailleurs ul{gap:24px} .suite td:empty{display:none!important}}
+
+/* Sous-partie d'un thème, avec sa grande carte */
+.partie{margin-top:64px;padding-top:40px;padding-bottom:0;border-top:1px solid var(--trait);scroll-margin-top:0} .partie h2{font-size:32px;line-height:1.2;margin-bottom:6px} .partie .chapeau{max-width:72ch;margin-bottom:18px}
+.vers{margin-top:14px;font-weight:600}
+@media(max-width:850px){.partie{margin-top:40px;padding-top:28px} .partie h2{font-size:26px}}

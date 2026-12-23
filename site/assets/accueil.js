@@ -59,6 +59,13 @@
       el("div", {}, el("h3", {}, "Échanger"), el("p", {}, "Le déchet de l'une devient la matière de l'autre : palettes, chutes de bois, gravats, chaleur perdue."))),
     el("p", {}, "Mieux vaut commencer par le partage, souvent plus simple à organiser. " + R.ecologie_industrielle.chiffre), el("small", {}, "Source : ", lien(R.ecologie_industrielle.lien, R.ecologie_industrielle.source)));
 
+  /* Sous-partie d'un thème, avec sa propre grande carte. Son identifiant sert d'adresse : #circuits-courts */
+  function sousPartie(b, cartes) {
+    const v = vitrine(b.vitrine);
+    cartes.push(v.demarrer);
+    return el("section", { class: "ample partie", id: b.id }, el("h2", {}, b.titre), el("p", { class: "chapeau" }, b.chapeau), ...v.noeuds, el("div", { class: "constats" }, ...b.vitrine.constats.map(t => el("p", {}, t))));
+  }
+
   function accueil(m) {
     m.append(el("section", { class: "ouverture" }, el("div", { class: "large" },
       el("div", {}, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
@@ -77,12 +84,13 @@
     const redessins = [], cartes = [], voisine = (v, sens) => v ? el("a", { href: "#" + v.id }, el("small", {}, sens), el("b", {}, v.q)) : el("a", { href: "#accueil" }, el("small", {}, "Retour"), el("b", {}, "Les six thèmes"));
     const v = e.vitrine && vitrine(e.vitrine);
     if (v) cartes.push(v.demarrer);
-    m.append(el("section", { class: "large question" + (v ? " courte" : "") }, el("p", { class: "rang" }, e === BILAN ? e.nom : `Thème ${i + 1} : ${e.nom.toLowerCase()}`), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse), niveau(e.savoir)),
+    m.append(el("section", { class: "large question" + (v ? " courte" : "") }, el("p", { class: "rang" }, e === BILAN ? e.nom : `Thème ${i + 1} : ${e.nom.toLowerCase()}`), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse), niveau(e.savoir),
+        ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers)))),
       ...(v ? [el("section", { class: "ample" }, el("h2", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))),
         el("p", {}, el("a", { href: "explorer.html#carte" }, "Chercher un lieu par nom, objet ou commune")))] : []),
       ...(e.chiffres ? [el("div", { class: "large bilan" }, chiffres())] : []),
       el("section", { class: "preuve" }, el("div", { class: "large" }, el("h2", {}, e.preuve.titre), ...figure(e.preuve, redessins, cartes))),
-      ...e.blocs.map(b => el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
+      ...e.blocs.map(b => b.vitrine ? sousPartie(b, cartes) : el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
       el("div", { class: "large" }, el("aside", { class: "attention" }, el("h2", {}, e.attention[0]), el("p", {}, e.attention[1]))),
       ...(e.id === "entreprendre" ? [ecologieIndustrielle()] : []),
       el("section", { class: "large suite" }, el("h2", {}, "Pour avancer"), el("p", { class: "unite" }, "Des premiers pas simples, à discuter. Ils n'engagent pas la collectivité."),
@@ -104,13 +112,14 @@
   function afficher() {
     if (location.hash === "#contenu") return;
     if (ANCIENNES[location.hash]) history.replaceState(null, "", ANCIENNES[location.hash]);
-    const i = PAGES.findIndex(e => "#" + e.id === location.hash), m = document.getElementById("contenu"), fil = document.getElementById("fil");
+    const cible = b => "#" + b.id === location.hash, i = PAGES.findIndex(e => cible(e) || e.blocs?.some(cible)), m = document.getElementById("contenu"), fil = document.getElementById("fil");
     page?.cartes.forEach(c => c.remove());
     fil.hidden = i < 0;
     fil.replaceChildren(el("ol", {}, ...PAGES.map((e, k) => el("li", { class: k === i ? "ici" : null }, el("a", { href: "#" + e.id, "aria-current": k === i ? "page" : null, "aria-label": e.nom }, e.court || `${k + 1}. ${e.nom}`)))));
     m.replaceChildren(); bulle.cacher(); scrollTo(0, 0);
     document.title = (i < 0 ? "" : PAGES[i].nom + " – ") + "Observatoire de l'économie circulaire";
     page = i < 0 ? accueil(m) : theme(m, PAGES[i], i);
+    if (i >= 0 && !cible(PAGES[i])) document.getElementById(location.hash.slice(1)).scrollIntoView();
   }
   document.getElementById("pied").textContent = `Données ouvertes collectées le ${new Date(D.collecte_le + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`;
   addEventListener("hashchange", afficher);

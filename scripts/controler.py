@@ -129,6 +129,17 @@ def controler_themes(d, site, texte):
     verifier(sum(x["total"] for x in mar["annees"]) == mar["total"] == sum(mar["types"].values()) >= mar["avec_mention"], "thèmes : marchés, le détail retrouve le total")
     verifier(set(res["communes"]) == codes and all(0 <= x <= 100 for x in res["communes"].values()), "thèmes : résidences secondaires dans 38 communes")
     verifier(abs(res["nombre"] - d["logements"][-1]["secondaires"]) < 5, "thèmes : résidences secondaires, communes = total du territoire")
+    cc = d["circuits"]
+    lx, ra = cc["lieux"], cc["recensement"]
+    fermes = [l for l in lx if l["circuit"] == "ferme" and not l["annexe"]]
+    produits = sorted((sum(p in l["produits"] for l in fermes), p) for p in {p for l in fermes for p in l["produits"]})
+    verifier(len({l["nom"] for l in lx}) == len(lx) >= 40 and all(l["commune"] in codes and l["sources"] and set(l["sources"]) <= set(cc["sources"]) for l in lx),
+             f"circuits courts : {len(lx)} lieux sans doublon, chacun avec sa commune et sa source")
+    verifier({l["circuit"] for l in lx} == {"ferme", "artisan", "marche", "panier"}, "circuits courts : les quatre catégories de la carte sont remplies")
+    verifier([x["nom"] for x in ra] == [x["nom"] for x in v] and all(x["exploitations"][i] >= x["circuits_courts"][i] >= x["vente_directe"][i] > 0 for x in ra for i in (0, 1)),
+             "circuits courts : recensement agricole cohérent pour les six territoires")
+    releve = (date.today() - date.fromisoformat(cc["releve_le"])).days
+    verifier(releve <= 400, f"circuits courts : liste des lieux relevée il y a {releve} jour(s)", False)
     age = (date.today() - date.fromisoformat(d["collecte_le"])).days
     verifier(age <= 120, f"thèmes : données collectées il y a {age} jour(s)", False)
 
@@ -141,6 +152,10 @@ def controler_themes(d, site, texte):
     for vrai, constat in [
         (moi["part_bio"] > max(x["part_bio"] for x in autres), "thème 1 : la plus forte part de producteurs bio"),
         ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "thème 1 : bovins et chevaux en tête"),
+        (23 <= ra[0]["part"] <= 27 and ra[0]["part"] > cc["normandie_pct"], "thème 1 : une ferme sur quatre en circuit court, plus que la moyenne normande"),
+        (ra[0]["circuits_courts"][1] > ra[0]["circuits_courts"][0] and ra[0]["exploitations"][1] < ra[0]["exploitations"][0], "thème 1 : plus de circuits courts, moins d'exploitations"),
+        (produits[-1][1] == "Cidre et calvados" and produits[-1][0] > produits[-2][0], "thème 1 : les produits cidricoles en tête des ventes à la ferme"),
+        (len(fermes) < ra[0]["vente_directe"][1], "thème 1 : la carte des circuits courts reste incomplète"),
         (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "thème 2 : la transformation reste rare"),
         (moi["part_vacants"] < 4, "thème 2 : peu de logements vacants"),
         (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "thème 4 : la plus faible offre de location par habitant DGF"),

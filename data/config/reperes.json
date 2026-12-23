@@ -1,4 +1,18 @@
 {
   "_note": "Valeurs de référence publiées sans API : saisies ici une seule fois, avec leur source, puis lues par les scripts.",
-  "dma_normandie": {"annee": 2024, "kg_insee": 668, "kg_dgf": 619, "source": "OBDEC Normandie", "lien": "https://obdec-normandie.org/dechets-menagers-et-assimiles/production-de-dma"}
+  "dma_normandie": {"annee": 2024, "kg_insee": 668, "kg_dgf": 619, "source": "OBDEC Normandie", "lien": "https://obdec-normandie.org/dechets-menagers-et-assimiles/production-de-dma"},
+  "recensement_agricole": {
+    "_note": "Exploitations vendant en circuit court (hors vin), sièges dans le territoire. Fiches territoriales du 25 juillet 2022. Prochain recensement prévu vers 2030.",
+    "source": "Agreste, DRAAF Normandie, recensements agricoles 2010 et 2020",
+    "lien": "https://draaf.normandie.agriculture.gouv.fr/fiches-territoriales-par-epci-recensement-agricole-2020-a2820.html",
+    "normandie_pct": 15, "france_pct": 23, "lien_normandie": "https://draaf.normandie.agriculture.gouv.fr/IMG/pdf/20230810-def-etudes-16-circuits-courts.pdf",
+    "territoires": {
+      "200065563": {"exploitations": [271, 240], "circuits_courts": [45, 61], "vente_directe": [38, 51]},
+      "241400415": {"exploitations": [101, 69], "circuits_courts": [12, 15], "vente_directe": [8, 13]},
+      "200066827": {"exploitations": [281, 170], "circuits_courts": [36, 46], "vente_directe": [33, 41]},
+      "241400878": {"exploitations": [431, 326], "circuits_courts": [50, 57], "vente_directe": [44, 50]},
+      "241400860": {"exploitations": [81, 60], "circuits_courts": [16, 10], "vente_directe": [6, 7]},
+      "200069532": {"exploitations": [1140, 975], "circuits_courts": [115, 184], "vente_directe": [100, 158]}
+    }
+  }
 }

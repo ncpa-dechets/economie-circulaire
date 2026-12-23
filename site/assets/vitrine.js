@@ -23,6 +23,10 @@ const ICONES = {
   batir: ["M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "M9 22V12h6v10"],
   accueillir: ["M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z", "M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"],
   entreprendre: ["M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", "M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"],
+  ferme: ["M3 21V10l9-6 9 6v11z", "M8 21v-8h8v8", "M8 13l8 8M16 13l-8 8"],
+  artisan: ["M17 8h1a4 4 0 0 1 0 8h-1", "M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z", "M6 2v2M10 2v2M14 2v2"],
+  marche: ["M3 9l2-6h14l2 6", "M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M5 12v9h14v-9"],
+  panier: ["M5 11l4-7M19 11l-4-7", "M2 11h20", "M3.5 11l1.6 8a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.6-8", "M9 15v2M15 15v2"],
   exemple: ["M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M8.21 13.89L7 23l5-3 5 3-1.21-9.12"]
 };
 const icone = id => el("svg", { class: "ico", viewBox: "0 0 24 24", "aria-hidden": "true" }, ...ICONES[id].map(d => el("path", { d })));
@@ -38,9 +42,15 @@ const CATEGORIES = (() => {
     { id: "louer", nom: "Louer", sous: "Vélos et matériel de sport", couleur: "#3A4446", test: fait("louer") },
     { id: "trier", nom: "Trier et rapporter", sous: "Points de tri, déchèteries, reprises", couleur: "#7D7A70", test: l => l.famille === "trier" }];
 })();
+/* Circuits courts : une seule catégorie par lieu, fixée dans data/config/circuits_courts.json */
+const CIRCUITS = [
+  { id: "ferme", nom: "Acheter à la ferme", sous: "Fermes, cidreries, maraîchers", couleur: "#5D6643" },
+  { id: "marche", nom: "Marchés", sous: "Halles et marchés de plein air", couleur: "#2560A8" },
+  { id: "panier", nom: "AMAP et casiers", sous: "Paniers sur abonnement, distributeur", couleur: "#7A5195" },
+  { id: "artisan", nom: "Artisans de bouche", sous: "Bières, biscuits, plats fabriqués ici", couleur: "#C97A0A" }].map(c => ({ ...c, test: l => l.circuit === c.id }));
 const TOUT = { id: "tout", nom: "Tous les lieux", couleur: "#1B211F", test: () => true };
 /* Un lieu porte l'icône de la première catégorie qui lui convient, mais il est compté dans chacune */
-const categorie = l => CATEGORIES.find(c => c.test(l)), pluriel = n => `${nb(n)} lieu${n > 1 ? "x" : ""}`;
+const categorie = l => (l.circuit ? CIRCUITS : CATEGORIES).find(c => c.test(l)), pluriel = n => `${nb(n)} lieu${n > 1 ? "x" : ""}`;
 
 /* Boutons de filtre. Un second clic sur la catégorie active revient à tous les lieux. */
 function boutonsCategories(categories, lieux, choisir) {
@@ -51,7 +61,16 @@ function boutonsCategories(categories, lieux, choisir) {
   return el("div", { class: "cats", role: "group", "aria-label": "Filtrer la carte par catégorie" }, ...boutons);
 }
 
+function ficheCircuit(l) {
+  const c = categorie(l), sources = window.COMPLEMENT.circuits.sources;
+  return el("div", { class: "fiche", style: `--c:${c.couleur}` }, el("span", { class: "rond" }, icone(c.id)), el("div", {}, el("b", {}, l.nom), el("p", {}, [l.adresse, l.ville].filter(Boolean).join(", ")),
+    l.bio ? el("p", { class: "gestes" }, el("span", {}, "Certifié bio")) : null, l.produits.length ? el("p", {}, l.produits.join(", ")) : null, l.quand ? el("p", {}, l.quand) : null,
+    l.approx ? el("p", {}, "Adresse non trouvée : le point est au centre de la commune.") : null,
+    el("p", { class: "note" }, "Source : ", ...l.sources.flatMap((s, i) => [i ? ", " : null, el("a", { href: sources[s].lien, target: "_blank", rel: "noopener" }, sources[s].nom)]))));
+}
+
 function ficheLieu(l, complete) {
+  if (l.circuit) return ficheCircuit(l);
   const c = categorie(l);
   return el("div", { class: "fiche", style: `--c:${c.couleur}` }, el("span", { class: "rond" }, icone(c.id)), el("div", {}, el("b", {}, l.nom), complete ? el("p", {}, l.type) : null, el("p", {}, [l.adresse, l.ville].filter(Boolean).join(", ")),
     el("p", { class: "gestes" }, ...l.gestes.map(g => el("span", {}, window.DONNEES.libelles.gestes[g].nom))), l.objets.length ? el("p", {}, l.objets.join(", ")) : null,
@@ -81,7 +100,7 @@ function coucheLieux(map, calque, complete) {
   };
   // Groupe : un anneau partagé entre les catégories présentes, avec le nombre de lieux au centre
   const groupe = g => {
-    const cats = CATEGORIES.map(c => [c, g.lieux.filter(l => couleurDe(l) === c).length]).filter(x => x[1]), n = g.lieux.length, t = 2 * rayon(g);
+    const cats = [...CATEGORIES, ...CIRCUITS].map(c => [c, g.lieux.filter(l => couleurDe(l) === c).length]).filter(x => x[1]), n = g.lieux.length, t = 2 * rayon(g);
     let a = 0; const parts = cats.map(([c, k]) => { const d = a; a += k / n * 100; return `${c.couleur} ${d}% ${a}%`; });
     const texte = `${pluriel(n)} : ${cats.map(([c, k]) => `${c.nom.toLowerCase()} ${k}`).join(", ")}. Cliquer pour zoomer.`;
     return L.marker(map.unproject(g.p, map.getZoom()), { title: texte, alt: texte, icon: L.divIcon({ className: "repere", iconSize: [t, t], html: el("span", { class: "groupe", style: `background:conic-gradient(${parts})` }, el("b", {}, nb(n))) }) })
@@ -111,13 +130,13 @@ function coucheLieux(map, calque, complete) {
   return { marqueurs, afficher: (l, c) => { lieux = l; actif = c; tracer(); } };
 }
 
-/* Grande carte d'ouverture d'un thème : v = { categories, lieux } */
+/* Grande carte d'un thème : v = { categories, lieux, note }. La note remplace la précision affichée quand tous les lieux sont visibles. */
 function vitrine(v) {
   const plan = el("div", { class: "plan", role: "region", "aria-label": "Carte des lieux" }), etat = el("p", { class: "note", role: "status" });
   let montrer = () => {};
   function choisir(c) {
     const vus = v.lieux.filter(c.test), hors = vus.filter(l => !l.place).length;
-    etat.textContent = `${pluriel(vus.length - hors)} sur la carte.` + (hors ? ` ${pluriel(hors)} en plus, dont la position est erronée dans la base ADEME.` : "") + (c === TOUT ? " Un lieu qui propose plusieurs services est compté dans chaque catégorie." : "");
+    etat.textContent = `${pluriel(vus.length - hors)} sur la carte.` + (hors ? ` ${pluriel(hors)} en plus, dont la position est erronée dans la base ADEME.` : "") + (c === TOUT ? " " + (v.note || "Un lieu qui propose plusieurs services est compté dans chaque catégorie.") : "");
     montrer(vus, c);
   }
   function demarrer() {

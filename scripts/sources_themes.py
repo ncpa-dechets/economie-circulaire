@@ -1,4 +1,4 @@
-"""Sources ajoutées pour les six thèmes : cantines, marchés publics, aides, déchets de l'industrie, tourisme.
+"""Sources ajoutées pour les six thèmes : cantines, marchés publics, aides, déchets de l'industrie, tourisme, circuits courts.
 
 Chaque fonction renvoie des totaux, jamais de nom de personne ni d'identifiant. Appelé par calculer_themes.py.
 """
@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+from calculer import dans_sa_commune
 from commun import AGENT, CONFIG, appeler, lire_json
 
 SIREN = lire_json(CONFIG / "territoires.json")["ncpa"]["siren"]
@@ -156,3 +157,32 @@ def ecolabel(communes):
     exiger(len(r["results"]) == r["total"] > 100, "Écolabel : liste incomplète")
     lieux = [str(x.get("_siret_infos.codeCommuneEtablissement")) for x in r["results"]]
     return {"ncpa": sum(c in communes for c in lieux), "calvados": sum(c.startswith("14") for c in lieux), "france": r["total"]}
+
+
+def circuits_courts(bio, epci):
+    """Lieux de vente en circuit court (liste tenue à la main) et part des exploitations concernées (recensement agricole).
+
+    Le certificat bio est revérifié à chaque collecte. Un vendeur bio absent de la liste arrête le script : son nom est
+    souvent celui d'une personne, il faut donc choisir à la main ce qui est publié."""
+    config, ra = lire_json(CONFIG / "circuits_courts.json"), lire_json(CONFIG / "reperes.json")["recensement_agricole"]
+    contours = {f["properties"]["code_insee"]: f for f in lire_json(CONFIG / "communes.geojson")["features"]}
+    certifies = {i["id"] for i in bio if any(c["etatCertification"] == "ENGAGEE" for c in i["certificats"])}
+    vendeurs = {i["id"] for i in bio if i["id"] in certifies and (i.get("venteAnnuaire") or {}).get("venteParticuliers")
+                and any(a.get("codeCommune") in contours and a.get("active") for a in i["adressesOperateurs"])}
+    connus = {b for l in config["lieux"] for b in l.get("bio", [])} | {int(b) for b in config["bio_ecartes"]}
+    exiger(vendeurs <= connus, f"vendeurs bio à ajouter dans circuits_courts.json (identifiants Agence Bio) : {sorted(vendeurs - connus)}")
+    lieux = []
+    for i, l in enumerate(config["lieux"]):
+        exiger(l["categorie"] in config["categories"] and set(l["produits"]) <= set(config["produits"]) and l["sources"] and set(l["sources"]) <= set(config["sources"]),
+               f"circuits courts : catégorie, produit ou source inconnus pour {l['nom']}")
+        exiger(dans_sa_commune(l["lat"], l["lon"], contours[l["commune"]]["geometry"]), f"circuits courts : {l['nom']} est placé hors de sa commune")
+        lieux.append({"id": f"cc{i}", "circuit": l["categorie"], "nom": l["nom"], "adresse": l["adresse"], "commune": l["commune"], "ville": contours[l["commune"]]["properties"]["nom"],
+                      "lat": l["lat"], "lon": l["lon"], "place": True, "approx": l.get("approx", False), "annexe": l.get("annexe", False),
+                      "produits": [p for p in config["produits"] if p in l["produits"]], "quand": l.get("quand", ""),
+                      "bio": any(b in certifies for b in l.get("bio", [])), "sources": l["sources"]})
+    territoires = []
+    for e in epci:
+        x = ra["territoires"][e["siren"]]
+        territoires.append({"nom": e["nom"], "exploitations": x["exploitations"], "circuits_courts": x["circuits_courts"], "vente_directe": x["vente_directe"],
+                            "part": round(100 * x["circuits_courts"][1] / x["exploitations"][1], 2)})
+    return {"releve_le": config["releve_le"], "sources": config["sources"], "lieux": lieux, "recensement": territoires, "normandie_pct": ra["normandie_pct"], "france_pct": ra["france_pct"]}

@@ -10,7 +10,7 @@ const mini = {
 
 /* Sur petit écran, les libellés longs sont abrégés pour tenir à gauche des barres */
 const COURTS = { "Bâtiment et travaux publics": "Bâtiment", "Électrique et électronique": "Électrique", "Céréales et grandes cultures": "Céréales, cultures", "Fruits, légumes et plantes": "Fruits et légumes",
-  "Culture et élevage associés": "Culture et élevage", "Location : sport et loisirs": "Location : sport" };
+  "Culture et élevage associés": "Culture et élevage", "Confitures et conserves": "Confitures", "Farine et légumes secs": "Farine, légumes secs", "Location : sport et loisirs": "Location : sport" };
 const barresAdaptees = (h, o) => barres(h, h.clientWidth < 480 ? { ...o, lignes: o.lignes.map(l => ({ ...l, nom: COURTS[l.nom] || l.nom })) } : o);
 
 /* Chaque piste indique le levier qu'elle actionne, du plus au moins efficace */
@@ -29,6 +29,8 @@ const { THEMES, BILAN } = (() => {
   // Se nourrir et cultiver
   const K = C.cantines, veg = C.vegetaux, v0 = veg[0], v1 = veg.at(-1);
   const agri = F.agriculture.etablissements, [g1, g2] = C.agriculture, communesBio = Object.values(C.bio.communes).filter(Boolean).length;
+  const Q = C.circuits, RA = Q.recensement, ra = RA[0], CC = Q.lieux.filter(l => !l.annexe), fermes = CC.filter(l => l.circuit === "ferme"), avecFerme = new Set(fermes.map(l => l.commune)).size;
+  const sansCC = nc - new Set(CC.map(l => l.commune)).size, produitsCC = compter(fermes.flatMap(l => l.produits)), evolRA = i => (ra[i][1] / ra[i][0] - 1) * 100;
   // Bâtir et aménager
   const logt = C.logements.at(-1), friches = C.friches.sans_projet + C.friches.avec_projet, pic = B.serie.reduce((m, s, i) => s.neuf_m2 > B.serie[m].neuf_m2 ? i : m, 0);
   const gravats = fluxDe("Déblais et gravats");
@@ -58,7 +60,7 @@ const { THEMES, BILAN } = (() => {
     { id: "nourrir", nom: "Se nourrir et cultiver", icone: "nourrir", cle: `${nb(C.bio.operateurs)} opérateurs bio`, savoir: "partiel", q: "D'où vient ce qu'on mange, et où vont les restes ?",
       r: `${nb(C.bio.operateurs)} opérateurs sont engagés en bio, dont ${nb(C.bio.vente_directe)} vendent aux particuliers. À l'autre bout, ${cent(v1.decheterie)} tonnes de déchets verts arrivent en déchèterie.`,
       mini: () => mini.lignes([["Agriculture et pêche", agri, T.moyen], ["Opérateurs bio", C.bio.operateurs, T.fonce], ["dont vente aux particuliers", C.bio.vente_directe, T.fonce]]),
-      reponse: "Le territoire produit surtout de l'élevage, et le bio y est plus présent que chez les voisins. Les végétaux, eux, finissent d'abord en déchèterie.",
+      reponse: "Le territoire produit surtout de l'élevage, et le bio y est plus présent que chez les voisins. Une ferme sur quatre vend en circuit court. Les végétaux, eux, finissent d'abord en déchèterie.",
       preuve: { titre: "Davantage de producteurs bio que chez les voisins", unite: "Producteurs bio pour 100 établissements agricoles et de pêche",
         dessin: voisins("part_bio", "pour 100 établissements", 1, v => [{ valeur: nb(v.bio), nom: "producteurs bio" }, { valeur: nb(v.agricoles), nom: "établissements agricoles" }]) },
       blocs: [
@@ -68,19 +70,33 @@ const { THEMES, BILAN } = (() => {
         { titre: `Le bio est présent dans ${communesBio} communes`, unite: "Opérateurs bio par commune",
           textes: [`${nb(C.bio.producteurs)} des ${nb(C.bio.operateurs)} opérateurs sont des producteurs. Les autres transforment ou vendent.`],
           carte: { valeur: parCommune(C.bio.communes), bornes: [0, 1, 2, 3], unite: "opérateurs" } },
+        { id: "circuits-courts", titre: "Circuits courts : où acheter au plus près du producteur ?", vers: "Voir la carte des circuits courts",
+          chapeau: "Un circuit court compte au plus un intermédiaire entre le producteur et l'acheteur. Cliquez sur un repère pour voir les produits.",
+          vitrine: { lieux: Q.lieux, categories: CIRCUITS, note: "Horaires à vérifier avant de se déplacer.",
+            constats: [`${fermes.length} fermes vendent directement, dans ${avecFerme} communes sur ${nc}. L'une d'elles a deux points de vente. ${fermes.filter(l => l.bio).length} fermes sont certifiées bio.`,
+              `${sansCC} communes n'ont aucun lieu recensé. La carte est incomplète : le recensement agricole comptait ${ra.vente_directe[1]} fermes en vente directe en 2020.`] } },
+        { titre: "Une ferme sur quatre vend en circuit court", unite: "Part des exploitations vendant en circuit court en 2020, en %",
+          textes: [`${ra.circuits_courts[1]} des ${ra.exploitations[1]} exploitations sont concernées, contre ${Q.normandie_pct}${NBSP}% en Normandie et ${Q.france_pct}${NBSP}% en France.`,
+            `Elles étaient ${ra.circuits_courts[0]} en 2010. Dans le même temps, le nombre total d'exploitations a reculé de ${pct(-evolRA("exploitations"))}. La définition s'est un peu élargie entre les deux dates : une partie de la hausse vient de là.`],
+          dessin: h => barresAdaptees(h, { unite: "% des exploitations", couleur: T.rouge, lignes: [...RA].sort((x, y) => y.part - x.part).map(x => ({ nom: x.nom, valeur: x.part, fort: x === ra,
+            detail: [{ valeur: nb(x.circuits_courts[1]), nom: `exploitations sur ${nb(x.exploitations[1])} en 2020` }, { valeur: nb(x.circuits_courts[0]), nom: `sur ${nb(x.exploitations[0])} en 2010` }] })), reperes: [{ nom: "Normandie", valeur: Q.normandie_pct }] }) },
+        { titre: `${produitsCC[0][0]} en tête des ventes à la ferme`, unite: "Fermes de la carte par famille de produits, une ferme pouvant en vendre plusieurs",
+          textes: [`${produitsCC[0][1]} des ${fermes.length} fermes de la carte vendent des produits cidricoles. Le lait et le fromage, eux, ne concernent que ${produitsCC.find(p => p[0] === "Lait et fromage")[1]} fermes.`],
+          dessin: h => barresAdaptees(h, { unite: "fermes", couleur: T.moyen, lignes: produitsCC.map(([nom, valeur]) => ({ nom, valeur })) }) },
         { titre: "Peu de cantines publient leurs achats", unite: `Cantines du territoire, achats de ${K.annee}`,
           textes: [`Le registre national recense ${K.recensees} cantines. ${K.declarees} ont déclaré leurs achats de ${K.annee}, avec ${K.bio_min} à ${K.bio_max}${NBSP}% de bio.`, "La loi EGalim demande 50 % de produits durables et de qualité, dont 20 % de bio."],
           dessin: h => barresAdaptees(h, { unite: "cantines", couleur: T.moyen, lignes: [["Recensées", K.recensees], ["Achats déclarés", K.declarees], ["Au moins 20 % de bio", K.objectif_bio]].map(([nom, valeur]) => ({ nom, valeur })) }) },
         { titre: "Les végétaux ont changé de circuit", unite: "Tonnes par an", legende: [["Déchets verts en déchèterie", "#5C8A2E"], ["Végétaux et biodéchets collectés à domicile", T.ambre]],
           textes: [`La collecte à domicile est passée de ${cent(v0.domicile)} à ${cent(v1.domicile)} tonnes depuis ${v0.annee}, tandis que les apports en déchèterie gagnaient ${cent(v1.decheterie - v0.decheterie)} tonnes.`, `Les deux réunis ont reculé de ${pct(-x100(v0.decheterie + v0.domicile, v1.decheterie + v1.domicile))}.`],
           dessin: h => courbes(h, { annees: veg.map(x => x.annee), unite: "t", hauteur: 260, series: [{ nom: "Déchets verts en déchèterie", couleur: "#5C8A2E", valeurs: veg.map(x => x.decheterie) }, { nom: "Collecte à domicile", couleur: T.ambre, valeurs: veg.map(x => x.domicile) }] }) }],
-      attention: ["Le bio ne dit pas tout", "Le label renseigne sur les pratiques, pas sur le lieu où les produits sont consommés. Nous n'avons trouvé aucune base ouverte qui recense les producteurs non bio en vente directe."],
+      attention: ["Le bio ne dit pas tout", "Le label renseigne sur les pratiques, pas sur le lieu où les produits sont consommés. De même, un circuit court n'est pas toujours local : la vente à distance en fait partie. Et un artisan installé ici peut acheter ses ingrédients ailleurs."],
       implique: [["eviter", "Les cantines", "Peser les restes pendant une semaine dans une cantine volontaire, proposer « petite faim » ou « grande faim », puis peser à nouveau.", ["Objectif 2030 : des repas surtout issus de producteurs du territoire.", "pcaet"]],
         ["eviter", "Les végétaux", "Laisser l'herbe coupée sur place et prêter un broyeur, chez les habitants comme dans les services des communes.", ["Une heure de broyage à domicile, financée par NCPA, est envisagée.", "pcaet"]],
         ["eviter", "Les débouchés locaux", `Organiser une rencontre entre les producteurs, les cantines et quelques-uns des ${nb(F.restauration.etablissements)} établissements de restauration.`, ["Place de marché en ligne Okolo, lancée en 2022.", "pcaet"]],
+        ["eviter", "Les circuits courts", "Compléter la carte avec les producteurs et la Chambre d'agriculture, puis tester un casier fermier en libre-service dans une commune sans point de vente."],
         ["recycler", "Les coquillages", "Tester une collecte de coquilles en déchèterie après les fêtes. Une usine les transforme déjà près de Bayeux."],
         ["recycler", "Le fumier", "Étudier avec les éleveurs et les haras son usage local : compostage, épandage, méthanisation."]],
-      sources: ["Opérateurs bio : Agence Bio, certificats en cours à la date de collecte. Un opérateur présent dans deux communes est compté dans chacune sur la carte.", "Établissements : INSEE, SIRENE, activité principale déclarée. Une partie correspond à de très petites activités.", "Cantines : ministère de l'Agriculture, registre national et résultats de la plateforme « ma cantine ». Une cantine absente du registre n'est pas comptée.", "Végétaux : ADEME, SINOE. Les années sans enquête ne figurent pas sur la courbe."] },
+      sources: ["Opérateurs bio : Agence Bio, certificats en cours à la date de collecte. Un opérateur présent dans deux communes est compté dans chacune sur la carte.", "Établissements : INSEE, SIRENE, activité principale déclarée. Une partie correspond à de très petites activités.", "Carte des circuits courts : liste de l'office de tourisme Normandie Pays d'Auge, Agence Bio, guide de Bio en Normandie 2025-2026 et OpenStreetMap, relevés le " + new Date(Q.releve_le + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ". Positions : DATAtourisme et Base adresse nationale. Seuls les lieux situés dans les 38 communes et vendant des produits alimentaires sont affichés.", "Exploitations en circuit court : Agreste, recensements agricoles 2010 et 2020, hors vin, sièges situés sur le territoire dans ses limites de 2022 (39 communes).", "Cantines : ministère de l'Agriculture, registre national et résultats de la plateforme « ma cantine ». Une cantine absente du registre n'est pas comptée.", "Végétaux : ADEME, SINOE. Les années sans enquête ne figurent pas sur la courbe."] },
 
     { id: "batir", nom: "Bâtir et aménager", icone: "batir", cle: `${pct(B.ncpa.part)} dans l'existant`, savoir: "partiel", q: "Construit-on à partir de l'existant ?",
       r: `Rarement : ${pct(B.ncpa.part)} des surfaces de logement autorisées depuis ${B.debut} viennent d'un bâtiment transformé. Les gravats, eux, ont augmenté de ${pct(x100(gravats[a.annee], gravats[z.annee]))} en déchèterie.`,

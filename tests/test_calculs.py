@@ -110,6 +110,11 @@ class Controles(unittest.TestCase):
             "marchés incohérents": lambda d: d["marches"].update(total=500),
             "résidences incomplètes": lambda d: d["residences"]["communes"].popitem(),
             "hébergement écolabellisé": lambda d: d["ecolabel"].update(ncpa=1),
+            "circuits courts : lieu sans source": lambda d: d["circuits"]["lieux"][0].update(sources=[]),
+            "circuits courts : lieu hors territoire": lambda d: d["circuits"]["lieux"][0].update(commune="14118"),
+            "circuits courts : catégorie vide": lambda d: d["circuits"].update(lieux=[l for l in d["circuits"]["lieux"] if l["circuit"] != "marche"]),
+            "circuits courts : recensement incohérent": lambda d: d["circuits"]["recensement"][0].update(vente_directe=[38, 99]),
+            "circuits courts : constat devenu faux": lambda d: d["circuits"]["recensement"][0].update(part=12),
         }.items():
             with self.subTest(nom):
                 self.assertGreater(erreurs(modifier), 0)

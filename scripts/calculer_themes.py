@@ -206,7 +206,8 @@ def main():
         f_sir, f_fri = pool.submit(sirene_voisins), pool.submit(friches)
         f_log = [pool.submit(logements, e["siren"]) for e in EPCI]
         f_icpe = [pool.submit(installations, codes[i:i + 10]) for i in range(0, len(codes), 10)]
-        b, bat, sir, fri = bilan_bio([i for f in f_bio for i in f.result()]), f_bat.result(), f_sir.result(), f_fri.result()
+        operateurs = [i for f in f_bio for i in f.result()]
+        b, bat, sir, fri = bilan_bio(operateurs), f_bat.result(), f_sir.result(), f_fri.result()
         log, icpe = [f.result() for f in f_log], bilan_installations([x for f in f_icpe for x in f.result()])
         nouveaux, heb = {k: f.result() for k, f in nouveaux.items()}, [f.result() for f in f_heb]
     exiger(nouveaux["residences"]["annee"] == log[0][-1]["annee"] and abs(nouveaux["residences"]["nombre"] - log[0][-1]["secondaires"]) < 5,
@@ -243,7 +244,7 @@ def main():
          "agriculture": classer(naf, AGRICULTURE, ["01", "03"]), "location": classer(naf, LOCATION, ["77.1", "77.2", "77.31", "77.32", "77.33", "77.39"]),
          "autres_biens": naf["95.29Z"], "pret": {"bibliotheques": biblio, "boites": boites},
          "recycleries": sum(x["recyclerie"] for x in site["lieux"]), "emploi": e, "report_t": report(site["dechets"]["serie"]),
-         "hebergements": heb[0], "vegetaux": vegetaux(), **nouveaux}
+         "hebergements": heb[0], "vegetaux": vegetaux(), "circuits": sources.circuits_courts(operateurs, EPCI), **nouveaux}
     ecrire(SITE / "data" / "complement.js", "window.COMPLEMENT=" + json.dumps(d, ensure_ascii=False) + ";\n")
     ecrire_csv("themes_comparaison.csv", [{"territoire": v["nom"], "etablissements_agricoles_et_peche": v["agricoles"], "producteurs_bio": v["bio"],
                                            "bio_pour_100_etablissements": v["part_bio"], "logement_issu_de_transformation_pct": v["transforme"],
@@ -257,6 +258,9 @@ def main():
                                         f"salaries_prives_{e['annee']}": round(e["communes"][c["code"]])} for c in site["communes"]])
     ecrire_csv("cimenterie_dechets.csv", nouveaux["cimenterie"])
     ecrire_csv("vegetaux.csv", d["vegetaux"])
+    ecrire_csv("circuits_courts.csv", [{"nom": l["nom"], "categorie": l["circuit"], "adresse": l["adresse"], "commune": l["ville"], "lat": l["lat"], "lon": l["lon"],
+                                        "position_approximative": "oui" if l["approx"] else "non", "produits": l["produits"], "quand": l["quand"],
+                                        "certifie_bio": "oui" if l["bio"] else "non", "sources": l["sources"]} for l in d["circuits"]["lieux"]])
     print(f"Thèmes : {b['operateurs']} opérateurs bio, {icpe['total']} installations classées, {len(voisins)} territoires comparés")
 
 
