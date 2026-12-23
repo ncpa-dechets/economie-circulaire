@@ -1,4 +1,4 @@
-"""Sources ajoutées pour les six thèmes : cantines, marchés publics, aides, déchets de l'industrie, tourisme, circuits courts.
+"""Sources propres aux sept piliers : cantines, marchés publics, aides, déchets de l'industrie, tourisme, circuits courts.
 
 Chaque fonction renvoie des totaux, jamais de nom de personne ni d'identifiant. Appelé par calculer_themes.py.
 """

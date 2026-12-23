@@ -1,17 +1,14 @@
-/* Accueil et modèle de page commun aux six thèmes et au bilan (contenu dans themes.js). */
+/* Accueil et modèle de page commun aux sept piliers (contenu dans piliers.js, roue dans roue.js). */
 "use strict";
 (() => {
   const D = window.DONNEES, R = window.RETOURS;
 
-  const PAGES = [...THEMES, BILAN];
+  const RECYCLAGE = PILIERS.find(p => p.chiffres), couleur = p => `--c:${AXES[p.axe].couleur}`;
 
-  /* Les six entrées : une tuile par thème, dont la barre dit ce que l'on sait mesurer */
-  const tuiles = () => el("ul", { class: "tuiles" }, ...THEMES.map(t => el("li", {}, el("a", { href: "#" + t.id },
-    el("span", { class: "rond" }, icone(t.icone)), el("b", {}, t.nom), el("span", {}, t.cle), el("i", { class: t.savoir, title: SAVOIR[t.savoir][0] })))));
-  const chiffres = () => el("ul", { class: "chiffres" }, ...BILAN.chiffres.map(([v, quoi, avant]) => el("li", {}, el("b", {}, v), el("span", {}, quoi), el("small", {}, avant))));
+  const chiffres = () => el("ul", { class: "chiffres" }, ...RECYCLAGE.chiffres.map(([v, quoi, avant]) => el("li", {}, el("b", {}, v), el("span", {}, quoi), el("small", {}, avant))));
 
   /* Carte de points, ou communes colorées par classes */
-  function carte(h, { points, fiche, valeur, bornes, unite }) {
+  function carte(h, { points, zones, fiche, valeur, bornes, unite }) {
     if (!window.L) { h.textContent = "La carte n'a pas pu se charger."; return; }
     const { map, fond } = socle(h);
     const parCode = new Map(D.communes.map(c => [c.code, c])), classe = v => bornes.filter(b => v >= b).length - 1, teintes = bornes && bornes.map((_, i) => RAMPE[Math.round(i * (RAMPE.length - 1) / (bornes.length - 1))]);
@@ -23,7 +20,8 @@
     cadrer();
     fond();
     contours.addTo(map);
-    for (const l of points || []) if (l.place) L.circleMarker([l.lat, l.lon], { radius: 7.5, color: "#fff", weight: 2, fillColor: l.couleur, fillOpacity: 1 })
+    for (const x of zones || []) L.polygon(x.contour, { color: "#B91E27", weight: 1.5, fillOpacity: .15, interactive: false }).addTo(map);
+    for (const l of points || []) if (l.place) L.circleMarker([l.lat, l.lon], { radius: l.rayon || 7.5, color: "#fff", weight: 2, fillColor: l.couleur, fillOpacity: 1 })
       .bindPopup(() => el("div", {}, ...fiche(l).filter(Boolean).map((t, i) => el(i ? "p" : "b", {}, t)))).addTo(map);
     requestAnimationFrame(cadrer);
     return map;
@@ -33,7 +31,16 @@
     return bornes.map((b, i) => [i === bornes.length - 1 ? (max > b ? `${nb(b)} à ${nb(max)}` : nb(b)) : bornes[i + 1] - 1 > b ? `${nb(b)} à ${nb(bornes[i + 1] - 1)}` : nb(b), RAMPE[Math.round(i * (RAMPE.length - 1) / (bornes.length - 1))]]);
   };
 
-  const niveau = s => el("span", { class: "niveau" }, el("i", { class: s }), SAVOIR[s][0]);
+  /* Indicateurs : ceux que l'on sait chiffrer, puis ceux qui demandent une enquête ou une donnée interne */
+  const connus = p => p.indicateurs.filter(x => !x.source).length;
+  const jauge = p => el("span", { class: "jauge", style: couleur(p) }, el("span", { "aria-hidden": "true" }, ...p.indicateurs.map((_, i) => el("i", { class: i < connus(p) ? "plein" : null }))), `${connus(p)} indicateur${connus(p) > 1 ? "s" : ""} sur ${p.indicateurs.length}`);
+  const indicateurs = p => {
+    const manque = p.indicateurs.filter(x => x.source);
+    return el("section", { class: "large indicateurs" }, el("h2", {}, "Les indicateurs"), el("ul", { class: "connus" }, ...p.indicateurs.filter(x => !x.source).map(x => el("li", {}, el("b", {}, x.valeur), el("span", {}, x.nom), el("small", {}, x.note)))),
+      manque.length ? el("div", { class: "manque" }, el("h3", {}, "À collecter"), el("ul", {}, ...manque.map(x => el("li", {}, x.nom, el("small", {}, "Où chercher : " + x.source))))) : null);
+  };
+  /* Initiatives concrètes : une fiche par projet */
+  const fichesProjets = l => el("ul", { class: "projets" }, ...l.map(x => el("li", {}, el("small", {}, `${x.ville}, ${x.annee}`), el("h3", {}, x.titre), el("p", {}, x.texte), el("p", {}, el("b", {}, x.nom)), el("small", {}, `Aide de ${nb(x.montant)} €`))));
   const legende = (l, rond) => el("div", { class: "leg" }, ...l.map(([n, c]) => el("span", {}, el("i", { style: `background:${c}${rond ? ";border-radius:50%" : ""}` }), n)));
 
   /* Un graphique ou une carte, avec son unité, sa légende et son éventuel choix de population */
@@ -44,7 +51,8 @@
     if (f.choix) tete.push(el("div", { class: "seg", role: "group", "aria-label": "Population de référence" }, ...f.choix.map(([k, n]) => el("button", { type: "button", "aria-pressed": String(k === choix), onclick: e => { choix = k; e.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); f.dessin(hote, choix); } }, n))));
     if (f.legende) tete.push(legende(f.legende, !!f.carte));
     if (f.carte?.valeur) tete.push(legende(classes(f.carte)));
-    if (f.carte) cartes.push(() => carte(hote, f.carte)); else redessins.push(() => f.dessin(hote, choix));
+    if (f.fiches) hote.append(fichesProjets(f.fiches));
+    else if (f.carte) cartes.push(() => carte(hote, f.carte)); else redessins.push(() => f.dessin(hote, choix));
     return [...tete, hote, ...(f.note ? [el("p", { class: "note" }, f.note)] : [])];
   }
 
@@ -59,7 +67,7 @@
       el("div", {}, el("h3", {}, "Échanger"), el("p", {}, "Le déchet de l'une devient la matière de l'autre : palettes, chutes de bois, gravats, chaleur perdue."))),
     el("p", {}, "Mieux vaut commencer par le partage, souvent plus simple à organiser. " + R.ecologie_industrielle.chiffre), el("small", {}, "Source : ", lien(R.ecologie_industrielle.lien, R.ecologie_industrielle.source)));
 
-  /* Sous-partie d'un thème, avec sa propre grande carte. Son identifiant sert d'adresse : #circuits-courts */
+  /* Sous-partie d'un pilier, avec sa propre grande carte. Son identifiant sert d'adresse : #circuits-courts */
   function sousPartie(b, cartes) {
     const v = vitrine(b.vitrine);
     cartes.push(v.demarrer);
@@ -67,59 +75,60 @@
   }
 
   function accueil(m) {
-    m.append(el("section", { class: "ouverture" }, el("div", { class: "large" },
-      el("div", {}, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
-        el("p", {}, "L'économie circulaire se joue bien avant la poubelle : dans ce qu'on mange, ce qu'on bâtit, ce qu'on achète. Cet observatoire suit six thèmes et indique, pour chacun, ce que l'on sait, ce qui reste à découvrir et comment avancer.")),
-      el("div", {}, tuiles(), el("div", { class: "savoir" }, ...Object.entries(SAVOIR).map(([k, [n]]) => el("span", {}, el("i", { class: k }), n)))))),
-      el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#bilan" }, "Voir le bilan en détail"))),
-      el("section", { class: "large questions" }, el("h2", {}, "Une question par thème"), el("ol", {}, ...THEMES.map((e, i) => el("li", {}, el("a", { class: "q", href: "#" + e.id },
-        el("span", { class: "n" }, String(i + 1)), el("div", {}, el("h3", {}, e.q), el("p", {}, e.r), niveau(e.savoir)), e.mini()))))),
+    m.append(el("section", { class: "ouverture" }, el("div", { class: "large" }, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
+        el("p", { class: "chapeau" }, "Sept façons de produire et de consommer autrement, réunies en trois axes. Choisissez un pilier pour voir ce que l'on sait des 38 communes."),
+        roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME."))),
+      el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
+        el("ul", {}, ...PILIERS.filter(p => p.axe === cle).map(p => el("li", {}, el("a", { class: "q", href: "#" + p.id }, el("span", { class: "rond" }, icone(p.icone)), el("div", {}, el("small", {}, p.nom), el("h4", {}, p.q), el("p", {}, p.r), jauge(p)), p.mini()))))))),
+      el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#recyclage" }, "Voir la page Recyclage"))),
       el("section", { class: "large libre" }, el("h3", {}, "Explorer les données"), el("p", {}, "La carte des lieux, le détail par filière et par commune, les chiffres des déchets et les fichiers à télécharger restent accessibles dans un ", el("a", { href: "explorer.html" }, "espace séparé"), ".")));
     return { redessiner: () => {}, cartes: [] };
   }
 
-  function theme(m, e, i) {
-    // La colonne « Déjà lancé ou prévu ici » apparaît dès qu'une piste a un quatrième élément dans themes.js : [texte, document]
+  function pilier(m, e, i) {
+    // La colonne « Déjà lancé ou prévu ici » apparaît dès qu'une piste a un quatrième élément dans piliers.js : [texte, document]
     const faits = e.implique.some(p => p[3]);
-    const redessins = [], cartes = [], voisine = (v, sens) => v ? el("a", { href: "#" + v.id }, el("small", {}, sens), el("b", {}, v.q)) : el("a", { href: "#accueil" }, el("small", {}, "Retour"), el("b", {}, "Les six thèmes"));
+    const redessins = [], cartes = [], voisine = (v, sens) => v ? el("a", { href: "#" + v.id }, el("small", {}, sens), el("b", {}, v.nom)) : el("a", { href: "#accueil" }, el("small", {}, "Retour"), el("b", {}, "Les sept piliers"));
     const v = e.vitrine && vitrine(e.vitrine);
     if (v) cartes.push(v.demarrer);
-    m.append(el("section", { class: "large question" + (v ? " courte" : "") }, el("p", { class: "rang" }, e === BILAN ? e.nom : `Thème ${i + 1} : ${e.nom.toLowerCase()}`), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse), niveau(e.savoir),
+    m.append(el("section", { class: "large question" + (v ? " courte" : "") }, el("p", { class: "rang" }, el("span", { class: "rond" }, icone(e.icone)), el("span", {}, e.nom, el("small", {}, AXES[e.axe].nom))), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse),
         ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers)))),
+      indicateurs(e),
       ...(v ? [el("section", { class: "ample" }, el("h2", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))),
         el("p", {}, el("a", { href: "explorer.html#carte" }, "Chercher un lieu par nom, objet ou commune")))] : []),
-      ...(e.chiffres ? [el("div", { class: "large bilan" }, chiffres())] : []),
       el("section", { class: "preuve" }, el("div", { class: "large" }, el("h2", {}, e.preuve.titre), ...figure(e.preuve, redessins, cartes))),
-      ...e.blocs.map(b => b.vitrine ? sousPartie(b, cartes) : el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
+      ...e.blocs.map(b => b.vitrine ? sousPartie(b, cartes) : b.fiches ? el("section", { class: "large" }, el("h2", { class: "titre-fiches" }, b.titre), ...figure(b, redessins, cartes)) : el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h2", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)))),
       el("div", { class: "large" }, el("aside", { class: "attention" }, el("h2", {}, e.attention[0]), el("p", {}, e.attention[1]))),
-      ...(e.id === "entreprendre" ? [ecologieIndustrielle()] : []),
+      ...(e.id === "ecologie" ? [ecologieIndustrielle()] : []),
       el("section", { class: "large suite" }, el("h2", {}, "Pour avancer"), el("p", { class: "unite" }, "Des premiers pas simples, à discuter. Ils n'engagent pas la collectivité."),
         tableau(["Sujet", "Levier", "Par où commencer", ...(faits ? ["Déjà lancé ou prévu ici"] : [])], e.implique.map(([levier, x, y, fait]) => [x, el("span", { class: "levier " + levier, title: LEVIERS[levier][1] }, LEVIERS[levier][0]), y, ...(faits ? [fait ? prevu(fait) : ""] : [])])),
         el("p", { class: "note" }, Object.values(LEVIERS).map(([n, quoi]) => `${n} : ${quoi.toLowerCase()}`).join(". ") + ". Du plus efficace au moins efficace." + (faits ? " La dernière colonne est relevée dans des documents publics. L'avancement réel reste à vérifier avec les services." : ""))),
       ...(R.exemples[e.id] ? [ailleurs(R.exemples[e.id])] : []),
       el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s))))),
-      el("nav", { class: "large voisins", "aria-label": "Thèmes voisins" }, voisine(PAGES[i - 1], "Précédent"), voisine(PAGES[i + 1], "Suivant")));
+      el("nav", { class: "large voisins", "aria-label": "Piliers voisins" }, voisine(PILIERS[i - 1], "Précédent"), voisine(PILIERS[i + 1], "Suivant")));
     redessins.forEach(f => f());
     return { redessiner: () => redessins.forEach(f => f()), cartes: cartes.map(f => f()).filter(Boolean) };
   }
 
   // Anciennes adresses du site : elles mènent à la page « Explorer les données »
   if (["#synthese", "#carte", "#dechets", "#economie", "#methode"].includes(location.hash)) { location.replace("explorer.html" + location.hash); return; }
-  // Adresses des anciennes étapes
-  const ANCIENNES = { "#produire": "#nourrir", "#construire": "#batir", "#partager": "#equiper", "#faire-durer": "#equiper", "#cooperer": "#entreprendre", "#recycler": "#bilan" };
+  // Adresses des anciennes étapes et des anciens thèmes
+  const ANCIENNES = { "#produire": "#approvisionnement", "#nourrir": "#approvisionnement", "#exemple": "#approvisionnement", "#construire": "#ecoconception", "#batir": "#ecoconception", "#cooperer": "#ecologie", "#entreprendre": "#ecologie",
+    "#partager": "#fonctionnalite", "#accueillir": "#consommation", "#faire-durer": "#duree", "#equiper": "#duree", "#recycler": "#recyclage", "#bilan": "#recyclage" };
 
   let page;
   function afficher() {
     if (location.hash === "#contenu") return;
     if (ANCIENNES[location.hash]) history.replaceState(null, "", ANCIENNES[location.hash]);
-    const cible = b => "#" + b.id === location.hash, i = PAGES.findIndex(e => cible(e) || e.blocs?.some(cible)), m = document.getElementById("contenu"), fil = document.getElementById("fil");
+    const cible = b => "#" + b.id === location.hash, i = PILIERS.findIndex(e => cible(e) || e.blocs?.some(cible)), m = document.getElementById("contenu"), fil = document.getElementById("fil");
     page?.cartes.forEach(c => c.remove());
     fil.hidden = i < 0;
-    fil.replaceChildren(el("ol", {}, ...PAGES.map((e, k) => el("li", { class: k === i ? "ici" : null }, el("a", { href: "#" + e.id, "aria-current": k === i ? "page" : null, "aria-label": e.nom }, e.court || `${k + 1}. ${e.nom}`)))));
+    fil.replaceChildren(el("ol", {}, ...PILIERS.map((e, k) => el("li", { class: k === i ? "ici" : null, style: couleur(e) }, el("a", { href: "#" + e.id, "aria-current": k === i ? "page" : null, "aria-label": e.nom }, e.court || e.nom)))));
+    if (i < 0) m.removeAttribute("style"); else m.setAttribute("style", couleur(PILIERS[i]));
     m.replaceChildren(); bulle.cacher(); scrollTo(0, 0);
-    document.title = (i < 0 ? "" : PAGES[i].nom + " – ") + "Observatoire de l'économie circulaire";
-    page = i < 0 ? accueil(m) : theme(m, PAGES[i], i);
-    if (i >= 0 && !cible(PAGES[i])) document.getElementById(location.hash.slice(1)).scrollIntoView();
+    document.title = (i < 0 ? "" : PILIERS[i].nom + " – ") + "Observatoire de l'économie circulaire";
+    page = i < 0 ? accueil(m) : pilier(m, PILIERS[i], i);
+    if (i >= 0 && !cible(PILIERS[i])) document.getElementById(location.hash.slice(1)).scrollIntoView();
   }
   document.getElementById("pied").textContent = `Données ouvertes collectées le ${new Date(D.collecte_le + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`;
   addEventListener("hashchange", afficher);

@@ -114,6 +114,9 @@ class Controles(unittest.TestCase):
             "circuits courts : lieu hors territoire": lambda d: d["circuits"]["lieux"][0].update(commune="14118"),
             "circuits courts : catégorie vide": lambda d: d["circuits"].update(lieux=[l for l in d["circuits"]["lieux"] if l["circuit"] != "marche"]),
             "circuits courts : recensement incohérent": lambda d: d["circuits"]["recensement"][0].update(vente_directe=[38, 99]),
+            "temps d'accès incohérent": lambda d: d["acces"]["reparation"]["pied"].update(part=101),
+            "zone d'activités mal comptée": lambda d: d["zones"][0].update(etablissements=999),
+            "projet sans description": lambda d: d["projets"][0].update(texte=""),
             "circuits courts : constat devenu faux": lambda d: d["circuits"]["recensement"][0].update(part=12),
         }.items():
             with self.subTest(nom):
@@ -132,11 +135,11 @@ class Controles(unittest.TestCase):
             return k.erreurs
         self.assertEqual(erreurs(), 0)
         for nom, modifier in {
-            "sans source": lambda r: r["exemples"]["batir"][0].pop("lien"),
-            "résultat vide": lambda r: r["exemples"]["nourrir"][0].update(resultat=""),
-            "lien incomplet": lambda r: r["exemples"]["exemple"][0].update(lien="www.exemple.fr"),
-            "date impossible": lambda r: r["exemples"]["equiper"][0].update(annee=2099),
-            "thème sans exemple": lambda r: r["exemples"].pop("accueillir"),
+            "sans source": lambda r: r["exemples"]["ecoconception"][0].pop("lien"),
+            "résultat vide": lambda r: r["exemples"]["approvisionnement"][0].update(resultat=""),
+            "lien incomplet": lambda r: r["exemples"]["ecologie"][0].update(lien="www.exemple.fr"),
+            "date impossible": lambda r: r["exemples"]["duree"][0].update(annee=2099),
+            "pilier sans exemple": lambda r: r["exemples"].pop("consommation"),
             "document local inconnu": lambda r: r["documents"].pop("fdr"),
         }.items():
             with self.subTest(nom):

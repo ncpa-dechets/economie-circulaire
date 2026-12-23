@@ -1,0 +1,13 @@
+{
+  "_note": "Projets aidés par l'ADEME, avec un titre et un texte lisibles, rédigés à partir de l'objet officiel. Clé : bénéficiaire et année. Le montant est relu à chaque collecte. Un projet d'écoconception ou de tourisme durable absent d'ici arrête le calcul : l'ajouter, ou le mettre dans « ecartes ».",
+  "projets": {
+    "COLLECTIF LES JOURS 2025": {"theme": "ecoconception", "nom": "Collectif Les Jours", "titre": "Un matériau de construction local", "texte": "Recherche sur un écomatériau fait de bois, de terre et de fibres."},
+    "PIMPANT 2022": {"theme": "ecoconception", "nom": "Pimpant", "titre": "Premiers pas en écoconception", "texte": "Aide « Tremplin », destinée aux premières études d'une petite entreprise."},
+    "SA PATRELLE 2022": {"theme": "ecoconception", "nom": "Patrelle", "titre": "Premiers pas en écoconception", "texte": "Aide « Tremplin », dans une opération collective de la marque Saveurs de Normandie."},
+    "SYMBIOSE 2023": {"theme": "tourisme", "nom": "Symbiose", "titre": "Un restaurant mieux équipé", "texte": "Matériel de cuisine, contenants, machine sous vide et économies d'eau."},
+    "LA RESERVE DE LA BAIE 2023": {"theme": "tourisme", "nom": "La Réserve de la Baie", "titre": "Des déchets de cuisine réduits", "texte": "Éplucheuse, déshydrateur, meubles froids et végétalisation."},
+    "MONTAIGNE CH 2022": {"theme": "tourisme", "nom": "Montaigne", "titre": "Moins d'eau et d'énergie", "texte": "Isolation et robinets économes."},
+    "L'EPI CENTRE 2024": {"theme": "tourisme", "nom": "L'Épi-Centre", "titre": "Un projet de tourisme durable", "texte": "Lauréat d'un appel à projets national. L'objet publié ne détaille pas les travaux."}
+  },
+  "ecartes": {}
+}

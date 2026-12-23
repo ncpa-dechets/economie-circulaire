@@ -14,7 +14,7 @@ from commun import CONFIG, RACINE, SITE, lire_json
 EN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 CHEMIN = "site/data/donnees.js"
 CHEMIN_THEMES = "site/data/complement.js"
-CHEMIN_RETOURS, CHEMIN_TEXTES = "site/assets/retours.js", "site/assets/themes.js"
+CHEMIN_RETOURS, CHEMIN_TEXTES = "site/assets/retours.js", "site/assets/piliers.js"
 erreurs = 0
 
 
@@ -96,10 +96,10 @@ def controler(d, texte, precedent=None):
 
 
 def controler_retours(r, textes):
-    """Exemples d'autres territoires (assets/retours.js) : chacun a un lieu, une date et une source, et chaque thème en a au moins trois."""
-    themes, exemples = set(re.findall(r'\{ id: "(\w+)"', textes)) - {"bilan"}, [x for l in r["exemples"].values() for x in l]
+    """Exemples d'autres territoires (assets/retours.js) : chacun a un lieu, une date et une source, et chaque pilier en a au moins trois."""
+    piliers, exemples = set(re.findall(r'\{ id: "(\w+)", axe:', textes)), [x for l in r["exemples"].values() for x in l]
     champs = {"lieu", "ou", "annee", "action", "resultat", "source", "lien"}
-    verifier(set(r["exemples"]) == themes and all(len(l) >= 3 for l in r["exemples"].values()), "retours d'expérience : au moins trois par thème")
+    verifier(len(piliers) == 7 and set(r["exemples"]) == piliers and all(len(l) >= 3 for l in r["exemples"].values()), "retours d'expérience : sept piliers, au moins trois exemples chacun")
     verifier(all(set(x) == champs and all(x.values()) for x in exemples), "retours d'expérience : lieu, date, action, résultat et source renseignés")
     verifier(all(2015 <= x.get("annee", 0) <= date.today().year for x in exemples), "retours d'expérience : de 2015 à aujourd'hui")
     liens = [x.get("lien", "") for x in [*exemples, *r["documents"].values(), r["ecologie_industrielle"]]]
@@ -109,26 +109,26 @@ def controler_retours(r, textes):
 
 
 def controler_themes(d, site, texte):
-    """Cohérence des chiffres des six thèmes et du bilan, puis des constats affirmés dans les textes de assets/themes.js."""
+    """Cohérence des chiffres des sept piliers, puis des constats affirmés dans les textes de assets/piliers.js."""
     ter, codes = lire_json(CONFIG / "territoires.json"), {c["code"] for c in site["communes"]}
     v, filieres = d["voisins"], {f["id"]: f for f in site["economie"]["filieres"]}
     moi, autres = v[0], v[1:]
-    verifier([x["nom"] for x in v] == [ter["ncpa"]["nom"], *(t["nom"] for t in ter["comparaison"])], "thèmes : tous les territoires comparés sont présents")
-    verifier(all(set(d[k]["communes"]) == codes for k in ("bio", "emploi")), "thèmes : 38 communes pour le bio et l'emploi")
-    verifier(abs(sum(d["emploi"]["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "thèmes : emploi par commune = total du territoire")
+    verifier([x["nom"] for x in v] == [ter["ncpa"]["nom"], *(t["nom"] for t in ter["comparaison"])], "piliers : tous les territoires comparés sont présents")
+    verifier(all(set(d[k]["communes"]) == codes for k in ("bio", "emploi")), "piliers : 38 communes pour le bio et l'emploi")
+    verifier(abs(sum(d["emploi"]["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "piliers : emploi par commune = total du territoire")
     verifier(all(abs(moi[c] - filieres[f]["etablissements"]) <= 3 for f, c in (("reparation", "reparateurs"), ("location", "location"), ("agriculture", "agricoles"))),
-             "thèmes : effectifs proches du fichier SIRENE officiel")
-    verifier(sum(x["n"] for x in d["agriculture"]) == filieres["agriculture"]["etablissements"], "thèmes : activités agricoles = total de la filière")
-    verifier(d["bio"]["producteurs"] <= d["bio"]["operateurs"] and moi["bio"] == d["bio"]["producteurs"], "thèmes : producteurs bio cohérents")
-    verifier(d["batiment"]["annees"] == list(range(d["batiment"]["debut"], d["batiment"]["fin"] + 1)), "thèmes : série des permis continue")
-    verifier(not re.search(r"\d{14}|@|siret|gerant|telephone", texte, re.I), "thèmes : aucune donnée personnelle")
+             "piliers : effectifs proches du fichier SIRENE officiel")
+    verifier(sum(x["n"] for x in d["agriculture"]) == filieres["agriculture"]["etablissements"], "piliers : activités agricoles = total de la filière")
+    verifier(d["bio"]["producteurs"] <= d["bio"]["operateurs"] and moi["bio"] == d["bio"]["producteurs"], "piliers : producteurs bio cohérents")
+    verifier(d["batiment"]["annees"] == list(range(d["batiment"]["debut"], d["batiment"]["fin"] + 1)), "piliers : série des permis continue")
+    verifier(not re.search(r"\d{14}|@|siret|gerant|telephone", texte, re.I), "piliers : aucune donnée personnelle")
     cim, veg, can, mar, res = d["cimenterie"], d["vegetaux"], d["cantines"], d["marches"], d["residences"]
-    verifier([x["annee"] for x in cim] == list(range(2017, cim[-1]["annee"] + 1)), "thèmes : série de la cimenterie continue depuis 2017")
-    verifier([x["annee"] for x in veg] == site["dechets"]["annees_decheteries"], "thèmes : végétaux, mêmes années que les déchèteries")
-    verifier(can["recensees"] >= can["declarees"] >= can["objectif_bio"] >= 0, "thèmes : effectifs des cantines cohérents")
-    verifier(sum(x["total"] for x in mar["annees"]) == mar["total"] == sum(mar["types"].values()) >= mar["avec_mention"], "thèmes : marchés, le détail retrouve le total")
-    verifier(set(res["communes"]) == codes and all(0 <= x <= 100 for x in res["communes"].values()), "thèmes : résidences secondaires dans 38 communes")
-    verifier(abs(res["nombre"] - d["logements"][-1]["secondaires"]) < 5, "thèmes : résidences secondaires, communes = total du territoire")
+    verifier([x["annee"] for x in cim] == list(range(2017, cim[-1]["annee"] + 1)), "piliers : série de la cimenterie continue depuis 2017")
+    verifier([x["annee"] for x in veg] == site["dechets"]["annees_decheteries"], "piliers : végétaux, mêmes années que les déchèteries")
+    verifier(can["recensees"] >= can["declarees"] >= can["objectif_bio"] >= 0, "piliers : effectifs des cantines cohérents")
+    verifier(sum(x["total"] for x in mar["annees"]) == mar["total"] == sum(mar["types"].values()) >= mar["avec_mention"], "piliers : marchés, le détail retrouve le total")
+    verifier(set(res["communes"]) == codes and all(0 <= x <= 100 for x in res["communes"].values()), "piliers : résidences secondaires dans 38 communes")
+    verifier(abs(res["nombre"] - d["logements"][-1]["secondaires"]) < 5, "piliers : résidences secondaires, communes = total du territoire")
     cc = d["circuits"]
     lx, ra = cc["lieux"], cc["recensement"]
     fermes = [l for l in lx if l["circuit"] == "ferme" and not l["annexe"]]
@@ -141,7 +141,12 @@ def controler_themes(d, site, texte):
     releve = (date.today() - date.fromisoformat(cc["releve_le"])).days
     verifier(releve <= 400, f"circuits courts : liste des lieux relevée il y a {releve} jour(s)", False)
     age = (date.today() - date.fromisoformat(d["collecte_le"])).days
-    verifier(age <= 120, f"thèmes : données collectées il y a {age} jour(s)", False)
+    verifier(age <= 120, f"piliers : données collectées il y a {age} jour(s)", False)
+
+    acc, zones, projets = d["acces"], d["zones"], d["projets"]
+    verifier(all(0 <= x["pied"]["part"] <= x["voiture"]["part"] <= 100 and x["voiture"]["communes"] <= len(codes) for x in acc.values()), "piliers : temps d'accès cohérents, la voiture va plus loin que la marche")
+    verifier(len(zones) >= 3 and all(sum(z["secteurs"].values()) == z["etablissements"] >= z["employeurs"] for z in zones), f"piliers : {len(zones)} zones d'activités, secteurs = total")
+    verifier({p["theme"] for p in projets} == {"ecoconception", "tourisme"} and all(p["montant"] > 0 and p["titre"] and p["texte"] for p in projets), f"piliers : {len(projets)} projets aidés par l'ADEME, tous décrits")
 
     emplois = sorted(d["emploi"]["communes"].values(), reverse=True)
     par_emploi = sorted((f for f in filieres.values() if f["salaries"]), key=lambda f: -f["salaries"][-1])
@@ -150,32 +155,34 @@ def controler_themes(d, site, texte):
     pros = [v for k, v in next(x for x in site["dechets"]["sites"] if "professionnels" in x["nom"]).items() if k != "nom" and v]
     hausses = {f["nom"]: f[str(z["annee"])] - f[str(a["annee"])] for f in flux}
     for vrai, constat in [
-        (moi["part_bio"] > max(x["part_bio"] for x in autres), "thème 1 : la plus forte part de producteurs bio"),
-        ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "thème 1 : bovins et chevaux en tête"),
-        (23 <= ra[0]["part"] <= 27 and ra[0]["part"] > cc["normandie_pct"], "thème 1 : une ferme sur quatre en circuit court, plus que la moyenne normande"),
-        (ra[0]["circuits_courts"][1] > ra[0]["circuits_courts"][0] and ra[0]["exploitations"][1] < ra[0]["exploitations"][0], "thème 1 : plus de circuits courts, moins d'exploitations"),
-        (produits[-1][1] == "Cidre et calvados" and produits[-1][0] > produits[-2][0], "thème 1 : les produits cidricoles en tête des ventes à la ferme"),
-        (len(fermes) < ra[0]["vente_directe"][1], "thème 1 : la carte des circuits courts reste incomplète"),
-        (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "thème 2 : la transformation reste rare"),
-        (moi["part_vacants"] < 4, "thème 2 : peu de logements vacants"),
-        (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "thème 4 : la plus faible offre de location par habitant DGF"),
-        (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "thème 3 : une offre de réparation proche des voisins"),
-        ([f["id"] for f in par_emploi[:3]] == ["industrie", "restauration", "btp"], "thème 5 : industrie, restauration puis bâtiment"),
-        (sum(emplois[:3]) > sum(emplois) / 2, "thème 5 : trois communes réunissent plus de la moitié de l'emploi"),
-        (can["objectif_bio"] == 0 and can["declarees"] < can["recensees"] / 2, "thème 1 : peu de cantines déclarent, aucune à 20 % de bio"),
+        (moi["part_bio"] > max(x["part_bio"] for x in autres), "approvisionnement : la plus forte part de producteurs bio"),
+        ({x["nom"] for x in d["agriculture"][:2]} == {"Élevage bovin", "Chevaux"}, "approvisionnement : bovins et chevaux en tête"),
+        (23 <= ra[0]["part"] <= 27 and ra[0]["part"] > cc["normandie_pct"], "approvisionnement : une ferme sur quatre en circuit court, plus que la moyenne normande"),
+        (ra[0]["circuits_courts"][1] > ra[0]["circuits_courts"][0] and ra[0]["exploitations"][1] < ra[0]["exploitations"][0], "approvisionnement : plus de circuits courts, moins d'exploitations"),
+        (produits[-1][1] == "Cidre et calvados" and produits[-1][0] > produits[-2][0], "approvisionnement : les produits cidricoles en tête des ventes à la ferme"),
+        (len(fermes) < ra[0]["vente_directe"][1], "approvisionnement : la carte des circuits courts reste incomplète"),
+        (d["batiment"]["ncpa"]["part"] < min(10, d["batiment"]["calvados"]["part"]), "écoconception : la transformation reste rare"),
+        (moi["part_vacants"] < 4, "écoconception : peu de logements vacants"),
+        (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "fonctionnalité : la plus faible offre de location par habitant DGF"),
+        (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "durée d'usage : une offre de réparation proche des voisins"),
+        ([f["id"] for f in par_emploi[:3]] == ["industrie", "restauration", "btp"], "écologie industrielle : industrie, restauration puis bâtiment"),
+        (sum(emplois[:3]) > sum(emplois) / 2, "écologie industrielle : trois communes réunissent plus de la moitié de l'emploi"),
+        (can["objectif_bio"] == 0 and can["declarees"] < can["recensees"] / 2, "approvisionnement : peu de cantines déclarent, aucune à 20 % de bio"),
         (veg[-1]["domicile"] < veg[0]["domicile"] and veg[-1]["decheterie"] > veg[0]["decheterie"] and sum(veg[-1][k] - veg[0][k] for k in ("domicile", "decheterie")) < 0,
-         "thème 1 : végétaux en baisse à domicile, en hausse en déchèterie, en recul au total"),
-        (hausses["Déblais et gravats"] > 0, "thème 2 : toujours plus de gravats"),
-        (moi["lits_100"] > 300, "thème 4 : plus de trois lits touristiques par habitant"),
-        (d["ecolabel"]["ncpa"] == 0, "thème 4 : aucun hébergement écolabellisé"),
-        (cim[-1]["matiere"] + cim[-1]["energie"] > z["dma_t"], "thème 5 : la cimenterie utilise plus de déchets que NCPA n'en collecte"),
-        (cim[-1]["calvados"] < (cim[-1]["matiere"] + cim[-1]["energie"]) / 2, "thème 5 : ces déchets viennent surtout d'autres départements"),
-        (pros[-1] >= 2 * pros[0], "thème 5 : apports professionnels au moins doublés"),
-        (mar["avec_mention"] < mar["total"] / 4 and mar["bio_sans_mention"] > 0, "thème 6 : peu de mentions environnementales, déclaration incomplète"),
-        (max(hausses, key=hausses.get) == "Déblais et gravats", "bilan : les gravats tirent la hausse"),
-        ((z["matiere"] + z["organique"]) / z["dma_t"] > (a["matiere"] + a["organique"]) / a["dma_t"] and z["dma_t"] > a["dma_t"], "bilan : recyclage et tonnages en hausse"),
+         "recyclage : végétaux en baisse à domicile, en hausse en déchèterie, en recul au total"),
+        (hausses["Déblais et gravats"] > 0, "recyclage : toujours plus de gravats"),
+        (moi["lits_100"] > 300, "consommation : plus de trois lits touristiques par habitant"),
+        (d["ecolabel"]["ncpa"] == 0, "consommation : aucun hébergement écolabellisé"),
+        (cim[-1]["matiere"] + cim[-1]["energie"] > z["dma_t"], "écologie industrielle : la cimenterie utilise plus de déchets que NCPA n'en collecte"),
+        (cim[-1]["calvados"] < (cim[-1]["matiere"] + cim[-1]["energie"]) / 2, "écologie industrielle : ces déchets viennent surtout d'autres départements"),
+        (pros[-1] >= 2 * pros[0], "écologie industrielle : apports professionnels au moins doublés"),
+        (mar["avec_mention"] < mar["total"] / 4 and mar["bio_sans_mention"] > 0, "approvisionnement : peu de mentions environnementales, déclaration incomplète"),
+        (acc["reparation"]["voiture"]["part"] == 100 and acc["reparation"]["pied"]["part"] < 50, "durée d'usage : un réparateur à 15 minutes pour tous en voiture, pour moins de la moitié à pied"),
+        (acc["circuits"]["pied"]["part"] < 90, "consommation : acheter au plus près sans voiture n'est pas possible partout"),
+        (max(hausses, key=hausses.get) == "Déblais et gravats", "recyclage : les gravats tirent la hausse"),
+        ((z["matiere"] + z["organique"]) / z["dma_t"] > (a["matiere"] + a["organique"]) / a["dma_t"] and z["dma_t"] > a["dma_t"], "recyclage : recyclage et tonnages en hausse"),
     ]:
-        verifier(vrai, f"constat toujours vrai, {constat} (sinon, réécrire site/assets/themes.js)")
+        verifier(vrai, f"constat toujours vrai, {constat} (sinon, réécrire site/assets/piliers.js)")
 
 
 def main():

@@ -1,4 +1,4 @@
-/* Briques communes aux cartes du site (thèmes et « Explorer les données ») : fond, catégories à icônes, repères, regroupement des lieux proches. */
+/* Briques communes aux cartes du site (piliers et « Explorer les données ») : fond, catégories à icônes, repères, regroupement des lieux proches. */
 "use strict";
 const RAMPE = ["#EEF0E6", "#CDD4B4", "#A3AF82", "#74834F", "#434E2B"];
 
@@ -27,6 +27,11 @@ const ICONES = {
   artisan: ["M17 8h1a4 4 0 0 1 0 8h-1", "M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z", "M6 2v2M10 2v2M14 2v2"],
   marche: ["M3 9l2-6h14l2 6", "M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M5 12v9h14v-9"],
   panier: ["M5 11l4-7M19 11l-4-7", "M2 11h20", "M3.5 11l1.6 8a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.6-8", "M9 15v2M15 15v2"],
+  ecoconception: ["M9 18h6M10 22h4", "M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"],
+  ecologie: ["M2 20V8l6 4V8l6 4V4h8v16z", "M6 16h.01M10 16h.01M14 16h.01M18 16h.01"],
+  textile: ["M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"],
+  verre: ["M10 2h4v5l2 3v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10l2-3z", "M8 14h8"],
+  emballages: ["M21 8v8l-9 5-9-5V8l9-5z", "M3 8l9 5 9-5M12 13v8"],
   exemple: ["M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M8.21 13.89L7 23l5-3 5 3-1.21-9.12"]
 };
 const icone = id => el("svg", { class: "ico", viewBox: "0 0 24 24", "aria-hidden": "true" }, ...ICONES[id].map(d => el("path", { d })));
@@ -48,9 +53,18 @@ const CIRCUITS = [
   { id: "marche", nom: "Marchés", sous: "Halles et marchés de plein air", couleur: "#2560A8" },
   { id: "panier", nom: "AMAP et casiers", sous: "Paniers sur abonnement, distributeur", couleur: "#7A5195" },
   { id: "artisan", nom: "Artisans de bouche", sous: "Bières, biscuits, plats fabriqués ici", couleur: "#C97A0A" }].map(c => ({ ...c, test: l => l.circuit === c.id }));
+/* Points de tri de la page « Recyclage » : une borne peut appartenir à plusieurs catégories */
+const TRI = (() => {
+  const accepte = o => l => l.type !== "Déchèterie" && l.objets.includes(o), cats = [
+    { id: "trier", nom: "Déchèteries", sous: "Bréville, Merville et Périers", couleur: "#1B211F", test: l => l.type === "Déchèterie" },
+    { id: "textile", nom: "Textile et chaussures", sous: "Bornes et associations", couleur: "#7A5195", test: accepte("Textile et chaussures") },
+    { id: "emballages", nom: "Emballages et papiers", sous: "Bornes de tri", couleur: "#C97A0A", test: accepte("Emballages et papiers") },
+    { id: "verre", nom: "Verre", sous: "Bornes à verre", couleur: "#12876F", test: accepte("Verre") }];
+  return [...cats, { id: "recyclerie", nom: "Autres reprises", sous: "Pneus, piles, médicaments, bouchons", couleur: "#7D7A70", test: l => !cats.some(c => c.test(l)) }];
+})();
 const TOUT = { id: "tout", nom: "Tous les lieux", couleur: "#1B211F", test: () => true };
 /* Un lieu porte l'icône de la première catégorie qui lui convient, mais il est compté dans chacune */
-const categorie = l => (l.circuit ? CIRCUITS : CATEGORIES).find(c => c.test(l)), pluriel = n => `${nb(n)} lieu${n > 1 ? "x" : ""}`;
+const categorie = l => (l.tri ? TRI : l.circuit ? CIRCUITS : CATEGORIES).find(c => c.test(l)), pluriel = n => `${nb(n)} lieu${n > 1 ? "x" : ""}`;
 
 /* Boutons de filtre. Un second clic sur la catégorie active revient à tous les lieux. */
 function boutonsCategories(categories, lieux, choisir) {
@@ -90,7 +104,7 @@ function territoire() {
 
 /* Repères des lieux, regroupés quand ils se touchent. Renvoie une fonction (lieux, catégorie active) à rappeler après chaque filtre. */
 function coucheLieux(map, calque, complete) {
-  const marqueurs = new Map(), rayonSeul = l => ({ recyclerie: 20, trier: 12 })[categorie(l).id] || 16;
+  const marqueurs = new Map(), rayonSeul = l => l.tri ? 13 : ({ recyclerie: 20, trier: 12 })[categorie(l).id] || 16;
   const rayon = g => g.lieux.length > 1 ? 21 + Math.min(12, g.lieux.length / 2) : rayonSeul(g.lieux[0]);
   let lieux = [], actif = TOUT;
   const couleurDe = l => actif === TOUT ? categorie(l) : actif;
@@ -100,7 +114,7 @@ function coucheLieux(map, calque, complete) {
   };
   // Groupe : un anneau partagé entre les catégories présentes, avec le nombre de lieux au centre
   const groupe = g => {
-    const cats = [...CATEGORIES, ...CIRCUITS].map(c => [c, g.lieux.filter(l => couleurDe(l) === c).length]).filter(x => x[1]), n = g.lieux.length, t = 2 * rayon(g);
+    const cats = [...CATEGORIES, ...CIRCUITS, ...TRI].map(c => [c, g.lieux.filter(l => couleurDe(l) === c).length]).filter(x => x[1]), n = g.lieux.length, t = 2 * rayon(g);
     let a = 0; const parts = cats.map(([c, k]) => { const d = a; a += k / n * 100; return `${c.couleur} ${d}% ${a}%`; });
     const texte = `${pluriel(n)} : ${cats.map(([c, k]) => `${c.nom.toLowerCase()} ${k}`).join(", ")}. Cliquer pour zoomer.`;
     return L.marker(map.unproject(g.p, map.getZoom()), { title: texte, alt: texte, icon: L.divIcon({ className: "repere", iconSize: [t, t], html: el("span", { class: "groupe", style: `background:conic-gradient(${parts})` }, el("b", {}, nb(n))) }) })
@@ -130,7 +144,7 @@ function coucheLieux(map, calque, complete) {
   return { marqueurs, afficher: (l, c) => { lieux = l; actif = c; tracer(); } };
 }
 
-/* Grande carte d'un thème : v = { categories, lieux, note }. La note remplace la précision affichée quand tous les lieux sont visibles. */
+/* Grande carte d'un pilier : v = { categories, lieux, note }. La note remplace la précision affichée quand tous les lieux sont visibles. */
 function vitrine(v) {
   const plan = el("div", { class: "plan", role: "region", "aria-label": "Carte des lieux" }), etat = el("p", { class: "note", role: "status" });
   let montrer = () => {};

@@ -62,8 +62,8 @@ def groupe_objet(code, config):
     return next((g for motif, g in config["objets_par_motif"].items() if motif in code), None)
 
 
-def dans_sa_commune(lat, lon, geometrie, marge_km=1.0):
-    """Vrai si le point est dans la commune ou à moins de marge_km de son contour."""
+def dans_polygone(lat, lon, geometrie):
+    """Vrai si le point est à l'intérieur. Les trous sont pris en compte."""
     polygones = geometrie["coordinates"] if geometrie["type"] == "MultiPolygon" else [geometrie["coordinates"]]
     dedans = False
     for polygone in polygones:
@@ -71,7 +71,13 @@ def dans_sa_commune(lat, lon, geometrie, marge_km=1.0):
             for (x1, y1), (x2, y2) in zip(anneau, anneau[1:]):
                 if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
                     dedans = not dedans
-    return dedans or min(distance_km(lat, lon, y, x) for p in polygones for a in p for x, y in a) <= marge_km
+    return dedans
+
+
+def dans_sa_commune(lat, lon, geometrie, marge_km=1.0):
+    """Vrai si le point est dans la commune ou à moins de marge_km de son contour."""
+    polygones = geometrie["coordinates"] if geometrie["type"] == "MultiPolygon" else [geometrie["coordinates"]]
+    return dans_polygone(lat, lon, geometrie) or min(distance_km(lat, lon, y, x) for p in polygones for a in p for x, y in a) <= marge_km
 
 
 def nettoyer_nom(texte):

@@ -1,4 +1,4 @@
-"""Étape 4 : collecte et calcule les chiffres propres aux six thèmes de l'économie circulaire.
+"""Étape 4 : collecte et calcule les chiffres propres aux sept piliers de l'économie circulaire.
 
 Produit site/data/complement.js et deux fichiers CSV. Seuls des totaux sont enregistrés, jamais de nom ni d'adresse.
 Toute incohérence arrête le script : les anciens fichiers sont alors conservés.
@@ -15,8 +15,9 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+import sources_piliers as piliers
 import sources_themes as sources
-from calculer import ecrire_csv
+from calculer import ecrire_csv, lieux
 from commun import AGENT, BRUT, CONFIG, SITE, TRAITE, appeler, ecrire, lire_json
 from sources_themes import exiger
 
@@ -70,6 +71,7 @@ def bilan_bio(items):
     ncpa = ici(COMMUNES)
     exiger(len(ncpa) >= 20, f"Agence Bio : {len(ncpa)} opérateurs, résultat improbable")
     return {"operateurs": len(ncpa), "producteurs": producteurs(ncpa),
+            "distributeurs": sum({"Distribution"} <= {a["nom"] for a in i["activites"]} and all(a["nom"] != "Production" for a in i["activites"]) for i in ncpa),
             "vente_directe": sum(bool((i.get("venteAnnuaire") or {}).get("venteParticuliers")) for i in ncpa),
             "communes": {c: len(ici({c})) for c in sorted(COMMUNES)},
             "producteurs_epci": {e["siren"]: producteurs(ici(COM[e["siren"]])) for e in EPCI}}
@@ -200,7 +202,8 @@ def main():
     with ThreadPoolExecutor(12) as pool:
         nouveaux = {"cantines": pool.submit(sources.cantines, COMMUNES), "marches": pool.submit(sources.marches), "aides": pool.submit(sources.aides),
                     "cimenterie": pool.submit(sources.dechets_cimenterie), "ecolabel": pool.submit(sources.ecolabel, COMMUNES),
-                    "residences": pool.submit(sources.residences_secondaires, COMMUNES)}
+                    "residences": pool.submit(sources.residences_secondaires, COMMUNES), "zones": pool.submit(piliers.zones_activites),
+                    "projets": pool.submit(piliers.projets_ademe), "cuma": pool.submit(piliers.cuma), "covoiturage": pool.submit(piliers.covoiturage)}
         f_heb = [pool.submit(sources.hebergements, e["siren"]) for e in EPCI]
         f_bio, f_bat = [pool.submit(bio, d) for d in (14, 27)], pool.submit(batiment)
         f_sir, f_fri = pool.submit(sirene_voisins), pool.submit(friches)
@@ -236,7 +239,11 @@ def main():
     pret = [x for x in site["lieux"] if "emprunter" in x["gestes"]]
     biblio = sum(bool(re.search(r"biblioth|médiath", x["nom"], re.I)) for x in pret)
     boites = sum(bool(re.search(r"boîte à lire", x["nom"], re.I)) for x in pret)
-    exiger(biblio + boites == len(pret), "un lieu de prêt ne concerne pas les livres : revoir le thème 3")
+    exiger(biblio + boites == len(pret), "un lieu de prêt ne concerne pas les livres : revoir le pilier « économie de la fonctionnalité »")
+    circuits = sources.circuits_courts(operateurs, EPCI)
+    # Les réparateurs situés juste à l'extérieur du territoire comptent aussi
+    nouveaux["acces"] = piliers.acces({"reparation": [(x["lat"], x["lon"]) for x in lieux(T)[0] if x["place"] and "reparer" in x["gestes"]],
+                                       "circuits": [(x["lat"], x["lon"]) for x in circuits["lieux"] if x["circuit"] != "artisan"]})
     e = emploi()
     exiger(abs(sum(e["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "l'emploi par commune ne retrouve pas le total")
     del b["producteurs_epci"], bat["epci"]
@@ -244,7 +251,7 @@ def main():
          "agriculture": classer(naf, AGRICULTURE, ["01", "03"]), "location": classer(naf, LOCATION, ["77.1", "77.2", "77.31", "77.32", "77.33", "77.39"]),
          "autres_biens": naf["95.29Z"], "pret": {"bibliotheques": biblio, "boites": boites},
          "recycleries": sum(x["recyclerie"] for x in site["lieux"]), "emploi": e, "report_t": report(site["dechets"]["serie"]),
-         "hebergements": heb[0], "vegetaux": vegetaux(), "circuits": sources.circuits_courts(operateurs, EPCI), **nouveaux}
+         "hebergements": heb[0], "vegetaux": vegetaux(), "circuits": circuits, **nouveaux}
     ecrire(SITE / "data" / "complement.js", "window.COMPLEMENT=" + json.dumps(d, ensure_ascii=False) + ";\n")
     ecrire_csv("themes_comparaison.csv", [{"territoire": v["nom"], "etablissements_agricoles_et_peche": v["agricoles"], "producteurs_bio": v["bio"],
                                            "bio_pour_100_etablissements": v["part_bio"], "logement_issu_de_transformation_pct": v["transforme"],
@@ -258,6 +265,8 @@ def main():
                                         f"salaries_prives_{e['annee']}": round(e["communes"][c["code"]])} for c in site["communes"]])
     ecrire_csv("cimenterie_dechets.csv", nouveaux["cimenterie"])
     ecrire_csv("vegetaux.csv", d["vegetaux"])
+    ecrire_csv("zones_activites.csv", [{"zone": z["nom"], "commune": z["ville"], "etablissements_hors_immobilier": z["etablissements"], "employeurs": z["employeurs"], **z["secteurs"]} for z in nouveaux["zones"]])
+    ecrire_csv("projets_ademe.csv", [{"annee": p["annee"], "beneficiaire": p["nom"], "commune": p["ville"], "projet": p["titre"], "montant_eur": p["montant"]} for p in nouveaux["projets"]])
     ecrire_csv("circuits_courts.csv", [{"nom": l["nom"], "categorie": l["circuit"], "adresse": l["adresse"], "commune": l["ville"], "lat": l["lat"], "lon": l["lon"],
                                         "position_approximative": "oui" if l["approx"] else "non", "produits": l["produits"], "quand": l["quand"],
                                         "certifie_bio": "oui" if l["bio"] else "non", "sources": l["sources"]} for l in d["circuits"]["lieux"]])
