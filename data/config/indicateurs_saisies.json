@@ -1,0 +1,41 @@
+{
+ "valeurs": [
+  {
+   "code": "DUR-4",
+   "annee": 2024,
+   "valeur": 4.4,
+   "source": "Rapport annuel déchets 2025 (RPQS), p. 36 : 142,2 t pour 32 312 habitants INSEE"
+  },
+  {
+   "code": "DUR-4",
+   "annee": 2025,
+   "valeur": 3.6,
+   "source": "Rapport annuel déchets 2025 (RPQS), p. 36 : 115,8 t pour 32 224 habitants INSEE"
+  },
+  {
+   "code": "REC-6",
+   "annee": 2025,
+   "valeur": 3882,
+   "source": "Rapport annuel déchets 2025 (RPQS), p. 21"
+  },
+  {
+   "code": "REC-7",
+   "annee": 2025,
+   "valeur": 20,
+   "source": "Rapport annuel déchets 2025 (RPQS), p. 21"
+  }
+ ],
+ "avancement": {
+  "EIT-3": "Absent du rapport annuel déchets 2025. À demander au service.",
+  "CON-2": "Absent du rapport annuel déchets 2025. À demander au service.",
+  "DUR-1": "Tonnage non communiqué dans le rapport annuel déchets 2025. À demander aux associations."
+ },
+ "photos": {
+  "FON-1": {
+   "2026": 13
+  },
+  "DUR-3": {
+   "2026": 38
+  }
+ }
+}

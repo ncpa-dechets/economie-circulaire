@@ -76,6 +76,9 @@ const PILIERS = (() => {
 
   /* Indicateurs : disponible(nom, valeur, précision) ou manquant(nom, où trouver la donnée) */
   const disponible = (nom, valeur, note) => ({ nom, valeur, note }), manquant = (nom, source) => ({ nom, source });
+  // Valeur saisie dans le classeur de suivi (data/indicateurs.js), ou donnée manquante tant qu'elle n'y est pas
+  const fiche = code => window.INDICATEURS.socle.find(x => x.id === code);
+  const releve = (code, source) => { const x = fiche(code), v = x.valeurs.at(-1); return v ? disponible(x.nom, nb(v[1]), `fin ${v[0]}. Objectif 2030 : ${x.cible.texte}`) : manquant(x.nom, source); };
 
   const piliers = [
     { id: "approvisionnement", axe: "offre", nom: "Approvisionnement durable", court: "Approvision\u00adnement", icone: "nourrir", cle: `${ra.circuits_courts[1]} fermes en circuit court`, q: "Comment le territoire s'approvisionne‑t‑il en biens et ressources ?",
@@ -288,14 +291,14 @@ const PILIERS = (() => {
         disponible("Ordures ménagères par habitant", `${nb(z.omr_insee)} kg`, `${nb(a.omr_insee)} kg en ${a.annee}`),
         disponible("Recyclage et compostage", pct(valo(z)), `dont ${pct(z.organique / total(z) * 100)} de compostage`),
         disponible("Tonnages en déchèterie", `${cent(z.decheterie_t)} t`, `${cent(a.decheterie_t)} t en ${a.annee}`),
-        manquant("Composteurs distribués", "service déchets, distribution gratuite depuis mars 2024"), manquant("Sites de compostage partagé", "maître composteur de NCPA"), manquant("Coût et résultats par site de la collecte des biodéchets", "service déchets")],
+        releve("REC-6", "service déchets"), releve("REC-7", "maître composteur de NCPA"), manquant("Coût et résultats par site de la collecte des biodéchets", "service déchets")],
       preuve: { titre: "Le recyclage progresse lentement", unite: "Part des tonnages selon le premier traitement, en %", legende: parts.map(p => [p.nom, p.couleur]), dessin: h => empile(h, { donnees: S, parts, hauteur: 300 }), note: "Le stockage comprend les déchets inertes, comme les gravats." },
       blocs: [
         { titre: "Les gravats tirent la hausse en déchèterie", unite: `Tonnes supplémentaires en déchèterie, ${a.annee}-${z.annee}`,
         textes: [`Les déchèteries reçoivent ${cent(hausse)} tonnes de plus qu'en ${a.annee}. Les gravats en représentent ${pct(flux[0].plus / hausse * 100)}, sans compter ceux que les entreprises traitent elles-mêmes.`, `Les ordures résiduelles, elles, ont reculé de ${cent(a.omr_t - z.omr_t)} tonnes.`],
         dessin: h => barresAdaptees(h, { unite: "t", couleur: T.rouge, lignes: flux.map((f, i) => ({ nom: f.nom, valeur: f.plus, fort: i === 0, detail: [{ valeur: `${nb(f.avant)} t`, nom: `en ${a.annee}` }, { valeur: `${nb(f.apres)} t`, nom: `en ${z.annee}` }] })) }) },
-        { titre: "Les végétaux ont changé de circuit", unite: "Tonnes par an", legende: [["Déchets verts en déchèterie", "#5C8A2E"], ["Végétaux et biodéchets collectés à domicile", T.ambre]],
-          textes: [`La collecte à domicile est passée de ${cent(v0.domicile)} à ${cent(v1.domicile)} tonnes depuis ${v0.annee}, tandis que les apports en déchèterie gagnaient ${cent(v1.decheterie - v0.decheterie)} tonnes.`, `Les deux réunis ont reculé de ${pct(-x100(v0.decheterie + v0.domicile, v1.decheterie + v1.domicile))}.`],
+        { titre: "Les végétaux ont changé de circuit", unite: "Tonnes par an", legende: [["Déchets verts en déchèterie", "#5C8A2E"], ["Végétaux et biodéchets collectés à part", T.ambre]],
+          textes: [`La collecte à domicile est passée de ${cent(v0.domicile)} à ${cent(v1.domicile)} tonnes depuis ${v0.annee}, tandis que les apports en déchèterie gagnaient ${cent(v1.decheterie - v0.decheterie)} tonnes.`, `Au total, la quantité n'a presque pas changé : ${cent(v1.decheterie + v1.domicile)} tonnes.`],
           dessin: h => courbes(h, { annees: veg.map(x => x.annee), unite: "t", hauteur: 260, series: [{ nom: "Déchets verts en déchèterie", couleur: "#5C8A2E", valeurs: veg.map(x => x.decheterie) }, { nom: "Collecte à domicile", couleur: T.ambre, valeurs: veg.map(x => x.domicile) }] }) },
         { id: "points-de-tri", titre: "Où trier et rapporter ?", vers: "Voir la carte des points de tri", chapeau: "Bornes, déchèteries et commerces qui reprennent des objets usagés. Cliquez sur un repère pour voir ce qui est accepté.",
           vitrine: { lieux: tri, categories: TRI, constats: [`${pav.length} points d'apport volontaire publics couvrent ${pavCommunes} communes sur ${nc}. Il existe aussi ${D.dechets.sites.filter(s => s[z.annee] > 0).length} déchèteries, dont une pour les professionnels.`,
@@ -315,14 +318,14 @@ const PILIERS = (() => {
           "La loi AGEC impose de trier les biodéchets à la source depuis le 1er janvier 2024."],
         dessin: h => colonnes(h, { unite: "tonnes", decimales: 1, couleur: "#5C8A2E", lignes: BIO.map(x => ({ nom: dateDe(x, { month: "short" }), court: dateDe(x, { month: "narrow" }), titre: moisDe(x), valeur: x[1] / 1000, detail: [{ valeur: `${nb(x[1])} kg` }] })) }),
         note: "Source : bilan de l'expérimentation, document interne de NCPA, 2026." },
-      implique: [["recycler", "La qualité du tri", `Réduire les refus, qui atteignent ${pct(refus.taux)} des entrées en centre de tri en ${refus.annee}.`],
+      implique: [["recycler", "La qualité du tri", `Réduire les refus, qui atteignent ${pct(refus.taux)} des entrées en centre de tri en ${refus.annee}, contre ${pct(D.dechets.refus[0].taux)} en ${D.dechets.refus[0].annee}.`],
         ["recycler", "Les biodéchets", "Décider de la suite de l'essai, puis proposer ce tri à d'autres cantines et à des restaurants volontaires."],
         ["eviter", "Les végétaux", "Laisser l'herbe coupée sur place et prêter un broyeur, chez les habitants comme dans les services des communes.", { exemple: "Rennes Métropole" }],
         ["recycler", "Les coquillages", "Tester une collecte de coquilles en déchèterie après les fêtes. Une usine les transforme déjà près de Bayeux.", { exemple: "Pays de Caux" }],
         ["recycler", "Les gravats", "Trier sur le chantier et demander des granulats recyclés dans le prochain marché de voirie."],
         ["recycler", "Le fumier", "Étudier avec les éleveurs et les haras son usage local : compostage, épandage, méthanisation."],
         ["eviter", "Les six autres piliers", "Suivre chaque année ce que chacun retire du total : c'est là que la quantité se joue, avant la poubelle."]],
-      sources: [`Tonnages : ADEME, SINOE, ${a.annee}-${z.annee}. Les données de ${z.annee} peuvent encore être révisées.`, "Coût : ADEME, SINOE, coût aidé par habitant à l'année, dernière année publiée.", "Végétaux : ADEME, SINOE. Les années sans enquête ne figurent pas sur la courbe.", "Points de tri : ADEME, base des acteurs de l'économie circulaire.", "Population DGF : elle ajoute notamment un habitant par résidence secondaire. C'est une convention, pas une mesure de la fréquentation."] }
+      sources: [`Tonnages : ADEME, SINOE, ${a.annee}-${z.annee}. Les données de ${z.annee} peuvent encore être révisées.`, "Coût : ADEME, SINOE, coût aidé par habitant à l'année, dernière année publiée.", "Végétaux : ADEME, SINOE. La collecte à domicile est le tonnage composté moins les apports en déchèterie. Les années sans enquête ne figurent pas sur la courbe.", "Recyclage et compostage. " + fiche("REC-3").note, "Points de tri : ADEME, base des acteurs de l'économie circulaire.", "Population DGF : elle ajoute notamment un habitant par résidence secondaire. C'est une convention, pas une mesure de la fréquentation."] }
   ];
 
   return piliers;

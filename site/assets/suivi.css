@@ -1,0 +1,25 @@
+/* Page de suivi des indicateurs : reprend l'en-tête, les titres et les bandes des piliers (accueil.css). */
+.question .reponse{max-width:56ch;font-size:22px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:24px;font-size:17px}
+.bouton{padding:9px 18px;border-radius:6px;background:var(--encre);color:#fff;font-weight:600;text-decoration:none} .bouton:hover{background:var(--rouge)}
+.preuve h2,.bloc-suivi h2{font-size:28px;margin-bottom:4px} .bloc-suivi{padding-top:48px;padding-bottom:48px} section[id]{scroll-margin-top:8px}
+
+/* Liste : un pilier, puis une ligne dépliable par indicateur */
+#liste h3{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:19px;margin:32px 0 0;padding-bottom:8px;border-bottom:3px solid var(--encre)} #liste h3 small{font-size:15px;font-weight:400;color:var(--ardoise);white-space:nowrap}
+.ind{margin:0;font-size:17px;border-bottom:1px solid var(--vert)} .ind summary{display:grid;grid-template-columns:minmax(0,1fr) 190px 190px 122px;gap:4px 20px;align-items:center;width:auto;padding:12px 0;color:inherit;list-style:none} .ind summary::-webkit-details-marker{display:none}
+.ind summary:hover .nom,.ind[open] .nom{text-decoration:underline;text-underline-offset:3px} .ind .nom{font-weight:600;line-height:1.3} .ind summary small{display:block;font-size:15px;color:var(--ardoise);line-height:1.35} .ind summary .nom small{display:inline-block;font-weight:400;width:100%} .ind .val b{font-size:20px;font-variant-numeric:tabular-nums}
+.pastille{justify-self:start;font-size:15px;font-weight:600;border-radius:12px;padding:1px 11px;white-space:nowrap} .pastille.jour{background:#5D6643;color:#fff} .pastille.ancien{background:#F6DDB8;color:#6B400A} .pastille.vide{background:var(--craie);color:#8E141C;box-shadow:inset 0 0 0 1px #C98A8E}
+.fiche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;padding:4px 0 24px} .fiche p{max-width:60ch} .fiche p+p{margin-top:8px}
+.fiche dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0} .fiche dt{color:var(--ardoise)} .fiche dd{margin:0} .fiche table{font-size:15px;width:auto;margin-top:12px} .fiche th,.fiche td{position:static;background:none;padding:3px 14px 3px 0;min-width:0;border-color:var(--vert);text-align:right} .fiche th:first-child,.fiche td:first-child{min-width:0}
+
+.bloc-suivi .tableau{max-height:none} .bloc-suivi table{font-size:16px} .bloc-suivi th,.bloc-suivi td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;position:static} #t-documents td:first-child{font-weight:600;width:270px} #t-documents td:last-child,#t-documents th:last-child{text-align:right;padding-right:0}
+.filtres{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin:36px 0 12px} .filtres label{font-size:15px;font-weight:600} .filtres select{display:block;margin-top:3px;padding:7px 9px;border:1px solid #BDB8AB;border-radius:6px;background:var(--craie);font-weight:400;font-size:16px;max-width:100%} .filtres p{color:var(--ardoise);font-size:16px;padding-bottom:7px}
+#t-recensement td:first-child{width:220px} #t-recensement small{display:block;color:var(--ardoise);font-size:15px}
+#t-recensement .mesure{color:var(--vert-fonce);font-weight:600}
+.reunir{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px} .reunir li{border-top:1px solid var(--vert);padding-top:12px;font-size:17px} .reunir b{display:block;line-height:1.3} .reunir small{display:block;font-size:15px;color:var(--ardoise);margin-top:4px}
+@media(max-width:850px){
+  .question .reponse{font-size:19px} .ind summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px} .ind .nom{grid-column:1/-1} .ind .but{grid-column:1/-1;grid-row:3} .fiche,.reunir{grid-template-columns:minmax(0,1fr)}
+  #f-etat{display:flex} #f-etat button{flex:1;padding:5px 6px;font-size:15px}
+  #t-documents thead,#t-recensement thead{display:none} #t-documents :is(tr,td),#t-recensement :is(tr,td){display:block;width:auto!important;border:0;padding:0} #t-documents tr,#t-recensement tr{border-bottom:1px solid var(--trait);padding:10px 0} #t-documents td:last-child{text-align:left} .bloc-suivi td:empty{display:none} .bloc-suivi td[data-t]::before{content:attr(data-t) " : ";color:var(--ardoise)}
+}
+@media print{.seg,.filtres,.actions{display:none!important}}

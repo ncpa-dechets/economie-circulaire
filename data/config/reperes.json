@@ -1,6 +1,7 @@
 {
   "_note": "Valeurs de référence publiées sans API : saisies ici une seule fois, avec leur source, puis lues par les scripts.",
   "dma_normandie": {"annee": 2024, "kg_insee": 668, "kg_dgf": 619, "source": "OBDEC Normandie", "lien": "https://obdec-normandie.org/dechets-menagers-et-assimiles/production-de-dma"},
+  "refus_de_tri": {"_note": "SINOE ne publie ce taux que pour 2025, avec la même valeur.", "source": "Rapport annuel déchets 2025 de NCPA (RPQS), p. 45", "taux": {"2017": 17.1, "2018": 20.47, "2019": 18.33, "2020": 24.06, "2021": 25.14, "2022": 25.3, "2023": 25.52, "2024": 26.4, "2025": 27.11}},
   "recensement_agricole": {
     "_note": "Exploitations vendant en circuit court (hors vin), sièges dans le territoire. Fiches territoriales du 25 juillet 2022. Prochain recensement prévu vers 2030.",
     "source": "Agreste, DRAAF Normandie, recensements agricoles 2010 et 2020",

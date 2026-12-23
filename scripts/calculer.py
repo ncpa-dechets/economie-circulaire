@@ -175,8 +175,9 @@ def dechets(ter, epci):
     couts = [{"annee": r["annee"], "eur_insee": r["cout_habitant"], "eur_dgf": round(r["cout"] / epci[ncpa["siren"], r["annee"]]["dgf"], 1),
               "eur_tonne": r["cout_tonne"], "total": r["cout"]}
              for r in brut("sinoe_couts") if r["colonne_synthese"] == "Coût aidé HT" and r["libelle_colonne"] == "Flux de déchets"]
-    refus = sorted(({"annee": r["annee"], "tonnes": r["tonnage_total"], "taux": r.get("taux_entree_centre_tri")}
-                    for r in brut("sinoe_refus")), key=lambda r: r["annee"])
+    sinoe = {r["annee"]: r for r in brut("sinoe_refus")}
+    rapport = {int(a): t for a, t in lire_json(CONFIG / "reperes.json")["refus_de_tri"]["taux"].items()}
+    refus = [{"annee": a, "tonnes": sinoe.get(a, {}).get("tonnage_total"), "taux": sinoe.get(a, {}).get("taux_entree_centre_tri") or rapport.get(a)} for a in sorted({*sinoe, *rapport})]
     detail = lambda d: sorted(({"nom": k, **{str(a): round(v[a], 1) for a in annees}} for k, v in d.items()),
                               key=lambda r: -r[str(annees[-1])])
     return {"serie": [serie[a] for a in sorted(serie)], "annee_comparaison": an, "comparaison": comparaison,

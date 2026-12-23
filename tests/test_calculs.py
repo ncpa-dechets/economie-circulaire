@@ -4,12 +4,14 @@ import copy
 import io
 import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import calculer as c  # noqa: E402
 import controler as k  # noqa: E402
+import indicateurs as ind  # noqa: E402
 from commun import CONFIG, lire_json  # noqa: E402
 
 LIEUX = lire_json(CONFIG / "lieux.json")
@@ -156,6 +158,33 @@ class Controles(unittest.TestCase):
         for fuite in ("20006556300013", "02 31 00 00 00", "prenom.nom@exemple.fr"):
             with self.subTest(fuite):
                 self.assertGreater(self.erreurs(texte=self.texte + fuite), 0)
+
+
+class Indicateurs(unittest.TestCase):
+    REGISTRE = {"socle": [{"id": "A-1", "mode": "manuel"}, {"id": "B-1", "mode": "auto"}]}
+
+    def fusion(self, lignes, valeurs=(), avancement=None):
+        return ind.fusionner(self.REGISTRE, {"valeurs": list(valeurs), "avancement": {}, "photos": {}}, lignes, avancement or {}, 2026)
+
+    def test_saisie(self):
+        s, changements, erreurs = self.fusion([(5, "a-1", 2025, "12,5", "Rapport, p. 3"), (6, "A-1", 2024, None, None), (7, None, None, None, None)])
+        self.assertEqual((s["valeurs"], len(changements), erreurs), ([{"code": "A-1", "annee": 2025, "valeur": 12.5, "source": "Rapport, p. 3"}], 1, []))
+
+    def test_saisies_refusees(self):
+        for ligne in [("B-1", 2025, 3, "x"), ("Z-9", 2025, 3, "x"), ("A-1", 2025, 3, ""), ("A-1", 2030, 3, "x"), ("A-1", None, 3, "x"), ("A-1", 2025, "abc", "x"),
+                      ("A-1", 2025, -1, "x"), ("A-1", 2025, 3, "nom@exemple.fr"), ("A-1", 2025, 3, "02 31 00 00 00")]:
+            self.assertEqual(len(self.fusion([(5, *ligne)])[2]), 1, ligne)
+        self.assertEqual(len(self.fusion([(5, "A-1", 2025, 3, "x"), (6, "A-1", 2025, 4, "x")])[2]), 1)
+
+    def test_effacer_ou_conserver(self):
+        ancienne = {"code": "A-1", "annee": 2024, "valeur": 2, "source": "x"}
+        self.assertEqual(self.fusion([], [ancienne])[0]["valeurs"], [ancienne])  # ligne absente du classeur
+        self.assertEqual(self.fusion([(5, "A-1", 2024, None, None)], [ancienne])[0]["valeurs"], [ancienne])  # ligne jamais remplie d'une copie ancienne
+        self.assertEqual(self.fusion([(5, "A-1", 2024, None, "x")], [ancienne])[0]["valeurs"], [])  # case vidée, source restée
+
+    def test_etat(self):
+        self.assertEqual([ind.annee_attendue(date(2026, 12, 1)), ind.annee_attendue(date(2027, 1, 1)), ind.annee_attendue(date(2027, 7, 1))], [2025, 2025, 2026])
+        self.assertEqual([ind.etat([], 2025), ind.etat([[2024, 1]], 2025), ind.etat([[2024, 1], [2025, 1]], 2025)], ["vide", "ancien", "jour"])
 
 
 if __name__ == "__main__":

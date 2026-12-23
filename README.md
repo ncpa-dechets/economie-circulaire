@@ -21,7 +21,7 @@ Puis, à chaque mise à jour (environ une minute) :
 python scripts/tout_mettre_a_jour.py
 ```
 
-La commande enchaîne six étapes et s'arrête à la première erreur :
+La commande enchaîne sept étapes et s'arrête à la première erreur :
 
 | Étape | Script | Résultat |
 |---|---|---|
@@ -29,11 +29,26 @@ La commande enchaîne six étapes et s'arrête à la première erreur :
 | 2. SIRENE | `extraire_sirene.py` | Totaux par commune et activité dans `data/processed/` |
 | 3. Calcul | `calculer.py` | `site/data/donnees.js` et `site/data/csv/` |
 | 4. Sept piliers | `calculer_themes.py`, `sources_themes.py`, `sources_piliers.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi, cantines, marchés publics, cimenterie, tourisme, circuits courts, zones d'activités, projets aidés, temps d'accès |
-| 5. Tests | `tests/test_calculs.py` | Calculs vérifiés sur des cas connus |
-| 6. Contrôles | `controler.py` | Cohérence, complétude, absence de données personnelles |
+| 5. Indicateurs | `indicateurs.py` | `site/data/indicateurs.js` et `site/data/suivi-indicateurs.xlsx` |
+| 6. Tests | `tests/test_calculs.py` | Calculs vérifiés sur des cas connus |
+| 7. Contrôles | `controler.py` | Cohérence, complétude, absence de données personnelles |
 
 Pour publier, enregistrer les changements (commit) puis les envoyer (push) sur `main`.
 GitHub relance les tests et les contrôles, et ne publie que s'ils réussissent.
+
+## Suivre les indicateurs
+
+`site/suivi.html` présente la liste des indicateurs suivis dans la durée, leur source, leur objectif et leur état. Aucune page n'y renvoie, mais elle est publique : n'y mettre ni nom de personne ni information confidentielle.
+
+1. Ouvrir `site/data/suivi-indicateurs.xlsx`, remplir les cases jaunes de la feuille « Saisie », enregistrer et fermer.
+2. Lancer `python scripts/indicateurs.py`. Le classeur est relu et contrôlé, puis la page et le classeur sont régénérés. En cas d'erreur, rien n'est enregistré.
+3. Publier.
+
+Pour intégrer une copie remplie par un autre service : `python scripts/indicateurs.py chemin/de/la/copie.xlsx`. Les changements s'affichent un par un.
+
+- La liste, les documents et le recensement sont dans `data/config/indicateurs.json`. Pour ajouter un indicateur, copier une ligne de `socle` et lui donner un nouveau code. Ne jamais réutiliser un code.
+- Les valeurs saisies sont dans `data/config/indicateurs_saisies.json`, écrit par le script. Passer par Excel, pas par ce fichier.
+- Une valeur automatique reprend un chiffre déjà calculé pour le site (`automatiques` dans `scripts/indicateurs.py`). Les comptages SIRENE, connus seulement au jour de la collecte, sont conservés une fois par an.
 
 ## Règles
 

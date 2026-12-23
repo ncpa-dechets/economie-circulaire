@@ -188,13 +188,16 @@ def report(serie):
 
 
 def vegetaux():
-    """Végétaux : tonnes apportées en déchèterie et tonnes de végétaux et biodéchets collectées à domicile, par année."""
-    pop = {r["annee"]: r["perf_biodechet_ag"] for r in lire_json(BRUT / "sinoe_performance.json")["lignes"]}
+    """Végétaux : tonnes apportées en déchèterie et tonnes de végétaux et biodéchets collectées hors déchèterie, par année.
+
+    La collecte se déduit du tonnage composté. Le ratio « biodéchets » de SINOE ne convient pas : il dépasse le total des collectes concernées
+    (947 t en 2025, pour 357 t dans le rapport annuel de NCPA)."""
     texte = (SITE / "data" / "donnees.js").read_text(encoding="utf-8")
     d = json.loads(texte[texte.index("{"):texte.rindex("}") + 1])["dechets"]
-    flux, habitants = next(f for f in d["flux"] if f["nom"] == "Déchets verts"), {s["annee"]: s["pop_insee"] for s in d["serie"]}
-    exiger(set(pop) == set(d["annees_decheteries"]), "SINOE : les années des collectes et des déchèteries diffèrent")
-    return [{"annee": a, "decheterie": round(flux[str(a)]), "domicile": round(pop[a] * habitants[a] / 1000)} for a in sorted(pop)]
+    flux, composte = next(f for f in d["flux"] if f["nom"] == "Déchets verts"), {s["annee"]: s["organique"] for s in d["serie"]}
+    v = [{"annee": a, "decheterie": round(flux[str(a)]), "domicile": round(composte[a] - flux[str(a)])} for a in d["annees_decheteries"]]
+    exiger(min(x["domicile"] for x in v) > 0, "plus de végétaux en déchèterie que de tonnes compostées")
+    return v
 
 
 def main():

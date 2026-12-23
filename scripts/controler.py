@@ -9,6 +9,7 @@ import subprocess
 import sys
 from datetime import date
 
+import indicateurs
 from commun import CONFIG, RACINE, SITE, lire_json
 
 EN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -170,8 +171,8 @@ def controler_themes(d, site, texte):
         (moi["location_dgf"] < min(x["location_dgf"] for x in autres), "fonctionnalité : la plus faible offre de location par habitant DGF"),
         (min(x["insee"] for x in autres) < moi["insee"] < max(x["insee"] for x in autres), "durée d'usage : une offre de réparation proche des voisins"),
         (can["objectif_bio"] == 0 and can["declarees"] < can["recensees"] / 2, "approvisionnement : peu de cantines déclarent, aucune à 20 % de bio"),
-        (veg[-1]["domicile"] < veg[0]["domicile"] and veg[-1]["decheterie"] > veg[0]["decheterie"] and sum(veg[-1][k] - veg[0][k] for k in ("domicile", "decheterie")) < 0,
-         "recyclage : végétaux en baisse à domicile, en hausse en déchèterie, en recul au total"),
+        (veg[-1]["domicile"] < veg[0]["domicile"] and veg[-1]["decheterie"] > veg[0]["decheterie"] and ecart(*(veg[i]["domicile"] + veg[i]["decheterie"] for i in (-1, 0))) < .05,
+         "recyclage : végétaux en baisse à domicile, en hausse en déchèterie, stables au total"),
         (hausses["Déblais et gravats"] > 0, "recyclage : toujours plus de gravats"),
         (d["ecolabel"]["ncpa"] == 0, "consommation : aucun hébergement écolabellisé"),
         (cim[-1]["matiere"] + cim[-1]["energie"] > z["dma_t"], "écologie industrielle : la cimenterie utilise plus de déchets que NCPA n'en collecte"),
@@ -186,6 +187,22 @@ def controler_themes(d, site, texte):
         verifier(vrai, f"constat toujours vrai, {constat} (sinon, réécrire site/assets/piliers.js)")
 
 
+def controler_indicateurs(registre, saisies, page, d, c, textes):
+    """Suivi des indicateurs : chaque ligne renvoie à un document et à une page, et la page publiée correspond au registre et aux saisies."""
+    socle, recensement, docs, piliers = registre["socle"], registre["recensement"], registre["documents"], registre["piliers"]
+    codes = [x["id"] for x in socle]
+    verifier(len(set(codes)) == len(codes) and set(piliers) == set(re.findall(r'\{ id: "(\w+)", axe:', textes)) | {"transversal"}, f"indicateurs : {len(codes)} codes uniques, mêmes piliers que le site")
+    renvois = [*recensement, *(r for x in socle for r in x["documents"]), *(x["cible"] for x in socle if x["cible"] and x["cible"].get("doc"))]
+    verifier(all(r["doc"] in docs and (r["doc"] == "ademe") != bool(r.get("page")) for r in renvois), f"indicateurs : {len(renvois)} renvois vers un document, avec la page")
+    verifier(all(x["pilier"] in piliers and x.get("socle", codes[0]) in codes for x in recensement) and all(x["pilier"] in piliers for x in socle), "indicateurs : piliers et codes connus")
+    verifier(all(x["nom"] and x["definition"] and x["unite"] and x["source"] and x["service"] and x["mode"] in ("auto", "manuel") for x in socle), "indicateurs : définition, unité, source et service renseignés")
+    verifier(all(s["code"] in codes and s["source"] and s["valeur"] >= 0 for s in saisies["valeurs"]), f"indicateurs : {len(saisies['valeurs'])} valeur(s) saisie(s), chacune avec sa source")
+    verifier(page == json.loads(json.dumps(indicateurs.construire(registre, saisies, d, c, date.fromisoformat(page["genere_le"])))), "indicateurs : page de suivi à jour (sinon, lancer scripts/indicateurs.py)")
+    verifier(all(x["valeurs"] for x in page["socle"] if x["mode"] == "auto"), "indicateurs : toutes les valeurs automatiques sont présentes")
+    verifier(not indicateurs.PERSONNEL.search(re.sub(r'https?://[^"]*', "", json.dumps(page, ensure_ascii=False))), "indicateurs : ni téléphone ni adresse électronique")
+    verifier(indicateurs.CLASSEUR.exists(), "indicateurs : classeur Excel présent")
+
+
 def main():
     texte = (RACINE / CHEMIN).read_text(encoding="utf-8")
     r = subprocess.run(["git", "show", f"HEAD:{CHEMIN}"], cwd=RACINE, capture_output=True)
@@ -193,6 +210,8 @@ def main():
     themes = (RACINE / CHEMIN_THEMES).read_text(encoding="utf-8")
     controler_themes(charger(themes), charger(texte), themes)
     controler_retours(charger((RACINE / CHEMIN_RETOURS).read_text(encoding="utf-8")), (RACINE / CHEMIN_TEXTES).read_text(encoding="utf-8"))
+    controler_indicateurs(lire_json(indicateurs.REGISTRE), lire_json(indicateurs.SAISIES), charger(indicateurs.PAGE.read_text(encoding="utf-8")),
+                          charger(texte), charger(themes), (RACINE / CHEMIN_TEXTES).read_text(encoding="utf-8"))
     print(f"\n{erreurs} erreur(s)")
     sys.exit(1 if erreurs else 0)
 

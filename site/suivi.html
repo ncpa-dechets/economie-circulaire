@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des indicateurs – Observatoire de l'économie circulaire</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23B91E27'/%3E%3Ccircle cx='16' cy='16' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/accueil.css"><link rel="stylesheet" href="assets/suivi.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="tete">
+  <a class="titre" href="index.html"><span class="eyebrow">Normandie Cabourg Pays d'Auge</span>Observatoire de l'économie circulaire</a>
+  <a class="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg>Les sept piliers</a>
+  <span class="etat">Page de travail</span>
+</header>
+<main id="contenu" tabindex="-1">
+<noscript><p class="large">Cette page a besoin de JavaScript. Le classeur Excel reste téléchargeable : <a href="data/suivi-indicateurs.xlsx">suivi-indicateurs.xlsx</a>.</p></noscript>
+<header class="large question"><h1>Suivi des indicateurs</h1><p class="reponse" id="resume"></p>
+  <p class="actions"><a class="bouton" href="data/suivi-indicateurs.xlsx" download>Télécharger le classeur Excel</a><a href="#recensement">Ce que prévoient les documents</a><a href="#a-reunir">Ce qu'il reste à obtenir</a></p></header>
+<section class="preuve"><div class="large">
+  <h2>La liste proposée</h2><p class="unite">Un clic sur une ligne montre la définition, la source et le document d'origine.</p>
+  <div class="seg" role="group" aria-label="Filtrer par état" id="f-etat"></div>
+  <div id="liste"></div>
+</div></section>
+<section class="large bloc-suivi" id="recensement">
+  <h2>Ce que prévoient les documents</h2><p class="unite" id="n-recensement"></p>
+  <div class="tableau" id="t-documents"></div>
+  <div class="filtres"><label>Document<select id="f-document"><option value="">Tous</option></select></label><label>Pilier<select id="f-pilier"><option value="">Tous</option></select></label><p id="compteur" aria-live="polite"></p></div>
+  <div class="tableau" id="t-recensement"></div>
+</section>
+<section class="preuve" id="a-reunir"><div class="large"><h2>Ce qu'il reste à obtenir</h2><p class="unite">Ces documents ne sont pas publiés, ou pas en entier. Ils peuvent contenir d'autres indicateurs.</p><ul class="reunir" id="t-reunir"></ul></div></section>
+</main>
+<footer id="pied"></footer>
+<script src="data/indicateurs.js"></script>
+<script src="assets/graphiques.js"></script>
+<script src="assets/suivi.js"></script>
+</body>
+</html>
