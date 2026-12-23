@@ -7,6 +7,22 @@
 
   const chiffres = () => el("ul", { class: "chiffres" }, ...RECYCLAGE.chiffres.map(([v, quoi, avant]) => el("li", {}, el("b", {}, v), el("span", {}, quoi), el("small", {}, avant))));
 
+  /* Photos des bandeaux (assets/photos), toutes libres de droits : sujet, auteur, licence, page d'origine */
+  const COMMONS = "https://commons.wikimedia.org/wiki/File:", SNAP = "https://stocksnap.io/photo/";
+  const PHOTOS = {
+    accueil: ["Beuvron-en-Auge", "Renhour48", "CC0", COMMONS + "Beuvron-en-Auge_-_Vue_E.jpg"],
+    approvisionnement: ["marché de Lannion", "Syced", "CC0", COMMONS + "Vegetables_on_a_market_stall_in_Lannion.jpg"],
+    ecoconception: ["plan et outils", "JESHOOTS.com", "CC0", SNAP + "floorplan-workshop-N3BPNPN0FY"],
+    ecologie: ["palettes d'une zone industrielle en Suède", "W.carter", "CC0", COMMONS + "Wooden-pallets_stacked_6.jpg"],
+    fonctionnalite: ["vélos en libre-service à Séoul", "Sarang", "domaine public", COMMONS + "Bicycle-sharing_station_at_Hangang_bikeway_2.jpg"],
+    consommation: ["panier de légumes", "Leonie Wise", "CC0", COMMONS + "Healthy_Grocery_Shopping_(Unsplash).jpg"],
+    duree: ["outils de réparation", "The World is a Stage", "CC0", SNAP + "workshop-wrench-O8DVPXYOIY"],
+    recyclage: ["copeaux d'aluminium à recycler, États-Unis", "Dennis Sloan, U.S. Air Force", "domaine public", COMMONS + "437th_MXS_airmen_hard_at_work_120510-F-LR006-012.jpg"]
+  };
+  // La photo est décorative : texte de remplacement vide
+  const bandeau = (id, ...contenu) => el("section", { class: "bandeau photo-" + id }, el("img", { src: `assets/photos/${id}.webp`, alt: "", width: 1920, height: 960 }), ...contenu);
+  const creditPhoto = id => { const [sujet, auteur, licence, page] = PHOTOS[id]; return ["Photo du bandeau : ", lien(page, sujet), `, ${auteur} (${licence}).`]; };
+
   /* Carte de points, ou communes colorées par classes */
   function carte(h, { points, zones, fiche, valeur, bornes, unite }) {
     if (!window.L) { h.textContent = "La carte n'a pas pu se charger."; return; }
@@ -72,9 +88,10 @@
   }
 
   function accueil(m) {
-    m.append(el("section", { class: "ouverture" }, el("div", { class: "large" }, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
-        el("p", { class: "chapeau" }, "Sept façons de produire et de consommer autrement, réunies en trois axes. Choisissez un pilier pour voir ce que l'on sait des 38 communes."),
-        roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME."))),
+    m.append(bandeau("accueil", el("div", { class: "large titre-accueil" }, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
+        el("p", { class: "chapeau" }, "Sept façons de produire et de consommer autrement, réunies en trois axes. Choisissez un pilier pour voir ce que l'on sait des 38 communes."))),
+      el("section", { class: "ouverture" }, el("div", { class: "large" },
+        roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME. ", ...creditPhoto("accueil")))),
       el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
         el("ul", {}, ...PILIERS.filter(p => p.axe === cle).map(p => el("li", {}, el("a", { class: "q", href: "#" + p.id }, el("span", { class: "rond" }, icone(p.icone)), el("div", {}, el("small", {}, p.nom), el("h4", {}, p.q), el("p", {}, p.r), jauge(p)), p.mini()))))))),
       el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#recyclage" }, "Voir la page Recyclage"))),
@@ -129,14 +146,14 @@
       ...(e.id === "ecologie" ? [ecologieIndustrielle()] : [])];
     const volet = (cle, ...contenu) => { const [, nom, sous] = VOLETS.find(x => x[0] === cle); return el("section", { class: "volet volet-" + cle, id: adresse(e, cle) }, el("div", { class: "large titre-volet" }, el("h2", {}, nom), el("p", {}, sous)), ...contenu); };
     const large = (...x) => el("div", { class: "large" }, ...x.filter(Boolean));
-    m.append(el("section", { class: "large question" }, el("p", { class: "rang" }, el("span", { class: "rond" }, icone(e.icone)), el("span", {}, e.nom, el("small", {}, AXES[e.axe].nom))), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse),
-        ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers)))),
+    m.append(bandeau(e.id, el("div", { class: "large question" }, el("p", { class: "rang" }, el("span", { class: "rond" }, icone(e.icone)), el("span", {}, e.nom, el("small", {}, AXES[e.axe].nom))), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse),
+        ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers))))),
       sommaire(e),
       volet("etat", large(connusListe(e)), ...constat, large(manque(e))),
       volet("engage", large(engagees(e), el("p", { class: "note" }, "Relevé dans les documents cités. L'avancement réel reste à vérifier avec les services.")), ...(e.zoom ? [bloc(e.zoom)] : [])),
       volet("ailleurs", large(experiences(e))),
       volet("engager", large(...pistes(e))),
-      el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s))))),
+      el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s)), el("li", {}, ...creditPhoto(e.id))))),
       el("nav", { class: "large voisins", "aria-label": "Piliers voisins" }, voisine(PILIERS[i - 1], "Précédent"), voisine(PILIERS[i + 1], "Suivant")));
     redessins.forEach(f => f());
     return { redessiner: () => redessins.forEach(f => f()), cartes: cartes.map(f => f()).filter(Boolean), quitter: suivre(m) };
