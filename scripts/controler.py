@@ -158,6 +158,13 @@ def controler_themes(d, site, texte):
     verifier(len(zones) >= 3 and all(sum(z["secteurs"].values()) == z["etablissements"] >= z["employeurs"] for z in zones), f"piliers : {len(zones)} zones d'activités, secteurs = total")
     verifier({p["theme"] for p in projets} == {"ecoconception", "tourisme"} and all(p["montant"] > 0 and p["titre"] and p["texte"] for p in projets), f"piliers : {len(projets)} projets aidés par l'ADEME, tous décrits")
 
+    ess = d["ess"]
+    verifier(ess["structures"] <= ess["etablissements"] and ess["structures"] >= ess["associations"] and ess["etablissements"] >= ess["employeurs"] > 0, f"économie solidaire : {ess['structures']} structures, effectifs cohérents")
+    verifier(all(s["nom"] and s["texte"] and s["ville"] and s["pilier"] in ("approvisionnement", "fonctionnalite", "duree", "recyclage") for s in ess["retenues"]), f"économie solidaire : {len(ess['retenues'])} structures retenues, toutes décrites")
+    verifier(sum(s["pilier"] == "fonctionnalite" for s in ess["retenues"]) == d["cuma"], "économie solidaire : même nombre de CUMA que dans l'Annuaire des entreprises", False)
+    age_ess = (date.today() - date.fromisoformat(ess["liste_au"] + "-01")).days
+    verifier(age_ess <= 550, f"économie solidaire : liste d'ESS France de {ess['liste_au']}", False)
+
     serie, flux = site["dechets"]["serie"], site["dechets"]["flux"]
     a, z = serie[0], serie[-1]
     pros = [v for k, v in next(x for x in site["dechets"]["sites"] if "professionnels" in x["nom"]).items() if k != "nom" and v]

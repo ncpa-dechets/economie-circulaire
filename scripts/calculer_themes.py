@@ -246,6 +246,7 @@ def main():
     # Les réparateurs situés juste à l'extérieur du territoire comptent aussi
     nouveaux["acces"] = piliers.acces({"reparation": [(x["lat"], x["lon"]) for x in lieux(T)[0] if x["place"] and "reparer" in x["gestes"]],
                                        "circuits": [(x["lat"], x["lon"]) for x in circuits["lieux"] if x["circuit"] != "artisan"]})
+    nouveaux["ess"] = piliers.economie_solidaire(site["lieux"])
     e = emploi()
     exiger(abs(sum(e["communes"].values()) - site["economie"]["salaries_total"][-1]) < 1, "l'emploi par commune ne retrouve pas le total")
     del b["producteurs_epci"], bat["epci"]
@@ -269,6 +270,7 @@ def main():
     ecrire_csv("vegetaux.csv", d["vegetaux"])
     ecrire_csv("zones_activites.csv", [{"zone": z["nom"], "commune": z["ville"], "etablissements_hors_immobilier": z["etablissements"], "employeurs": z["employeurs"], **z["secteurs"]} for z in nouveaux["zones"]])
     ecrire_csv("projets_ademe.csv", [{"annee": p["annee"], "beneficiaire": p["nom"], "commune": p["ville"], "projet": p["titre"], "montant_eur": p["montant"]} for p in nouveaux["projets"]])
+    ecrire_csv("economie_solidaire.csv", [{"nom": s["nom"], "commune": s["ville"], "pilier": s["pilier"], "activite": s["texte"]} for s in nouveaux["ess"]["retenues"]])
     ecrire_csv("circuits_courts.csv", [{"nom": l["nom"], "categorie": l["circuit"], "adresse": l["adresse"], "commune": l["ville"], "lat": l["lat"], "lon": l["lon"],
                                         "position_approximative": "oui" if l["approx"] else "non", "produits": l["produits"], "quand": l["quand"],
                                         "certifie_bio": "oui" if l["bio"] else "non", "sources": l["sources"]} for l in d["circuits"]["lieux"]])

@@ -99,6 +99,7 @@ footer{max-width:var(--col);margin:0 auto}
 .connus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px} .connus li{border-top:3px solid var(--c);padding-top:10px;line-height:1.35} .connus b{display:block;font-size:30px;line-height:1.15} .connus span{display:block;font-size:17px} .connus small{display:block;font-size:15px;color:var(--ardoise);margin-top:2px}
 .manque{margin-top:28px;border:1.5px dashed #9A958A;border-radius:8px;padding:16px 20px} .manque h3{margin-bottom:8px} .manque ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px} .manque li{line-height:1.35} .manque small{display:block;font-size:15px;color:var(--ardoise)}
 .projets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px} .projets li{background:var(--craie);border:1px solid var(--trait);border-radius:8px;padding:16px 18px} .projets h3{font-size:19px;margin:2px 0 6px} .projets p+p{margin-top:8px} .projets small{display:block;font-size:15px;color:var(--ardoise)}
+.projets.deux{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .titre-fiches{font-size:24px;line-height:1.25;margin:56px 0 4px}
 
 @media(max-width:1000px){

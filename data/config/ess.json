@@ -1,0 +1,20 @@
+{
+  "_note": "Structures de l'économie sociale et solidaire (ESS) liées à l'économie circulaire, relues à la main. « liste » : nom exact dans la liste d'ESS France. « ademe » : nom affiché dans la base des acteurs de l'ADEME, pour celles qui agissent ici sans y avoir d'établissement déclaré. Textes rédigés d'après l'objet déclaré au répertoire des associations ou la fiche ADEME. Une structure repérée mais absente d'ici arrête le calcul : l'ajouter, ou la mettre dans « ecartes » avec la raison.",
+  "structures": [
+    {"liste": "L'AUGUSTE RECYCLEUR BATISSEUR", "ademe": "Ressourcerie l'Auguste", "pilier": "duree", "nom": "L'Auguste", "titre": "Collecter, réparer, revendre", "texte": "Une ressourcerie, avec un atelier d'aide à la réparation de vélos et de petit électroménager."},
+    {"ademe": "Association Solidarite Travail Autonomie (ASTA)", "pilier": "duree", "nom": "ASTA", "titre": "Des textiles et de l'insertion", "texte": "On peut y donner et y acheter vêtements et chaussures. L'association gère des ateliers et chantiers d'insertion."},
+    {"ademe": "Secours Catholique", "pilier": "duree", "nom": "Secours Catholique", "titre": "Des vêtements à donner", "texte": "Un point de don pour les vêtements et les chaussures."},
+    {"liste": "LA FABRIQUE A REVES", "pilier": "duree", "nom": "La Fabrique à rêves", "titre": "Des objets récupérés devenus œuvres", "texte": "Matériaux et objets divers sont récupérés, puis intégrés à des créations artistiques."},
+    {"liste": "ASSOCIATIONS LES BOUCHONS DU COEUR DE NORMANDIE", "ademe": "Les Bouchons du Cœur de Normandie", "pilier": "recyclage", "nom": "Les Bouchons du Cœur de Normandie", "titre": "Des bouchons de liège récupérés", "texte": "Récupération de bouchons de liège, pour financer une aide à des personnes handicapées vieillissantes."},
+    {"liste": "AMAP A DOZ", "pilier": "approvisionnement", "nom": "AMAP à Doz", "titre": "Des paniers de producteurs", "texte": "L'association met en relation adhérents et producteurs."},
+    {"liste": "GRELINETTE ET MANDALA", "pilier": "approvisionnement", "nom": "Grelinette et Mandala", "titre": "Un jardin partagé", "texte": "L'association gère le jardin partagé d'Hérouvillette."},
+    {"liste": "CUMA DE LA FORGE", "pilier": "fonctionnalite", "nom": "CUMA de la Forge", "titre": "Des machines partagées", "texte": "Coopérative d'utilisation de matériel agricole."},
+    {"liste": "CUMA DES SALERS", "pilier": "fonctionnalite", "nom": "CUMA des Salers", "titre": "Des machines partagées", "texte": "Coopérative d'utilisation de matériel agricole."},
+    {"liste": "CUMA DES TROIS COMMUNES", "pilier": "fonctionnalite", "nom": "CUMA des Trois Communes", "titre": "Des machines partagées", "texte": "Coopérative d'utilisation de matériel agricole."},
+    {"liste": "CUMA DU COLOMBIER", "pilier": "fonctionnalite", "nom": "CUMA du Colombier", "titre": "Des machines partagées", "texte": "Coopérative d'utilisation de matériel agricole."},
+    {"liste": "CUMA DU PLAIN D AMFREVILLE", "pilier": "fonctionnalite", "nom": "CUMA du Plain d'Amfreville", "titre": "Des machines partagées", "texte": "Coopérative d'utilisation de matériel agricole."}
+  ],
+  "ecartes": {
+    "L'ATELIER CABOURGEAIS BELLE EPOQUE": "Création de costumes d'époque : la réparation y est secondaire"
+  }
+}

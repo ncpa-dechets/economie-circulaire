@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-ETAPES = [["collecter.py"], ["extraire_sirene.py"], ["calculer.py"], ["calculer_themes.py"], ["indicateurs.py"], ["-m", "unittest", "discover", "-s", str(ICI.parent / "tests")], ["controler.py"]]
+ETAPES = [["collecter.py"], ["extraire_sirene.py"], ["extraire_ess.py"], ["calculer.py"], ["calculer_themes.py"], ["indicateurs.py"], ["-m", "unittest", "discover", "-s", str(ICI.parent / "tests")], ["controler.py"]]
 if "--sans-sirene" in sys.argv:
-    ETAPES.remove(["extraire_sirene.py"])
+    ETAPES = [e for e in ETAPES if e[0] not in ("extraire_sirene.py", "extraire_ess.py")]
 
 for etape in ETAPES:
     print(f"\n== {etape[-1] if len(etape) > 1 else etape[0]}", flush=True)

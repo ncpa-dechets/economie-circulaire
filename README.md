@@ -15,7 +15,7 @@ Il faut Python 3.11 ou plus récent. Une seule fois :
 python -m pip install -r scripts/requirements.txt
 ```
 
-Puis, à chaque mise à jour (environ une minute) :
+Puis, à chaque mise à jour (environ deux minutes) :
 
 ```powershell
 python scripts/tout_mettre_a_jour.py
@@ -26,9 +26,9 @@ La commande enchaîne sept étapes et s'arrête à la première erreur :
 | Étape | Script | Résultat |
 |---|---|---|
 | 1. Collecte | `collecter.py` | Données ouvertes dans `data/raw/` (non versionné) |
-| 2. SIRENE | `extraire_sirene.py` | Totaux par commune et activité dans `data/processed/` |
+| 2. SIRENE et ESS | `extraire_sirene.py`, `extraire_ess.py` | Totaux par commune et activité, structures de l'économie sociale et solidaire, dans `data/processed/` |
 | 3. Calcul | `calculer.py` | `site/data/donnees.js` et `site/data/csv/` |
-| 4. Sept piliers | `calculer_themes.py`, `sources_themes.py`, `sources_piliers.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi, cantines, marchés publics, cimenterie, tourisme, circuits courts, zones d'activités, projets aidés, temps d'accès |
+| 4. Sept piliers | `calculer_themes.py`, `sources_themes.py`, `sources_piliers.py` | `site/data/complement.js` : bio, permis, logements, friches, emploi, cantines, marchés publics, cimenterie, tourisme, circuits courts, zones d'activités, projets aidés, économie solidaire, temps d'accès |
 | 5. Indicateurs | `indicateurs.py` | `site/data/indicateurs.js` et `site/data/suivi-indicateurs.xlsx` |
 | 6. Tests | `tests/test_calculs.py` | Calculs vérifiés sur des cas connus |
 | 7. Contrôles | `controler.py` | Cohérence, complétude, absence de données personnelles |
@@ -58,6 +58,7 @@ Pour intégrer une copie remplie par un autre service : `python scripts/indicate
 - Pour ajouter un exemple d'un autre territoire, compléter `site/assets/retours.js`. Lieu, année, action, résultat, source et lien sont obligatoires, et la publication est bloquée s'il en manque un. N'y mettre que ce qui a été lu dans la source.
 - Les lieux de la carte des circuits courts sont dans `data/config/circuits_courts.json`, tenu à la main : ni nom de contact, ni téléphone, ni adresse électronique. Le certificat bio est revérifié à chaque collecte. Si un nouveau vendeur bio apparaît, le calcul s'arrête et demande de l'ajouter à la liste ou de l'écarter.
 - Les projets d'écoconception et de tourisme durable aidés par l'ADEME sont décrits dans `data/config/projets_ademe.json`. Si un nouveau projet apparaît, le calcul s'arrête et demande de le décrire ou de l'écarter.
+- Les structures de l'économie sociale et solidaire liées à l'économie circulaire sont décrites dans `data/config/ess.json`. La liste d'ESS France (des SIREN) est croisée avec SIRENE puis avec le Répertoire national des associations, et des mots-clés signalent celles à relire. Si une nouvelle apparaît, le calcul s'arrête et demande de la décrire ou de l'écarter.
 - Les filières (codes NAF), les territoires comparés et les libellés se règlent dans `data/config/`.
 - Seul le dossier `site/` est publié. `docs/` et `data/archives/` restent sur le poste.
 - En janvier 2027, SIRENE passe à la NAF 2025 : `extraire_sirene.py` s'arrêtera avec un message tant que `filieres.json` n'aura pas été adapté.

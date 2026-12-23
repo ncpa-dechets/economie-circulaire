@@ -72,7 +72,7 @@
     },
 
     economie() {
-      $("ch-economie").textContent = `Le territoire compte ${nb(D.economie.etablissements_total)} établissements actifs, dont ${nb(D.economie.employeurs_total)} employeurs. Le secteur privé emploie ${nb(D.economie.salaries_total.at(-1))} salariés en ${ansE.at(-1)}, contre ${nb(D.economie.salaries_total[0])} en ${ansE[0]}.`;
+      $("ch-economie").textContent = `Le territoire compte ${nb(D.economie.etablissements_total)} établissements actifs, dont ${nb(D.economie.employeurs_total)} employeurs. Le secteur privé emploie ${nb(D.economie.salaries_total.at(-1))} salariés en ${ansE.at(-1)}, contre ${nb(D.economie.salaries_total[0])} en ${ansE[0]}. L'économie sociale et solidaire compte ${nb(C.ess.structures)} structures, surtout des associations. Elles réunissent ${nb(C.ess.etablissements)} établissements, dont ${nb(C.ess.employeurs)} employeurs.`;
       const [e0, e1] = [ansE[0], ansE.at(-1)];
       $("g-filieres").replaceChildren(el("h2", {}, "Les filières suivies"), el("p", { class: "unite" }, `Établissements : SIRENE au ${date(D.sirene_au)}. Salariés : URSSAF, secteur privé.`),
         el("div", { class: "tableau" }, tableau(["Filière", "Établissements actifs", "dont employeurs", `Salariés ${e0}`, `Salariés ${e1}`, "Évolution"], D.economie.filieres.map(f => {
@@ -97,6 +97,8 @@
         [lien("INSEE, recensement", "https://catalogue-donnees.insee.fr/fr/catalogue/recherche/DS_RP_SERIE_HISTORIQUE"), "Logements vacants et résidences secondaires", String(C.logements.at(-1).annee)],
         [lien("Cerema, Cartofriches", "https://www.data.gouv.fr/datasets/sites-references-dans-cartofriches"), "Friches recensées", date(C.collecte_le)],
         [lien("Géorisques", "https://www.georisques.gouv.fr/risques/installations"), "Installations classées, en totaux", date(C.collecte_le)],
+        [lien("ESS France, via data.gouv.fr", "https://www.data.gouv.fr/datasets/reexposition-de-la-liste-des-entreprises-de-less"), "Structures de l'économie sociale et solidaire", new Date(C.ess.liste_au + "-15T12:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })],
+        [lien("Ministère de l'Intérieur, répertoire des associations", "https://www.data.gouv.fr/datasets/repertoire-national-des-associations"), "Objet déclaré des associations", date(C.ess.associations_au)],
         [lien("IGN", "https://geoservices.ign.fr/adminexpress"), "Contours des communes", "–"]]));
       const mal = D.lieux.filter(l => !l.place).length;
       $("precautions").replaceChildren(...[
@@ -108,7 +110,7 @@
         "Les distances sont mesurées à vol d'oiseau depuis la mairie.",
         "La classification des activités change en janvier 2027. Les comptages SIRENE devront alors être adaptés pour rester comparables."
       ].map(t => el("li", {}, t)));
-      $("csv").replaceChildren(...[["dechets_serie", "Déchets : tonnages, ratios et destinations par an"], ["dechets_comparaison", "Déchets : comparaison avec les voisins"], ["decheteries_sites", "Apports par déchèterie"], ["decheteries_flux", "Apports par flux"], ["couts", "Coût aidé du service"], ["themes_comparaison", "Sept piliers : comparaison avec les voisins"], ["themes_communes", "Sept piliers : bio, emploi et résidences secondaires par commune"], ["circuits_courts", "Circuits courts : fermes, marchés, AMAP et artisans"], ["zones_activites", "Zones d'activités : établissements par secteur"], ["projets_ademe", "Projets d'écoconception et de tourisme durable aidés par l'ADEME"], ["vegetaux", "Végétaux : déchèterie et collecte à domicile"], ["cimenterie_dechets", "Déchets traités par la cimenterie de Ranville"], ["filieres", "Établissements et salariés par filière"], ["communes", "Indicateurs par commune"], ["lieux", "Lieux de la carte"]].map(([f, n]) => el("li", {}, el("a", { href: `data/csv/${f}.csv`, download: `${f}.csv` }, n))));
+      $("csv").replaceChildren(...[["dechets_serie", "Déchets : tonnages, ratios et destinations par an"], ["dechets_comparaison", "Déchets : comparaison avec les voisins"], ["decheteries_sites", "Apports par déchèterie"], ["decheteries_flux", "Apports par flux"], ["couts", "Coût aidé du service"], ["themes_comparaison", "Sept piliers : comparaison avec les voisins"], ["themes_communes", "Sept piliers : bio, emploi et résidences secondaires par commune"], ["circuits_courts", "Circuits courts : fermes, marchés, AMAP et artisans"], ["zones_activites", "Zones d'activités : établissements par secteur"], ["economie_solidaire", "Économie sociale et solidaire : structures liées à l'économie circulaire"], ["projets_ademe", "Projets d'écoconception et de tourisme durable aidés par l'ADEME"], ["vegetaux", "Végétaux : déchèterie et collecte à domicile"], ["cimenterie_dechets", "Déchets traités par la cimenterie de Ranville"], ["filieres", "Établissements et salariés par filière"], ["communes", "Indicateurs par commune"], ["lieux", "Lieux de la carte"]].map(([f, n]) => el("li", {}, el("a", { href: `data/csv/${f}.csv`, download: `${f}.csv` }, n))));
       return [];
     }
   };

@@ -11,6 +11,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import calculer as c  # noqa: E402
 import controler as k  # noqa: E402
+import extraire_ess as ess  # noqa: E402
 import indicateurs as ind  # noqa: E402
 from commun import CONFIG, lire_json  # noqa: E402
 
@@ -53,6 +54,12 @@ class Calculs(unittest.TestCase):
         self.assertEqual(c.groupe_objet("emballage_verre", LIEUX), "Verre")
         self.assertEqual(c.groupe_objet("bois_pmcb_produits", LIEUX), "Matériaux de chantier")
         self.assertIsNone(c.groupe_objet("code_inconnu", LIEUX))
+
+    def test_reperage_ess(self):
+        for texte in ("CUMA DE LA FORGE", "gestion d'une ressourcerie", "atelier de réparation de vélos", "un jardin partagé"):
+            self.assertTrue(ess.MOTIFS.search(texte), texte)
+        for texte in ("développement du sport", "préparation aux examens", "DOCUMATION"):
+            self.assertFalse(ess.MOTIFS.search(texte), texte)
 
     def test_noms(self):
         self.assertEqual(c.nettoyer_nom("ATELIER DE LA PLAGE (ASTA)"), "Atelier de la Plage (ASTA)")
@@ -118,6 +125,8 @@ class Controles(unittest.TestCase):
             "circuits courts : recensement incohérent": lambda d: d["circuits"]["recensement"][0].update(vente_directe=[38, 99]),
             "temps d'accès incohérent": lambda d: d["acces"]["reparation"]["pied"].update(part=101),
             "zone d'activités mal comptée": lambda d: d["zones"][0].update(etablissements=999),
+            "ESS : structure sans texte": lambda d: d["ess"]["retenues"][0].update(texte=""),
+            "ESS : plus de structures que d'établissements": lambda d: d["ess"].update(structures=9999),
             "projet sans description": lambda d: d["projets"][0].update(texte=""),
             "circuits courts : constat devenu faux": lambda d: d["circuits"]["recensement"][0].update(part=12),
         }.items():

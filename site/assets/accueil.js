@@ -40,7 +40,7 @@
     return l.length ? el("div", { class: "manque" }, el("h3", {}, "À collecter"), el("ul", {}, ...l.map(x => el("li", {}, x.nom, el("small", {}, "Où chercher : " + x.source))))) : null;
   };
   /* Initiatives concrètes : une fiche par projet */
-  const fichesProjets = l => el("ul", { class: "projets" }, ...l.map(x => el("li", {}, el("small", {}, `${x.ville}, ${x.annee}`), el("h3", {}, x.titre), el("p", {}, x.texte), el("p", {}, el("b", {}, x.nom)), el("small", {}, `Aide de ${nb(x.montant)} €`))));
+  const fichesProjets = l => el("ul", { class: "projets" + (l.length === 4 ? " deux" : "") }, ...l.map(x => el("li", {}, el("small", {}, x.annee ? `${x.ville}, ${x.annee}` : x.ville), el("h3", {}, x.titre), el("p", {}, x.texte), el("p", {}, el("b", {}, x.nom)), x.montant ? el("small", {}, `Aide de ${nb(x.montant)} €`) : null)));
   const legende = (l, rond) => el("div", { class: "leg" }, ...l.map(([n, c]) => el("span", {}, el("i", { style: `background:${c}${rond ? ";border-radius:50%" : ""}` }), n)));
 
   /* Un graphique ou une carte, avec son unité, sa légende et son éventuel choix de population */

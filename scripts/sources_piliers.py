@@ -1,4 +1,4 @@
-"""Sources ajoutées pour les sept piliers : zones d'activités, projets aidés par l'ADEME, temps d'accès, CUMA, covoiturage.
+"""Sources ajoutées pour les sept piliers : zones d'activités, projets aidés par l'ADEME, temps d'accès, CUMA, covoiturage, économie solidaire.
 
 Chaque fonction renvoie des totaux ou des noms d'entreprises aidées, jamais de nom de personne ni d'identifiant. Appelé par calculer_themes.py.
 """
@@ -8,7 +8,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from calculer import dans_polygone
-from commun import BRUT, CONFIG, appeler, lire_json
+from commun import BRUT, CONFIG, TRAITE, appeler, lire_json
 from sources_themes import AIDES, SIREN, exiger, lire_csv, telecharger
 
 CONTOURS = {f["properties"]["code_insee"]: f for f in lire_json(CONFIG / "communes.geojson")["features"]}
@@ -103,6 +103,20 @@ def cuma():
     r = appeler("https://recherche-entreprises.api.gouv.fr/search", {"nature_juridique": "6316", "code_commune": ",".join(CONTOURS), "etat_administratif": "A", "per_page": 25})
     exiger(r["total_pages"] == 1, "CUMA : plus de résultats que prévu")
     return sum(any(e["commune"] in CONTOURS and e["etat_administratif"] == "A" for e in x["matching_etablissements"]) for x in r["results"])
+
+
+def economie_solidaire(lieux):
+    """Structures de l'ESS liées à l'économie circulaire : celles de extraire_ess.py, complétées par la base des acteurs de l'ADEME.
+
+    L'ADEME rattrape celles qui agissent ici sans y avoir d'établissement déclaré, comme l'ASTA."""
+    config, releve = lire_json(CONFIG / "ess.json"), lire_json(TRAITE / "ess.json")
+    ademe = {x["nom"]: x["ville"] for x in lieux if x["type"] == "Association ou structure solidaire"}
+    retenues = releve.pop("retenues")
+    prevues = {s["ademe"] for s in config["structures"] if "ademe" in s}
+    exiger(prevues <= set(ademe) <= prevues | set(config["ecartes"]), f"structures solidaires de la base ADEME à revoir dans ess.json : {set(ademe) ^ prevues}")
+    exiger({s["liste"] for s in config["structures"] if "liste" in s} == set(retenues), "ess.json a changé : relancer scripts/extraire_ess.py")
+    return {**releve, "retenues": [{**{k: s[k] for k in ("pilier", "nom", "titre", "texte")}, "ville": " et ".join(retenues[s["liste"]]) if "liste" in s else ademe[s["ademe"]]}
+                                   for s in config["structures"]]}
 
 
 def covoiturage():

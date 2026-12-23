@@ -1,0 +1,44 @@
+{
+ "liste_au": "2026-06",
+ "sirene_au": "2026-12-01",
+ "associations_au": "2026-10-01",
+ "structures": 481,
+ "etablissements": 519,
+ "employeurs": 96,
+ "objets_connus": 362,
+ "communes": 35,
+ "associations": 469,
+ "retenues": {
+  "AMAP A DOZ": [
+   "Dozulé"
+  ],
+  "ASSOCIATIONS LES BOUCHONS DU COEUR DE NORMANDIE": [
+   "Merville-Franceville-Plage"
+  ],
+  "CUMA DE LA FORGE": [
+   "Cresseveuille"
+  ],
+  "CUMA DES SALERS": [
+   "Cricqueville-en-Auge"
+  ],
+  "CUMA DES TROIS COMMUNES": [
+   "Cresseveuille",
+   "Saint-Jouin"
+  ],
+  "CUMA DU COLOMBIER": [
+   "Douville-en-Auge"
+  ],
+  "CUMA DU PLAIN D AMFREVILLE": [
+   "Varaville"
+  ],
+  "GRELINETTE ET MANDALA": [
+   "Hérouvillette"
+  ],
+  "L'AUGUSTE RECYCLEUR BATISSEUR": [
+   "Périers-en-Auge"
+  ],
+  "LA FABRIQUE A REVES": [
+   "Dives-sur-Mer"
+  ]
+ }
+}
