@@ -3,6 +3,7 @@ body{background:var(--craie);font-size:18px;line-height:1.55}
 :root{--col:1120px;--pale:#A9BAC4}
 .tete{display:flex;align-items:center;gap:20px;padding:12px 28px;border-top:4px solid var(--rouge);border-bottom:1px solid var(--trait)}
 .tete .titre{color:var(--encre);text-decoration:none;font-weight:600;font-size:18px;line-height:1.25} .tete .explorer{margin-left:auto;font-size:16px} .tete .etat{margin-left:0}
+.retour{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 16px 7px 12px;border-radius:6px;background:var(--encre);color:#fff;font-size:16px;font-weight:600;line-height:1.3;text-decoration:none} .retour:hover{background:var(--rouge);color:#fff} .retour svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .retour[hidden]{display:none} .retour:not([hidden])+.explorer{margin-left:0}
 .large{max-width:var(--col);margin:0 auto;padding-left:28px;padding-right:28px}
 h1,h2,h3{text-wrap:balance}
 
@@ -41,12 +42,12 @@ h1,h2,h3{text-wrap:balance}
 svg.g text{font-size:15px} svg.g text.gros{font-size:24px;font-weight:600;fill:var(--encre)}
 footer{max-width:var(--col);margin:0 auto}
 @media(max-width:850px){
-  body{font-size:17px} .large{padding-left:16px;padding-right:16px} .tete{padding:10px 16px;gap:8px 14px;flex-wrap:wrap} .tete .titre{flex:1 1 100%} .tete .explorer{margin-left:0} .tete .etat{margin-left:auto}
+  body{font-size:17px} .large{padding-left:16px;padding-right:16px} .tete{padding:10px 16px;gap:8px 14px;flex-wrap:wrap} .tete .titre{flex:1 1 calc(100% - 160px)} .tete .etat{order:1;flex:none} .tete .explorer,.tete .retour{order:2;margin-left:0}
   .pourquoi{grid-template-columns:minmax(0,1fr);gap:24px} .question h1{font-size:33px} .question{padding-top:28px;padding-bottom:28px} .question .reponse{font-size:21px}
   .q{grid-template-columns:minmax(0,1fr);gap:12px} .q>.rond{display:none} .questions{padding-top:36px}
   .fil ol{padding:10px 16px} .fil li{font-size:0;padding:0} .fil li.ici{flex:4;font-size:15px;padding-top:6px}
 }
-@media print{.tete .explorer,.fil,.voisins,.bouton{display:none}}
+@media print{.tete .explorer,.retour,.fil,.voisins,.bouton{display:none}}
 
 /* Le bilan, les leviers et les indicateurs */
 .bilan{padding-top:36px} .bilan h2{font-size:24px;margin-bottom:14px}

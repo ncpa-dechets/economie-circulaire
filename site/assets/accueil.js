@@ -156,6 +156,7 @@
     // Même page, autre partie : le navigateur a déjà défilé, inutile de tout reconstruire
     if (page && i >= 0 && i === affiche) { if (cible(PILIERS[i])) scrollTo(0, 0); return; }
     affiche = i;
+    document.getElementById("retour").hidden = i < 0;
     page?.quitter?.();
     page?.cartes.forEach(c => c.remove());
     fil.hidden = i < 0;
