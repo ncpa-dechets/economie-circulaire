@@ -9,8 +9,10 @@ data/config/indicateurs_saisies.json   les valeurs saisies dans Excel (écrit pa
 import json
 import re
 import sys
+import zipfile
 from datetime import date
 from pathlib import Path
+from xml.etree import ElementTree
 
 from commun import CONFIG, SITE, ecrire, lire_json
 
@@ -18,7 +20,8 @@ REGISTRE, SAISIES = CONFIG / "indicateurs.json", CONFIG / "indicateurs_saisies.j
 PAGE, CLASSEUR = SITE / "data" / "indicateurs.js", SITE / "data" / "suivi-indicateurs.xlsx"
 FEUILLES = {"saisie": "À remplir", "vue": "Vue d'ensemble"}
 SOURCE, REMARQUE = "Source (facultatif)", "Remarque (facultatif)"
-ETATS = {"jour": "À jour", "ancien": "À actualiser", "vide": "À demander ou à collecter"}
+ETATS = {"jour": "À jour", "ancien": "À actualiser", "vide": "À remplir"}
+AUTO = "Calcul automatique"
 PERSONNEL = re.compile(r"[\w.]+@[\w-]+\.\w+|(?<!\d)0[1-9](?:[ .-]?\d{2}){4}(?!\d)")
 
 
@@ -60,6 +63,22 @@ def etat(valeurs, attendue):
     return "vide" if not valeurs else "jour" if valeurs[-1][0] >= attendue else "ancien"
 
 
+def bilan(p):
+    """Le décompte affiché à l'identique dans le classeur et sur la page de suivi : (début, lignes déjà remplies, total des lignes à remplir)."""
+    manuels = [x for x in p["socle"] if x["mode"] == "manuel"]
+    debut = f"{len(p['socle'])} indicateurs : {len(p['socle']) - len(manuels)} calculés automatiquement, {len(manuels)} à remplir par les services, dont "
+    return debut, sum(x["etat"] == "jour" for x in manuels), len(manuels)
+
+
+def phrase(debut, n, total):
+    return f"{debut}{n} déjà rempli{'s' if n > 1 else ''}. Il en reste {total - n}."
+
+
+def legende(attendue):
+    """Le sens des trois états, repris dans le classeur et sur la page de suivi."""
+    return f"{ETATS['jour']} : chiffre de {attendue} ou après. {ETATS['ancien']} : chiffre plus ancien. {ETATS['vide']} : pas encore de chiffre ici, il existe peut-être déjà en interne."
+
+
 def construire(registre, saisies, d, c, jour):
     """Contenu de la page : la liste, avec les valeurs et l'état de chaque indicateur."""
     attendue, calcul = annee_attendue(jour), automatiques(d, c)
@@ -73,11 +92,13 @@ def construire(registre, saisies, d, c, jour):
             valeurs = [[s["annee"], s["valeur"], s["source"]] for s in saisies["valeurs"] if s["code"] == x["id"]]
         valeurs.sort()
         # « compter » ne sert qu'au classeur. « piste » est la remarque affichée tant que le service n'en a pas écrit une
-        ligne = {**{k: v for k, v in x.items() if k not in ("compter", "piste")}, "valeurs": valeurs, "etat": etat(valeurs, attendue)}
+        ligne = {**{k: v for k, v in x.items() if k not in ("compter", "piste")}, "valeurs": valeurs, "etat": etat(valeurs, attendue),
+                 "rempli_par": AUTO if x["mode"] == "auto" else x["service"].split(", ")[0]}
         if avancement := saisies["avancement"].get(x["id"]) or x.get("piste"):
             ligne["avancement"] = avancement
         socle.append(ligne)
-    return {**registre, "genere_le": jour.isoformat(), "annee_attendue": attendue, "socle": socle}
+    p = {**registre, "genere_le": jour.isoformat(), "annee_attendue": attendue, "socle": socle, "etats": ETATS, "legende": legende(attendue)}
+    return {**p, "bilan": phrase(*bilan(p))}
 
 
 def nombre(v):
@@ -170,6 +191,63 @@ def lire_classeur(chemin):
     return [x[:5] for x in lues], {str(x[1]).strip(): x[5] for x in lues if x[1]}
 
 
+def contenu_classeur(chemin):
+    """Texte et nombres affichés dans le classeur, {feuille: [[cellules]]}, sans bibliothèque : les contrôles tournent aussi sur GitHub."""
+    ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with zipfile.ZipFile(chemin) as z:
+        lire = lambda nom: ElementTree.fromstring(z.read(nom))
+        communs = ["".join(t.text or "" for t in s.iterfind(".//x:t", ns)) for s in lire("xl/sharedStrings.xml")] if "xl/sharedStrings.xml" in z.namelist() else []
+        rel = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+        cibles = {r.get("Id"): "xl/" + r.get("Target").removeprefix("/xl/") for r in lire("xl/_rels/workbook.xml.rels")}
+        feuilles = {}
+        for f in lire("xl/workbook.xml").iterfind("x:sheets/x:sheet", ns):
+            lignes = feuilles[f.get("name")] = []
+            for r in lire(cibles[f.get(rel)]).iterfind("x:sheetData/x:row", ns):
+                ligne = {}
+                for c in r.iterfind("x:c", ns):
+                    v = c.find("x:v", ns)
+                    texte = "".join(t.text or "" for t in c.iterfind("x:is//x:t", ns)) if v is None else communs[int(v.text)] if c.get("t") == "s" else v.text
+                    ligne[re.match(r"[A-Z]+", c.get("r"))[0]] = texte or ""
+                lignes.append(ligne)
+    return feuilles
+
+
+def ecarts_classeur(p, feuilles):
+    """Différences entre le classeur et la page de suivi : lignes, services, états, chiffres et décompte."""
+    if set(feuilles) != set(FEUILLES.values()):
+        return ["feuilles du classeur"]
+    codes = {x["id"]: x for x in p["socle"]}
+    # La colonne A ne contient que l'en-tête et les codes
+    lignes = {cle: {l["A"]: l for l in feuilles[nom] if l.get("A") and l["A"] != "Code"} for cle, nom in FEUILLES.items()}
+    saisie, vue, ecarts = lignes["saisie"], lignes["vue"], []
+    if set(saisie) != {k for k, x in codes.items() if x["mode"] == "manuel"}:
+        ecarts.append("lignes à remplir")
+    if set(vue) != set(codes):
+        ecarts.append("lignes de la vue d'ensemble")
+    if ecarts:
+        return ecarts
+    for cle, nom in FEUILLES.items():
+        if not any(p["bilan"] in l.values() for l in feuilles[nom]):
+            ecarts.append(f"décompte de la feuille « {nom} »")
+    egal = lambda cellule, v: bool(cellule) == (v is not None) and (v is None or abs(float(cellule) - v) < 1e-6)
+    for k, l in saisie.items():
+        x = codes[k]
+        if l.get("B") != x["rempli_par"]:
+            ecarts.append(f"{k} : service")
+        if not egal(l.get("G"), x["valeurs"][-1][1] if x["etat"] == "jour" else None):
+            ecarts.append(f"{k} : valeur à remplir")
+    for k, l in vue.items():
+        x = codes[k]
+        dernier = x["valeurs"][-1] if x["valeurs"] else (None, None)
+        if l.get("H") != p["etats"][x["etat"]]:
+            ecarts.append(f"{k} : état")
+        if l.get("I") != x["rempli_par"]:
+            ecarts.append(f"{k} : rempli par")
+        if not (egal(l.get("D"), dernier[1]) and egal(l.get("F"), dernier[0])):
+            ecarts.append(f"{k} : dernier chiffre")
+    return ecarts
+
+
 def objectif(cible, attendue):
     """L'objectif en quelques mots : « 655 kg en 2030 ». Le détail reste sur la page de suivi."""
     if not cible:
@@ -219,15 +297,17 @@ def ecrire_classeur(p, registre, saisies, chemin):
 
     # --- À remplir : une ligne par indicateur, regroupée par service
     aide = {x["id"]: x["compter"] for x in registre["socle"] if x["mode"] == "manuel"}
-    service = lambda x: x["service"].split(", ")[0]
+    service = lambda x: x["rempli_par"]
     ordre = list(dict.fromkeys(service(x) for x in p["socle"]))
     manuels = sorted((x for x in p["socle"] if x["mode"] == "manuel"), key=lambda x: ordre.index(service(x)))
     fin = 4 + len(manuels)
-    ws = feuille("saisie", "Indicateurs de l'économie circulaire", "Remplissez les cases jaunes de votre service. Un chiffre inconnu ? Laissez la case vide.",
+    ws = feuille("saisie", "Indicateurs de l'économie circulaire", "Remplissez les cases jaunes de votre service. Un chiffre inconnu ? Laissez la case vide. Ce fichier est public : ni nom, ni téléphone, ni adresse électronique.",
                  [("Code", 8), ("Service", 21), ("Indicateur", 34), ("Ce qu'on compte", 44), ("Unité", 16), ("Année", 8), ("Valeur", 12), (SOURCE, 30), (REMARQUE, 30)], "#E0B400", 3)
-    remplis = sum(x["etat"] == "jour" for x in manuels)
-    ws.write_formula(2, 1, f'=COUNT($G$5:$G${fin})&" chiffres remplis sur {len(manuels)}. Ce fichier est public : ni nom, ni téléphone, ni adresse électronique."', discret,
-                     f"{remplis} chiffres remplis sur {len(manuels)}. Ce fichier est public : ni nom, ni téléphone, ni adresse électronique.")
+    # Même phrase que sur la page de suivi. Elle avance à chaque chiffre récent saisi
+    debut = bilan(p)[0]
+    compte = f"COUNTIFS('{FEUILLES['saisie']}'!$G$5:$G${fin},\">=0\",'{FEUILLES['saisie']}'!$F$5:$F${fin},\">={p['annee_attendue']}\")"
+    decompte = f'="{debut}"&{compte}&IF({compte}>1," déjà remplis. Il en reste "," déjà rempli. Il en reste ")&({len(manuels)}-{compte})&"."'
+    ws.write_formula(2, 1, decompte, discret, p["bilan"])
     for l, x in enumerate(manuels, 4):
         nouveau = l > 4 and service(x) != service(manuels[l - 5])
         a, v, s = x["valeurs"][-1] if x["etat"] == "jour" else (p["annee_attendue"], None, None)
@@ -244,14 +324,15 @@ def ecrire_classeur(p, registre, saisies, chemin):
 
     # --- Vue d'ensemble : lecture seule
     n1 = 4 + len(p["socle"])
-    ws = feuille("vue", "Vue d'ensemble", "Rien à remplir ici. Cette feuille reprend tous les indicateurs, avec le dernier chiffre connu.",
-                 [("Code", 8), ("Pilier", 32), ("Indicateur", 56), ("Dernier chiffre", 15), ("Unité", 24), ("Année", 9), ("Objectif", 40), ("État", 26), ("Rempli par", 28)], "#5D6643", 3)
+    ws = feuille("vue", "Vue d'ensemble", "Rien à écrire ici. " + p["legende"],
+                 [("Code", 8), ("Pilier", 32), ("Indicateur", 56), ("Dernier chiffre", 15), ("Unité", 24), ("Année", 9), ("Objectif", 40), ("État", 26), ("Rempli par", 32)], "#5D6643", 3)
+    ws.write_formula(2, 1, decompte, discret, p["bilan"])
     zone = lambda col, n: f"INDEX('{FEUILLES['saisie']}'!${col}$5:${col}${fin},MATCH($A{n},'{FEUILLES['saisie']}'!$A$5:$A${fin},0))"
     for l, x in enumerate(p["socle"], 4):
         n, nouveau = l + 1, l > 4 and x["pilier"] != p["socle"][l - 5]["pilier"]
         a, v = x["valeurs"][-1][:2] if x["valeurs"] else ("", "")
         for k, (t, style) in {0: (x["id"], gris), 1: (p["piliers"][x["pilier"]], texte), 2: (x["nom"], gras), 4: (x["unite"], gris), 6: (objectif(x["cible"], p["annee_attendue"]), texte),
-                              8: ("Calcul automatique" if x["mode"] == "auto" else service(x), gris)}.items():
+                              8: (x["rempli_par"], gris)}.items():
             ws.write(l, k, t, style[nouveau])
         for k, connu, col, style in ((3, v, "G", nombres[x["decimales"]]), (5, a, "F", an)):
             if x["mode"] == "auto":
@@ -291,7 +372,7 @@ def main():
     ecrire(SAISIES, json.dumps(saisies, ensure_ascii=False, indent=1) + "\n")
     ecrire(PAGE, "window.INDICATEURS=" + json.dumps(p, ensure_ascii=False) + ";\n")
     n = [sum(x["etat"] == e for x in p["socle"]) for e in ETATS]
-    print(f"Indicateurs : {len(p['socle'])} suivis, dont {n[0]} à jour, {n[1]} à actualiser et {n[2]} à demander ou à collecter. {len(p['recensement'])} recensés dans les documents.")
+    print(f"{p['bilan']}\nÉtats : {n[0]} à jour, {n[1]} à actualiser et {n[2]} à remplir. {len(p['recensement'])} indicateurs recensés dans les documents.")
 
 
 if __name__ == "__main__":

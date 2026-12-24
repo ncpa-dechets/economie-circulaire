@@ -79,7 +79,7 @@ const PILIERS = (() => {
   const quinze = k => h => barresAdaptees(h, { unite: "% des habitants", couleur: T.rouge, lignes: [["En voiture", AC[k].voiture], ["À pied", AC[k].pied]].map(([nom, v]) => ({ nom, valeur: v.part, detail: [{ valeur: nb(v.part) + NBSP + "%", nom: "des habitants" }, { valeur: nb(v.communes), nom: `communes sur ${nc}` }] })) });
   const MAIRIE = "Trajet calculé depuis la mairie : tous les habitants d'une commune y sont placés. C'est une approximation, surtout à pied.";
 
-  /* Repères : chiffres de contexte affichés sur la page. Les indicateurs, eux, viennent de la liste suivie (data/indicateurs.js), renseignés ou non. */
+  /* Repères : chiffres de contexte affichés sur la page. Les indicateurs, eux, viennent de la liste suivie (data/indicateurs.js), avec ou sans chiffre. */
   const repere = (nom, valeur, note) => ({ nom, valeur, note });
   const fiche = code => window.INDICATEURS.socle.find(x => x.id === code);
 

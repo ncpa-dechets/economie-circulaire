@@ -202,14 +202,24 @@ class Indicateurs(unittest.TestCase):
         registre, saisies = lire_json(ind.REGISTRE), lire_json(ind.SAISIES)
         with tempfile.TemporaryDirectory() as dossier:
             chemin = Path(dossier) / "suivi.xlsx"
-            ind.ecrire_classeur(ind.construire(registre, saisies, ind.lire_js("donnees.js"), ind.lire_js("complement.js"), date.today()), registre, saisies, chemin)
+            p = ind.construire(registre, saisies, ind.lire_js("donnees.js"), ind.lire_js("complement.js"), date.today())
+            ind.ecrire_classeur(p, registre, saisies, chemin)
+            self.assertEqual(ind.ecarts_classeur(p, ind.contenu_classeur(chemin)), [])
+            self.assertTrue(ind.ecarts_classeur({**p, "socle": p["socle"][1:]}, ind.contenu_classeur(chemin)))  # une ligne de trop dans Excel
             self.assertEqual(ind.fusionner(registre, saisies, *ind.lire_classeur(chemin), date.today().year), (saisies, [], []))
             wb = load_workbook(chemin)
             ligne = next(l for l in wb[ind.FEUILLES["saisie"]].iter_rows(min_row=5) if l[0].value == "APP-1")
             ligne[6].value, ligne[8].value = 14.5, "Quatre cantines"
             wb.save(chemin)
+            self.assertIn("APP-1 : valeur à remplir", ind.ecarts_classeur(p, ind.contenu_classeur(chemin)))  # saisi, mais pas encore publié
             s, changements, erreurs = ind.fusionner(registre, {**saisies, "valeurs": [x for x in saisies["valeurs"] if x["code"] != "APP-1"]}, *ind.lire_classeur(chemin), date.today().year)
         self.assertEqual(([x["valeur"] for x in s["valeurs"] if x["code"] == "APP-1"], s["avancement"]["APP-1"], erreurs), ([14.5], "Quatre cantines", []))
+
+    def test_bilan(self):
+        """Le total des lignes à remplir ne dépend pas de celles qui le sont déjà. Un chiffre ancien ne compte pas comme rempli."""
+        x = lambda mode, etat: {"mode": mode, "etat": etat}
+        p = {"socle": [x("auto", "jour"), x("auto", "ancien"), x("manuel", "jour"), x("manuel", "ancien"), x("manuel", "vide")]}
+        self.assertEqual(ind.phrase(*ind.bilan(p)), "5 indicateurs : 2 calculés automatiquement, 3 à remplir par les services, dont 1 déjà rempli. Il en reste 2.")
 
     def test_effacer_ou_conserver(self):
         ancienne = {"code": "A-1", "annee": 2024, "valeur": 2, "source": "x"}

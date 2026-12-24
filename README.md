@@ -4,7 +4,7 @@ Où en est l'économie circulaire dans les 38 communes de Normandie Cabourg Pays
 
 L'entrée du site est une roue cliquable, d'après le schéma de l'ADEME : trois axes et sept piliers (approvisionnement durable, écoconception, écologie industrielle et territoriale, économie de la fonctionnalité, consommation responsable, allongement de la durée d'usage, recyclage).
 
-Chaque page a quatre volets : état des lieux, déjà engagé, ailleurs, à engager. L'état des lieux commence par les indicateurs à suivre, renseignés ou non, dans un bloc replié. Viennent ensuite trois ou quatre chiffres repères, les cartes et les graphiques. Chaque action engagée a un statut (`place`, `prevu`, `envisage`), un porteur et une source, avec la page quand c'est un PDF. Ces textes sont dans `site/assets/piliers.js`, les exemples et les documents dans `site/assets/retours.js`.
+Chaque page a quatre volets : état des lieux, déjà engagé, ailleurs, à engager. L'état des lieux commence par les indicateurs à suivre, avec ou sans chiffre, dans un bloc replié. Viennent ensuite trois ou quatre chiffres repères, les cartes et les graphiques. Chaque action engagée a un statut (`place`, `prevu`, `envisage`), un porteur et une source, avec la page quand c'est un PDF. Ces textes sont dans `site/assets/piliers.js`, les exemples et les documents dans `site/assets/retours.js`.
 `site/index.html` présente les piliers, `site/sources.html` réunit les sources, les fichiers à télécharger et les précautions de lecture. `site/explorer.html` ne fait que rediriger les anciens liens.
 
 ## Mettre à jour les données
@@ -52,7 +52,8 @@ Pour intégrer une copie remplie par un autre service : `python scripts/indicate
 
 - La liste, les documents et le recensement sont dans `data/config/indicateurs.json`. Pour ajouter un indicateur, copier une ligne de `socle` et lui donner un nouveau code. `compter` est la consigne courte affichée dans le classeur, `definition` le texte complet affiché sur le site. Ne jamais réutiliser un code.
 - Les valeurs saisies sont dans `data/config/indicateurs_saisies.json`, écrit par le script. Passer par Excel, pas par ce fichier.
-- Chaque pilier montre ses indicateurs, renseignés ou non. Un indicateur sans valeur s'affiche « À demander ou à collecter ». Il lui faut un texte « Où en est-on » : `piste` dans `indicateurs.json`, remplacé par la remarque du service dès qu'il en écrit une. Ceux du groupe « Transversal » sont sur l'accueil.
+- Trois états, partout les mêmes : « À jour », « À actualiser » et « À remplir ». Leurs libellés, le décompte (« 37 indicateurs : 12 calculés automatiquement… ») et la mention « Rempli par » sont écrits une seule fois, dans `scripts/indicateurs.py`. Le classeur et le site les reprennent, et `scripts/controler.py` bloque la publication si les deux ne concordent plus.
+- Chaque pilier montre ses indicateurs, avec ou sans chiffre. À un indicateur sans chiffre, il faut un texte « Où en est-on » : `piste` dans `indicateurs.json`, remplacé par la remarque du service dès qu'il en écrit une. Ceux du groupe « Transversal » sont sur l'accueil.
 - Les indicateurs de l'ADEME portent un code (`eci_…`, `cae_…`) et renvoient au document `ademe`. Si la mesure s'écarte de sa définition, le dire dans `ecart`, à côté du code : la fiche l'explique et perd la mention « Indicateur ADEME ». Le document `referentiel` est la grille d'actions en PDF : elle donne des seuils, pas des indicateurs.
 - Une valeur automatique reprend un chiffre déjà calculé pour le site (`automatiques` dans `scripts/indicateurs.py`). Les comptages SIRENE, connus seulement au jour de la collecte, sont conservés une fois par an.
 

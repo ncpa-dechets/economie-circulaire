@@ -216,6 +216,9 @@ def controler_indicateurs(registre, saisies, page, d, c, textes):
     verifier(all(x["valeurs"] for x in page["socle"] if x["mode"] == "auto"), "indicateurs : toutes les valeurs automatiques sont présentes")
     verifier(not indicateurs.PERSONNEL.search(re.sub(r'https?://[^"]*', "", json.dumps(page, ensure_ascii=False))), "indicateurs : ni téléphone ni adresse électronique")
     verifier(indicateurs.CLASSEUR.exists(), "indicateurs : classeur Excel présent")
+    if indicateurs.CLASSEUR.exists():
+        ecarts = indicateurs.ecarts_classeur(page, indicateurs.contenu_classeur(indicateurs.CLASSEUR))
+        verifier(not ecarts, "indicateurs : mêmes décomptes, services, états et chiffres dans le classeur et sur le site" + (f" (écarts : {', '.join(ecarts[:5])}. Lancer scripts/indicateurs.py)" if ecarts else ""))
 
 
 def main():

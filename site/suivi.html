@@ -20,8 +20,9 @@
 <header class="large question"><h1>Suivi des indicateurs</h1><p class="reponse" id="resume"></p>
   <p class="actions"><a class="bouton" href="data/suivi-indicateurs.xlsx" download>Télécharger le classeur Excel</a><a href="#recensement">Ce que prévoient les documents</a><a href="#a-reunir">Ce qu'il reste à obtenir</a></p></header>
 <section class="preuve"><div class="large">
-  <h2>La liste proposée</h2><p class="unite">Un clic sur une ligne montre la définition, la source et le document d'origine.</p>
-  <div class="seg" role="group" aria-label="Filtrer par état" id="f-etat"></div>
+  <h2>La liste proposée</h2><p class="unite" id="origine"></p>
+  <p class="legende" id="legende"></p>
+  <div class="filtres"><div class="seg" role="group" aria-label="Filtrer par état" id="f-etat"></div><label>Rempli par<select id="f-par"></select></label><p id="n-liste" aria-live="polite"></p></div>
   <div id="liste"></div>
 </div></section>
 <section class="large bloc-suivi" id="recensement">

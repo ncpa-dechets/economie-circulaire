@@ -129,7 +129,7 @@ footer{max-width:var(--col);margin:0 auto}
 }
 @media print{.sommaire{display:none}}
 
-/* Indicateurs de la liste suivie : même fiche, renseignée ou non */
+/* Indicateurs de la liste suivie : même fiche, avec ou sans chiffre */
 .titre-etat{font-size:24px;line-height:1.25;margin:40px 0 16px}
 .a-suivre{margin:0;font-size:inherit;border:1px solid var(--trait);border-radius:8px;background:var(--sable)} .a-suivre[open]{padding-bottom:20px} .a-suivre>:not(summary){margin-left:20px;margin-right:20px}
 .a-suivre summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;width:auto;padding:14px 20px;color:inherit;list-style:none;border-radius:8px} .a-suivre summary::-webkit-details-marker{display:none} .a-suivre summary:hover h3{text-decoration:underline;text-underline-offset:3px}
