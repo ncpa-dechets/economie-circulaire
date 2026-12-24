@@ -4,7 +4,7 @@ Où en est l'économie circulaire dans les 38 communes de Normandie Cabourg Pays
 
 L'entrée du site est une roue cliquable, d'après le schéma de l'ADEME : trois axes et sept piliers (approvisionnement durable, écoconception, écologie industrielle et territoriale, économie de la fonctionnalité, consommation responsable, allongement de la durée d'usage, recyclage).
 
-Chaque page a quatre volets : état des lieux, déjà engagé, ailleurs, à engager. L'état des lieux donne trois ou quatre chiffres clés, puis ce qui reste à collecter et où le chercher. Chaque action engagée a un statut (`place`, `prevu`, `envisage`), un porteur et une source, avec la page quand c'est un PDF. Ces textes sont dans `site/assets/piliers.js`, les exemples et les documents dans `site/assets/retours.js`.
+Chaque page a quatre volets : état des lieux, déjà engagé, ailleurs, à engager. L'état des lieux commence par les indicateurs à suivre, renseignés ou non, dans un bloc replié. Viennent ensuite trois ou quatre chiffres repères, les cartes et les graphiques. Chaque action engagée a un statut (`place`, `prevu`, `envisage`), un porteur et une source, avec la page quand c'est un PDF. Ces textes sont dans `site/assets/piliers.js`, les exemples et les documents dans `site/assets/retours.js`.
 `site/index.html` présente les piliers, `site/explorer.html` donne accès à la carte et aux données détaillées.
 
 ## Mettre à jour les données
@@ -48,12 +48,13 @@ Pour intégrer une copie remplie par un autre service : `python scripts/indicate
 
 - La liste, les documents et le recensement sont dans `data/config/indicateurs.json`. Pour ajouter un indicateur, copier une ligne de `socle` et lui donner un nouveau code. Ne jamais réutiliser un code.
 - Les valeurs saisies sont dans `data/config/indicateurs_saisies.json`, écrit par le script. Passer par Excel, pas par ce fichier.
+- Chaque pilier montre ses indicateurs, renseignés ou non. Un indicateur sans valeur a un champ `collecte` dans `indicateurs.json` : `demander` (la donnée existe sans doute) ou `organiser` (le suivi reste à mettre en place). Il lui faut aussi un texte « Où en est-on », saisi dans le classeur.
 - Une valeur automatique reprend un chiffre déjà calculé pour le site (`automatiques` dans `scripts/indicateurs.py`). Les comptages SIRENE, connus seulement au jour de la collecte, sont conservés une fois par an.
 
 ## Règles
 
 - Aucun chiffre n'est saisi dans les pages. Les rares valeurs sans API sont dans `data/config/reperes.json`, avec leur source. Les chiffres cités par d'autres territoires sont dans `site/assets/retours.js`, avec un lien vers la page d'origine.
-- Les textes et les indicateurs des piliers sont dans `site/assets/piliers.js`, le dessin de la roue dans `site/assets/roue.js`. Dès qu'une donnée manquante est obtenue, remplacer `manquant("nom", "source")` par `disponible("nom", valeur, "précision")`. Leurs principaux constats sont contrôlés : si les données les contredisent, la publication est bloquée.
+- Les textes et les repères des piliers sont dans `site/assets/piliers.js`, le dessin de la roue dans `site/assets/roue.js`. Un chiffre de contexte s'ajoute avec `repere("nom", valeur, "précision")`. Les indicateurs, eux, viennent du classeur de suivi. Leurs principaux constats sont contrôlés : si les données les contredisent, la publication est bloquée.
 - Chaque piste (`implique`) indique son levier : `eviter`, `prolonger` ou `recycler`. La colonne « Déjà lancé ou prévu ici » s'affiche dès qu'une piste reçoit un quatrième élément : `["texte", "document"]`, où le document est déclaré dans `retours.js`.
 - Pour ajouter un exemple d'un autre territoire, compléter `site/assets/retours.js`. Lieu, année, action, résultat, source et lien sont obligatoires, et la publication est bloquée s'il en manque un. N'y mettre que ce qui a été lu dans la source.
 - Les lieux de la carte des circuits courts sont dans `data/config/circuits_courts.json`, tenu à la main : ni nom de contact, ni téléphone, ni adresse électronique. Le certificat bio est revérifié à chaque collecte. Si un nouveau vendeur bio apparaît, le calcul s'arrête et demande de l'ajouter à la liste ou de l'écarter.

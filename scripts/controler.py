@@ -203,6 +203,8 @@ def controler_indicateurs(registre, saisies, page, d, c, textes):
     verifier(all(r["doc"] in docs and (r["doc"] == "ademe") != bool(r.get("page")) for r in renvois), f"indicateurs : {len(renvois)} renvois vers un document, avec la page")
     verifier(all(x["pilier"] in piliers and x.get("socle", codes[0]) in codes for x in recensement) and all(x["pilier"] in piliers for x in socle), "indicateurs : piliers et codes connus")
     verifier(all(x["nom"] and x["definition"] and x["unite"] and x["source"] and x["service"] and x["mode"] in ("auto", "manuel") for x in socle), "indicateurs : définition, unité, source et service renseignés")
+    vides = [x for x in page["socle"] if not x["valeurs"]]
+    verifier(all(x.get("collecte") in ("demander", "organiser") and x.get("avancement") for x in vides), f"indicateurs : {len(vides)} sans valeur, chacun à demander ou à organiser, avec où l'on en est")
     verifier(all(s["code"] in codes and s["source"] and s["valeur"] >= 0 for s in saisies["valeurs"]), f"indicateurs : {len(saisies['valeurs'])} valeur(s) saisie(s), chacune avec sa source")
     verifier(page == json.loads(json.dumps(indicateurs.construire(registre, saisies, d, c, date.fromisoformat(page["genere_le"])))), "indicateurs : page de suivi à jour (sinon, lancer scripts/indicateurs.py)")
     verifier(all(x["valeurs"] for x in page["socle"] if x["mode"] == "auto"), "indicateurs : toutes les valeurs automatiques sont présentes")

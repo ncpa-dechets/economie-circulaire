@@ -95,9 +95,8 @@ footer{max-width:var(--col);margin:0 auto}
 .vers{margin-top:14px;font-weight:600}
 @media(max-width:850px){.partie{margin-top:40px;padding-top:28px} .partie h3{font-size:26px}}
 
-/* Chiffres clés d'un pilier, puis ce qui reste à collecter */
+/* Repères d'un pilier */
 .connus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px} .connus li{border-top:3px solid var(--c);padding-top:10px;line-height:1.35} .connus b{display:block;font-size:30px;line-height:1.15} .connus span{display:block;font-size:17px} .connus small{display:block;font-size:15px;color:var(--ardoise);margin-top:2px}
-.manque{margin-top:28px;border:1.5px dashed #9A958A;border-radius:8px;padding:16px 20px} .manque h3{margin-bottom:8px} .manque ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px} .manque li{line-height:1.35} .manque small{display:block;font-size:15px;color:var(--ardoise)}
 .projets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px} .projets li{background:var(--craie);border:1px solid var(--trait);border-radius:8px;padding:16px 18px} .projets h3{font-size:19px;margin:2px 0 6px} .projets p+p{margin-top:8px} .projets small{display:block;font-size:15px;color:var(--ardoise)}
 .projets.deux{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .titre-fiches{font-size:24px;line-height:1.25;margin:56px 0 4px}
@@ -105,7 +104,7 @@ footer{max-width:var(--col);margin:0 auto}
 @media(max-width:1000px){
   .entree{grid-template-columns:minmax(0,1fr);grid-template-areas:"cercle" "offre" "demande" "dechets";gap:20px} .cercle{width:min(100%,430px);margin:0 auto} .groupe-axe.demande{grid-template-columns:minmax(0,1fr)} .groupe-axe.demande h2{text-align:left} .groupe-axe.demande .etiquette:nth-of-type(n){order:0}
 }
-@media(max-width:850px){.ouverture{padding:24px 0 20px} .ouverture h1{font-size:30px} .connus{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px} .connus b{font-size:25px} .manque ul{grid-template-columns:minmax(0,1fr)} .titre-fiches{margin-top:36px}}
+@media(max-width:850px){.ouverture{padding:24px 0 20px} .ouverture h1{font-size:30px} .connus{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px} .connus b{font-size:25px} .titre-fiches{margin-top:36px}}
 
 /* Page en quatre volets : sommaire toujours visible, puis une partie par volet */
 .question,.methode,.voisins,.fil ol,main:has(.sommaire)~footer{max-width:1480px}
@@ -114,7 +113,7 @@ footer{max-width:var(--col);margin:0 auto}
 .sommaire a[aria-current]{border-color:var(--c);font-weight:600} .sommaire span{color:var(--ardoise);font-weight:400}
 .volet{scroll-margin-top:50px;padding:48px 0 56px} .volet+.volet{border-top:1px solid var(--trait)} .volet>.large,.volet>.ample{max-width:1480px} .volet .preuve>.large{max-width:1480px}
 .titre-volet{margin-bottom:24px} .titre-volet h2{font-size:32px;line-height:1.2;margin-bottom:2px} .titre-volet p{color:var(--ardoise)}
-.volet .connus{list-style:none;margin:0 0 40px;padding:0;grid-template-columns:repeat(4,minmax(0,1fr))} .volet .manque ul{list-style:none;margin:0;padding:0} .volet .manque{margin-top:40px}
+.volet .connus{list-style:none;margin:0 0 40px;padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .large:has(>.connus)+:is(.partie,.pourquoi){margin-top:0;padding-top:0;border-top:0} .volet :is(.partie,.pourquoi)+.preuve{margin-top:48px}
 .volet-engage{background:var(--sable)} .volet .note{margin-top:20px}
 .fiches-volet{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px} .fiches-volet.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -128,6 +127,17 @@ footer{max-width:var(--col);margin:0 auto}
   .volet{padding:32px 0 36px} .titre-volet h2{font-size:27px} .volet .connus{grid-template-columns:repeat(2,minmax(0,1fr))} .fiches-volet,.fiches-volet.deux,.pistes li{grid-template-columns:minmax(0,1fr)}
 }
 @media print{.sommaire{display:none}}
+
+/* Indicateurs de la liste suivie : même fiche, renseignée ou non */
+.titre-etat{font-size:24px;line-height:1.25;margin:40px 0 16px}
+.a-suivre{margin:0;font-size:inherit;border:1px solid var(--trait);border-radius:8px;background:var(--sable)} .a-suivre[open]{padding-bottom:20px} .a-suivre>:not(summary){margin-left:20px;margin-right:20px}
+.a-suivre summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;width:auto;padding:14px 20px;color:inherit;list-style:none;border-radius:8px} .a-suivre summary::-webkit-details-marker{display:none} .a-suivre summary:hover h3{text-decoration:underline;text-underline-offset:3px}
+.a-suivre h3{font-size:20px} .a-suivre summary::after{content:"Voir le détail";margin-left:auto;font-size:16px;color:#17618F;text-decoration:underline} .a-suivre[open] summary::after{content:"Replier"} .a-suivre .jauge{margin:0;font-size:16px}
+.suivis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.suivis li{background:var(--craie);display:flex;flex-direction:column;align-items:flex-start;border:1.5px solid var(--c);border-radius:8px;padding:18px 20px} .suivis li.vide{border:1.5px dashed #9A958A}
+.suivis h4{font-size:20px;line-height:1.3;margin:8px 0 4px;text-wrap:balance} .suivis .valeur{margin-bottom:8px} .suivis .valeur b{font-size:30px;line-height:1.15} .suivis .vide .valeur{color:var(--ardoise)}
+.suivis dl{margin:12px 0 0;font-size:16px;line-height:1.4} .suivis dt{color:var(--ardoise);font-size:15px} .suivis dd{margin:0 0 8px} .suivis small{font-size:15px;color:var(--ardoise);margin-top:auto;padding-top:8px}
+.statut.jour{background:#5D6643;color:#fff} .statut.ancien,.statut.demander{background:#F6DDB8;color:#6B400A} .statut.organiser,.statut.vide{border:1px solid #9A958A}
 
 /* Bandeau de titre : photo de fond, voile sombre plus dense du côté du texte */
 .bandeau{position:relative;isolation:isolate;overflow:hidden;background:#2B322F;color:#fff}
