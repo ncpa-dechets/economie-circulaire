@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votre avis sur les indicateurs – Observatoire de l'économie circulaire</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23B91E27'/%3E%3Ccircle cx='16' cy='16' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/accueil.css"><link rel="stylesheet" href="assets/suivi.css"><link rel="stylesheet" href="assets/avis.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="tete">
+  <a class="titre" href="index.html"><span class="eyebrow">Normandie Cabourg Pays d'Auge</span>Observatoire de l'économie circulaire</a>
+  <a class="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg>Les sept piliers</a>
+  <a class="suivi" href="suivi.html">Suivi des indicateurs</a>
+  <span class="etat">Page de travail</span>
+</header>
+<main id="contenu" tabindex="-1">
+<noscript><p class="large">Cette page a besoin de JavaScript.</p></noscript>
+<header class="large question"><h1>Quels indicateurs suivre ?</h1>
+  <p class="reponse" id="resume"></p>
+  <p class="garde" id="garde">Vos réponses restent sur cet ordinateur. Pour les transmettre, exportez le fichier Excel et envoyez-le.</p></header>
+<section class="preuve"><div class="large">
+  <h2>Les indicateurs proposés</h2><p class="unite">Un second clic sur une réponse l'annule. Vous pouvez laisser des lignes sans réponse.</p>
+  <div class="filtres"><div class="seg" role="group" aria-label="Filtrer par réponse" id="f-vus"></div><label>Service concerné<select id="f-service"></select></label><p id="n-liste" aria-live="polite"></p></div>
+  <div id="liste"></div>
+</div></section>
+<section class="large bloc-suivi" id="manque">
+  <h2>Il manque un indicateur ?</h2><p class="unite">Proposez-le ici : il sera ajouté à la fin du fichier Excel.</p>
+  <div id="propositions"></div>
+  <button type="button" class="second" id="ajouter">Proposer un indicateur</button>
+</section>
+</main>
+<div class="barre"><div class="large">
+  <p id="decompte" aria-live="polite"></p>
+  <label for="par">Rempli par <small>(facultatif)</small></label><input id="par" maxlength="80" autocomplete="off" placeholder="Service ou groupe">
+  <button type="button" class="lien" id="effacer">Tout effacer</button>
+  <button type="button" class="bouton" id="exporter">Exporter vers Excel</button>
+</div></div>
+<script src="data/indicateurs.js"></script>
+<script src="assets/graphiques.js"></script>
+<script src="assets/classeur.js"></script>
+<script src="assets/avis.js"></script>
+</body>
+</html>

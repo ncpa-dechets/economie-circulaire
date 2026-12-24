@@ -57,6 +57,15 @@ Pour intégrer une copie remplie par un autre service : `python scripts/indicate
 - Les indicateurs de l'ADEME portent un code (`eci_…`, `cae_…`) et renvoient au document `ademe`. Si la mesure s'écarte de sa définition, le dire dans `ecart`, à côté du code : la fiche l'explique et perd la mention « Indicateur ADEME ». Le document `referentiel` est la grille d'actions en PDF : elle donne des seuils, pas des indicateurs.
 - Une valeur automatique reprend un chiffre déjà calculé pour le site (`automatiques` dans `scripts/indicateurs.py`). Les comptages SIRENE, connus seulement au jour de la collecte, sont conservés une fois par an.
 
+## Recueillir des avis sur la liste
+
+`site/avis.html` permet de dire, pour chaque indicateur, s'il faut le suivre et si la donnée est disponible, d'ajouter une remarque et de proposer d'autres indicateurs. Un lien y mène depuis la page de suivi.
+
+- Les réponses restent dans le navigateur de la personne. Rien n'est envoyé : elle exporte un fichier Excel et le transmet elle-même.
+- Ce fichier (`avis-indicateurs-….xlsx`) sert à décider de la liste. Il est distinct de `suivi-indicateurs.xlsx`, qui sert à saisir les chiffres, et aucun script ne le relit : reporter les décisions dans `data/config/indicateurs.json`. Ne pas le placer dans `site/`, qui est public.
+- La page reprend `site/data/indicateurs.js` : un indicateur ajouté ou retiré de la liste l'est aussi ici. Les réponses sont rattachées au code de l'indicateur.
+- Le fichier Excel est fabriqué par `site/assets/classeur.js`, sans bibliothèque.
+
 ## Règles
 
 - Aucun chiffre n'est saisi dans les pages. Les rares valeurs sans API sont dans `data/config/reperes.json`, avec leur source. Les chiffres cités par d'autres territoires sont dans `site/assets/retours.js`, avec un lien vers la page d'origine.

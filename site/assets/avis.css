@@ -1,0 +1,26 @@
+/* Page « Quels indicateurs suivre ? » : reprend les titres et les filtres de la page de suivi (suivi.css). */
+.question{max-width:var(--col)}
+.garde{margin-top:20px;padding:10px 16px;border-left:4px solid var(--rouge);background:var(--rouge-clair);font-size:17px;max-width:68ch}
+.avis{display:grid;grid-template-columns:minmax(0,1fr) 590px;gap:8px 40px;padding:18px 0;border-bottom:1px solid var(--vert);font-size:17px}
+.avis h4{margin:0;font-size:18px;line-height:1.3} .avis .def{max-width:62ch;margin-top:3px} .avis small{display:block;font-size:15px;color:var(--ardoise);margin-top:4px}
+.choix{display:grid;grid-template-columns:142px minmax(0,1fr);gap:8px 14px;align-items:center;align-content:start} .choix>span{font-size:16px;font-weight:600} .choix .calcul{font-size:16px;color:var(--ardoise);font-weight:400}
+.preuve .choix .seg{margin:0;display:flex} .choix .seg button{flex:1 1 auto;padding:5px 8px;font-size:16px;line-height:1.2}
+.choix .seg button[aria-pressed=true]{font-weight:600} .choix .seg button.pour[aria-pressed=true]{background:#5D6643} .choix .seg button.contre[aria-pressed=true]{background:#8E141C} .choix .seg button.entre[aria-pressed=true]{background:#F6DDB8;color:#5A3508}
+.choix .remarque{grid-column:2}
+button.lien{border:0;background:none;padding:4px 0;color:#17618F;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:16px}
+.avis textarea,.proposition :is(input,select,textarea),.barre input{width:100%;padding:7px 9px;border:1px solid #8C8779;border-radius:6px;background:var(--craie);font:inherit;font-size:16px;color:inherit} .avis textarea,.proposition textarea{resize:vertical;display:block}
+.proposition{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) auto;gap:10px 20px;align-items:end;padding:14px 0;border-bottom:1px solid var(--trait)} .proposition label{font-size:15px;font-weight:600} .proposition label>*{margin-top:3px;font-weight:400}
+.second{margin-top:16px;padding:7px 16px;border:2px solid var(--encre);border-radius:6px;background:none;font-weight:600;cursor:pointer} .second:hover{background:var(--encre);color:#fff}
+
+/* Barre fixe en bas : le décompte et l'export restent sous la main */
+.barre{position:sticky;bottom:0;z-index:10;background:var(--craie);border-top:1px solid #BDB8AB;box-shadow:0 -3px 12px rgba(27,33,31,.08)} .barre .large{display:flex;align-items:center;gap:8px 14px;padding-top:10px;padding-bottom:10px;font-size:16px}
+.barre p{margin-right:auto} .barre label small{color:var(--ardoise)} .barre input{width:200px} .barre .bouton{border:0;cursor:pointer;white-space:nowrap} .barre .lien{white-space:nowrap}
+main{scroll-padding-bottom:80px} .avis :is(button,textarea),.proposition *{scroll-margin-bottom:90px}
+@media(max-width:1150px){.avis{grid-template-columns:minmax(0,1fr);gap:14px} .choix{max-width:640px}}
+@media(max-width:850px){
+  .choix{grid-template-columns:minmax(0,1fr);gap:4px} .choix .remarque{grid-column:1} .choix .seg{margin-bottom:8px!important} .choix .seg button{flex:1 1 0;min-height:44px;font-size:15px;padding:4px}
+  #f-vus{display:flex;width:100%} #f-vus button{flex:1} .proposition{grid-template-columns:minmax(0,1fr)} .proposition .lien{justify-self:start}
+  .barre .large{flex-wrap:wrap;font-size:15px} .barre p{flex:1 1 0;line-height:1.3} .barre .lien{order:1;font-size:15px} .barre label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .barre input{order:2;flex:1 1 0;min-width:0;width:auto} .barre .bouton{order:3}
+  .barre .large::before{content:"";order:2;flex:0 0 100%;height:0;margin-top:-8px}
+}
+@media print{.barre,.second{display:none}}
