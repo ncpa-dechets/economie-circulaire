@@ -108,7 +108,7 @@
 
   function accueil(m) {
     m.append(bandeau("accueil", el("div", { class: "large titre-accueil" }, el("h1", {}, "Où en est l'économie circulaire sur le territoire ?"),
-        el("p", { class: "chapeau" }, "Sept façons de produire et de consommer autrement, réunies en trois axes. Choisissez un pilier pour voir ce que l'on sait des 38 communes."))),
+        el("p", { class: "chapeau" }, "Sept façons de produire et de consommer autrement, réunies en trois axes."))),
       el("section", { class: "ouverture" }, el("div", { class: "large" },
         roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME."))),
       el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), el("p", {}, "Les barres montrent les indicateurs à jour. ", el("a", { href: "suivi.html" }, "Voir le suivi de tous les indicateurs")), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
