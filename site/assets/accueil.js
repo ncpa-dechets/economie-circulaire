@@ -92,10 +92,11 @@
 
   /* Pour avancer : ce qui est déjà prévu ici, et ce que d'autres territoires ont fait (retours.js) */
   const lien = (href, nom) => el("a", { href, target: "_blank", rel: "noopener" }, nom);
-  const ecologieIndustrielle = () => el("section", { class: "large eit" }, el("h3", {}, "L'écologie industrielle, en clair"),
+  const ecologieIndustrielle = e => el("section", { class: "large eit" }, el("h3", {}, "L'écologie industrielle, en clair"),
     el("p", {}, "Des entreprises voisines s'organisent pour consommer et jeter moins, comme dans la nature où les restes de l'un nourrissent l'autre. Deux façons de faire :"),
     el("div", {}, el("div", {}, el("h4", {}, "Partager"), el("p", {}, "Plusieurs entreprises paient ensemble ce que chacune payait seule : une collecte de cartons, une benne, une machine, une formation.")),
       el("div", {}, el("h4", {}, "Échanger"), el("p", {}, "Le déchet de l'une devient la matière de l'autre : palettes, chutes de bois, gravats, chaleur perdue."))),
+    el("p", {}, el("b", {}, "Un exemple ici. "), e.exemple),
     el("p", {}, "Mieux vaut commencer par le partage, souvent plus simple à organiser. " + R.ecologie_industrielle.chiffre), el("small", {}, "Source : ", lien(R.ecologie_industrielle.lien, R.ecologie_industrielle.source)));
 
   /* Sous-partie d'un pilier, avec sa propre grande carte. Son identifiant sert d'adresse : #circuits-courts */
@@ -157,15 +158,16 @@
     const constat = [
       ...(v ? [el("section", { class: "ample" }, el("h3", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))))] : []),
       ...(premiere ? [bloc(premiere)] : []),
-      el("section", { class: "preuve" }, el("div", { class: "large" }, el("h3", {}, e.preuve.titre), ...(e.preuve.textes || []).map(t => el("p", {}, t)), ...figure(e.preuve, redessins, cartes))),
+      ...(!e.preuve ? [] : [el("section", { class: "preuve" }, el("div", { class: "large" }, el("h3", {}, e.preuve.titre), ...(e.preuve.textes || []).map(t => el("p", {}, t)), ...figure(e.preuve, redessins, cartes)))]),
       ...e.blocs.filter(b => b !== premiere).map(bloc),
-      el("div", { class: "large" }, el("aside", { class: "attention" }, el("h3", {}, e.attention[0]), el("p", {}, e.attention[1]))),
-      ...(e.id === "ecologie" ? [ecologieIndustrielle()] : [])];
+      el("div", { class: "large" }, el("aside", { class: "attention" }, el("h3", {}, e.attention[0]), el("p", {}, e.attention[1])))];
     const volet = (cle, ...contenu) => { const [, nom, sous] = VOLETS.find(x => x[0] === cle); return el("section", { class: "volet volet-" + cle, id: adresse(e, cle) }, el("div", { class: "large titre-volet" }, el("h2", {}, nom), el("p", {}, sous)), ...contenu); };
     const large = (...x) => el("div", { class: "large" }, ...x.filter(Boolean));
     m.append(bandeau(e.id, el("div", { class: "large question" }, el("p", { class: "rang" }, el("span", { class: "rond" }, icone(e.icone)), el("span", {}, e.nom, el("small", {}, AXES[e.axe].nom))), el("h1", {}, e.q), el("p", { class: "reponse" }, e.reponse),
         ...e.blocs.filter(b => b.vitrine).map(b => el("p", { class: "vers" }, el("a", { href: "#" + b.id }, b.vers))))),
       sommaire(e),
+      // La définition passe avant les chiffres : le sujet est peu connu
+      ...(e.id === "ecologie" ? [ecologieIndustrielle(e)] : []),
       volet("etat", large(...listeSuivie(e)), ...constat),
       volet("engage", large(engagees(e), el("p", { class: "note" }, "Relevé dans les documents cités. L'avancement réel reste à vérifier avec les services.")), ...(e.zoom ? [bloc(e.zoom)] : [])),
       volet("ailleurs", large(experiences(e))),

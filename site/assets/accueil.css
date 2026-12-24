@@ -87,7 +87,7 @@ footer{max-width:var(--col);margin:0 auto}
 }
 
 /* L'écologie industrielle, en clair */
-.eit{padding-top:56px}.eit h3{font-size:28px;margin-bottom:12px}.eit>p{max-width:72ch}
+.eit{padding-top:56px}.eit>p+p{margin-top:12px}.eit h3{font-size:28px;margin-bottom:12px}.eit>p{max-width:72ch}
 .eit>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin:20px 0} .eit>div>div{border-top:3px solid var(--vert);padding-top:10px} .eit small{display:block;font-size:15px;color:var(--ardoise);margin-top:8px} .eit h4{font-size:20px;margin:0 0 4px}
 @media(max-width:850px){.eit{padding-top:40px}.eit>div{grid-template-columns:minmax(0,1fr)}}
 

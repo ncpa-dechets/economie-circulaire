@@ -185,7 +185,7 @@ def controler_themes(d, site, texte):
         (d["ecolabel"]["ncpa"] == 0, "consommation : aucun hébergement écolabellisé"),
         (cim[-1]["matiere"] + cim[-1]["energie"] > z["dma_t"], "écologie industrielle : la cimenterie utilise plus de déchets que NCPA n'en collecte"),
         (cim[-1]["calvados"] < (cim[-1]["matiere"] + cim[-1]["energie"]) / 2, "écologie industrielle : ces déchets viennent surtout d'autres départements"),
-        (pros[-1] >= 2 * pros[0], "écologie industrielle : apports professionnels au moins doublés"),
+        (pros[-1] >= 2 * pros[0], "écologie industrielle : apports professionnels en déchèterie au moins doublés"),
         (mar["avec_mention"] < mar["total"] / 4 and mar["bio_sans_mention"] > 0, "approvisionnement : peu de mentions environnementales, déclaration incomplète"),
         (acc["reparation"]["voiture"]["part"] == 100 and acc["reparation"]["pied"]["part"] < 50, "durée d'usage : un réparateur à 15 minutes pour tous en voiture, pour moins de la moitié à pied"),
         (acc["circuits"]["pied"]["part"] < 90, "consommation : acheter au plus près sans voiture n'est pas possible partout"),
