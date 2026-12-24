@@ -207,6 +207,7 @@ def controler_indicateurs(registre, saisies, page, d, c, textes):
     verifier(all(r["doc"] in docs and (r["doc"] == "ademe") != bool(r.get("page")) for r in renvois), f"indicateurs : {len(renvois)} renvois vers un document, avec la page")
     verifier(all(x["pilier"] in piliers and x.get("socle", codes[0]) in codes for x in recensement) and all(x["pilier"] in piliers for x in socle), "indicateurs : piliers et codes connus")
     verifier(all(x["nom"] and x["definition"] and x["unite"] and x["source"] and x["service"] and x["mode"] in ("auto", "manuel") for x in socle), "indicateurs : définition, unité, source et service renseignés")
+    verifier(all(0 < len(x.get("compter", "")) <= 90 for x in socle if x["mode"] == "manuel"), "indicateurs : une consigne courte (90 caractères au plus) pour chaque ligne à remplir")
     verifier(all(re.fullmatch(r"(eci|cae)_\d+(\.[a-z]+)?", r["ref"]) for r in renvois if r["doc"] == "ademe"), "indicateurs : chaque renvoi à l'ADEME porte un code de sa liste")
     vides = [x for x in page["socle"] if not x["valeurs"]]
     verifier(all(x.get("avancement") for x in vides), f"indicateurs : {len(vides)} sans valeur, chacun avec où l'on en est")

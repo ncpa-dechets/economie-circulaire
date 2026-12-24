@@ -3,8 +3,10 @@ import contextlib
 import copy
 import io
 import sys
+import tempfile
 import unittest
 from datetime import date
+from importlib.util import find_spec
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -170,7 +172,7 @@ class Controles(unittest.TestCase):
 
 
 class Indicateurs(unittest.TestCase):
-    REGISTRE = {"socle": [{"id": "A-1", "mode": "manuel"}, {"id": "B-1", "mode": "auto"}]}
+    REGISTRE = {"socle": [{"id": "A-1", "mode": "manuel", "service": "Achats"}, {"id": "B-1", "mode": "auto"}]}
 
     def fusion(self, lignes, valeurs=(), avancement=None):
         return ind.fusionner(self.REGISTRE, {"valeurs": list(valeurs), "avancement": {}, "photos": {}}, lignes, avancement or {}, 2026)
@@ -180,10 +182,34 @@ class Indicateurs(unittest.TestCase):
         self.assertEqual((s["valeurs"], len(changements), erreurs), ([{"code": "A-1", "annee": 2025, "valeur": 12.5, "source": "Rapport, p. 3"}], 1, []))
 
     def test_saisies_refusees(self):
-        for ligne in [("B-1", 2025, 3, "x"), ("Z-9", 2025, 3, "x"), ("A-1", 2025, 3, ""), ("A-1", 2030, 3, "x"), ("A-1", None, 3, "x"), ("A-1", 2025, "abc", "x"),
+        for ligne in [("B-1", 2025, 3, "x"), ("Z-9", 2025, 3, "x"), ("A-1", 2030, 3, "x"), ("A-1", None, 3, "x"), ("A-1", 2025, "abc", "x"),
                       ("A-1", 2025, -1, "x"), ("A-1", 2025, 3, "nom@exemple.fr"), ("A-1", 2025, 3, "02 31 00 00 00")]:
             self.assertEqual(len(self.fusion([(5, *ligne)])[2]), 1, ligne)
         self.assertEqual(len(self.fusion([(5, "A-1", 2025, 3, "x"), (6, "A-1", 2025, 4, "x")])[2]), 1)
+
+    def test_source_facultative(self):
+        self.assertEqual(self.fusion([(5, "A-1", 2025, 3, None)])[0]["valeurs"][0]["source"], "Transmis par : Achats")
+
+    def test_remarques(self):
+        for texte, attendu in [("Vu", {"A-1": "Vu"}), (None, {"A-1": "Avant"}), ("-", {})]:
+            s = ind.fusionner(self.REGISTRE, {"valeurs": [], "avancement": {"A-1": "Avant"}, "photos": {}}, [], {"A-1": texte}, 2026)[0]
+            self.assertEqual(s["avancement"], attendu, texte)
+
+    @unittest.skipUnless(find_spec("openpyxl") and find_spec("xlsxwriter"), "bibliothèques Excel absentes (publication GitHub)")
+    def test_classeur_relu(self):
+        """Le classeur produit, relu sans y toucher, ne change rien. Une valeur saisie est retrouvée."""
+        from openpyxl import load_workbook
+        registre, saisies = lire_json(ind.REGISTRE), lire_json(ind.SAISIES)
+        with tempfile.TemporaryDirectory() as dossier:
+            chemin = Path(dossier) / "suivi.xlsx"
+            ind.ecrire_classeur(ind.construire(registre, saisies, ind.lire_js("donnees.js"), ind.lire_js("complement.js"), date.today()), registre, saisies, chemin)
+            self.assertEqual(ind.fusionner(registre, saisies, *ind.lire_classeur(chemin), date.today().year), (saisies, [], []))
+            wb = load_workbook(chemin)
+            ligne = next(l for l in wb[ind.FEUILLES["saisie"]].iter_rows(min_row=5) if l[0].value == "APP-1")
+            ligne[6].value, ligne[8].value = 14.5, "Quatre cantines"
+            wb.save(chemin)
+            s, changements, erreurs = ind.fusionner(registre, {**saisies, "valeurs": [x for x in saisies["valeurs"] if x["code"] != "APP-1"]}, *ind.lire_classeur(chemin), date.today().year)
+        self.assertEqual(([x["valeur"] for x in s["valeurs"] if x["code"] == "APP-1"], s["avancement"]["APP-1"], erreurs), ([14.5], "Quatre cantines", []))
 
     def test_effacer_ou_conserver(self):
         ancienne = {"code": "A-1", "annee": 2024, "valeur": 2, "source": "x"}

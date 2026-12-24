@@ -40,15 +40,19 @@ GitHub relance les tests et les contrôles, et ne publie que s'ils réussissent.
 
 `site/suivi.html` présente la liste des indicateurs suivis dans la durée, leur source, leur objectif et leur état. Un lien y mène depuis l'en-tête de chaque page. Elle est publique : n'y mettre ni nom de personne ni information confidentielle.
 
-1. Ouvrir `site/data/suivi-indicateurs.xlsx`, remplir les cases jaunes de la feuille « Saisie », enregistrer et fermer.
+1. Ouvrir `site/data/suivi-indicateurs.xlsx`, remplir les cases jaunes de la feuille « À remplir », enregistrer et fermer. Une ligne par indicateur, regroupée par service. La source est facultative : sans elle, le site écrit « Transmis par » et le nom du service.
 2. Lancer `python scripts/indicateurs.py`. Le classeur est relu et contrôlé, puis la page et le classeur sont régénérés. En cas d'erreur, rien n'est enregistré.
 3. Publier.
 
 Pour intégrer une copie remplie par un autre service : `python scripts/indicateurs.py chemin/de/la/copie.xlsx`. Les changements s'affichent un par un.
 
-- La liste, les documents et le recensement sont dans `data/config/indicateurs.json`. Pour ajouter un indicateur, copier une ligne de `socle` et lui donner un nouveau code. Ne jamais réutiliser un code.
+- Pour ajouter une autre année, changer l'année de la ligne : les valeurs déjà enregistrées sont conservées.
+- Pour effacer une valeur, vider la case « Valeur » et laisser la source. Pour effacer une remarque, écrire un tiret.
+- La seconde feuille, « Vue d'ensemble », ne se remplit pas. Le recensement et les documents ne sont plus dans le classeur : ils sont sur la page de suivi.
+
+- La liste, les documents et le recensement sont dans `data/config/indicateurs.json`. Pour ajouter un indicateur, copier une ligne de `socle` et lui donner un nouveau code. `compter` est la consigne courte affichée dans le classeur, `definition` le texte complet affiché sur le site. Ne jamais réutiliser un code.
 - Les valeurs saisies sont dans `data/config/indicateurs_saisies.json`, écrit par le script. Passer par Excel, pas par ce fichier.
-- Chaque pilier montre ses indicateurs, renseignés ou non. Un indicateur sans valeur s'affiche « À demander ou à collecter ». Il lui faut un texte « Où en est-on », saisi dans le classeur. Ceux du groupe « Transversal » sont sur l'accueil.
+- Chaque pilier montre ses indicateurs, renseignés ou non. Un indicateur sans valeur s'affiche « À demander ou à collecter ». Il lui faut un texte « Où en est-on » : `piste` dans `indicateurs.json`, remplacé par la remarque du service dès qu'il en écrit une. Ceux du groupe « Transversal » sont sur l'accueil.
 - Les indicateurs de l'ADEME portent un code (`eci_…`, `cae_…`) et renvoient au document `ademe`. Si la mesure s'écarte de sa définition, le dire dans `ecart`, à côté du code : la fiche l'explique et perd la mention « Indicateur ADEME ». Le document `referentiel` est la grille d'actions en PDF : elle donne des seuils, pas des indicateurs.
 - Une valeur automatique reprend un chiffre déjà calculé pour le site (`automatiques` dans `scripts/indicateurs.py`). Les comptages SIRENE, connus seulement au jour de la collecte, sont conservés une fois par an.
 
