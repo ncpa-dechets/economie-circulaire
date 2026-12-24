@@ -2,8 +2,9 @@
 "use strict";
 (() => {
   const I = window.INDICATEURS, $ = id => document.getElementById(id), docs = I.documents;
-  // Libellés, décompte et « rempli par » viennent du script, comme dans le classeur Excel : ne pas les réécrire ici
-  const ETATS = I.etats, AUTO = "Calcul automatique";
+  // Libellés et décompte viennent du script, comme dans le classeur Excel : ne pas les réécrire ici.
+  // Le service qui remplit chaque indicateur n'est indiqué que dans le classeur : ne pas l'afficher sur le site
+  const ETATS = I.etats, MODES = { auto: "Calcul automatique", manuel: "Saisie dans Excel" };
   const compte = e => I.socle.filter(x => x.etat === e).length, date = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const page = x => docs[x.doc].lien + (x.page ? "#page=" + x.page : ""), externe = (href, ...t) => el("a", { href, target: "_blank", rel: "noopener" }, ...t);
   const renvoi = x => externe(page(x), `${docs[x.doc].court}, ${x.ref}${x.page ? ", p. " + x.page : ""}`);
@@ -21,18 +22,17 @@
         suite.length > 1 ? el("table", {}, el("thead", {}, el("tr", {}, ...suite.map(v => el("th", { scope: "col" }, String(v[0]))))), el("tbody", {}, el("tr", {}, ...suite.map(v => el("td", {}, nb(v[1], x.decimales)))))) : null),
       el("dl", {},
         ...ligne("Documents", ...(x.documents.length ? x.documents.map(d => el("div", {}, renvoi(d))) : ["Aucun. Ajouté par l'observatoire"])), ...x.documents.filter(d => d.ecart).flatMap(d => ligne("Différence avec l'ADEME", d.ecart)),
-        ...ligne("Source", x.source, ...(x.valeurs.at(-1)?.[2] ? [el("div", {}, x.valeurs.at(-1)[2])] : [])), ...ligne("Rempli par", x.rempli_par + (x.mode === "auto" ? "" : ", dans Excel"), `, ${x.frequence.toLowerCase()}`), ...(x.service.startsWith(x.rempli_par + ",") ? ligne("Avec", x.service.slice(x.rempli_par.length + 2)) : []),
+        ...ligne("Source", x.source, ...(x.valeurs.at(-1)?.[2] ? [el("div", {}, x.valeurs.at(-1)[2])] : [])), ...ligne("Mise à jour", `${MODES[x.mode]}, ${x.frequence.toLowerCase()}`),
         ...(x.avancement ? ligne("Où en est-on", x.avancement) : []), ...ligne("Code", x.id)));
   }
-  const PAR = { "": () => true, auto: x => x.mode === "auto", manuel: x => x.mode === "manuel" }, choix = { etat: "", par: "" };
-  const garde = x => (PAR[choix.par] || (y => y.rempli_par === choix.par))(x);
+  const choix = { etat: "", mode: "" }, garde = x => !choix.mode || x.mode === choix.mode;
   function liste() {
     $("liste").replaceChildren(...Object.entries(I.piliers).flatMap(([id, nom]) => {
       const tous = I.socle.filter(x => x.pilier === id), vus = tous.filter(x => (!choix.etat || x.etat === choix.etat) && garde(x));
       return !vus.length ? [] : [el("h3", {}, nom, el("small", {}, `${tous.filter(x => x.etat === "jour").length} à jour sur ${tous.length}`)), ...vus.map(x => {
         const v = x.valeurs.at(-1);
         return el("details", { class: "ind" }, el("summary", {},
-          el("span", { class: "nom" }, x.nom, el("small", {}, x.unite + (x.documents.some(d => d.doc === "ademe" && !d.ecart) ? ", indicateur ADEME" : "")), el("small", { class: "par" }, x.mode === "auto" ? AUTO : `Rempli par : ${x.rempli_par}`)),
+          el("span", { class: "nom" }, x.nom, el("small", {}, x.unite + (x.documents.some(d => d.doc === "ademe" && !d.ecart) ? ", indicateur ADEME" : "")), el("small", { class: "par" }, MODES[x.mode])),
           el("span", { class: "val" }, ...(v ? [valeur(x, v[1]), el("small", {}, `en ${v[0]}`)] : [el("small", {}, "Pas encore de chiffre")])),
           el("small", { class: "but" }, x.cible ? "Objectif : " + x.cible.texte : "Pas d'objectif chiffré"),
           el("span", { class: "pastille " + x.etat }, ETATS[x.etat])), fiche(x));
@@ -42,16 +42,14 @@
     const n = I.socle.filter(x => (!choix.etat || x.etat === choix.etat) && garde(x)).length;
     $("n-liste").textContent = n ? `${n} indicateur${n > 1 ? "s" : ""} affiché${n > 1 ? "s" : ""}` : "Aucun indicateur pour ces deux filtres";
   }
-  // Les nombres des boutons suivent le choix du service
+  // Les nombres des boutons suivent le choix du mode de mise à jour
   const etats = [["", "Tous"], ...Object.entries(ETATS).filter(([k]) => compte(k))];
   const boutons = etats.map(([k]) =>
     el("button", { type: "button", "aria-pressed": String(!k), onclick: e => { boutons.forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); choix.etat = k; liste(); } }));
   $("f-etat").append(...boutons);
   $("legende").textContent = I.legende;
-  // Mêmes services que dans la feuille « À remplir »
-  const nombre = f => I.socle.filter(f).length, services = [...new Set(I.socle.filter(PAR.manuel).map(x => x.rempli_par))].sort((a, b) => a.localeCompare(b, "fr"));
-  $("f-par").append(...[["", "Tous", nombre(PAR[""])], ["auto", AUTO, nombre(PAR.auto)], ["manuel", "Tous les services (Excel)", nombre(PAR.manuel)], ...services.map(s => [s, s, nombre(x => x.mode === "manuel" && x.rempli_par === s)])].map(([k, t, n]) => el("option", { value: k }, `${t} : ${n}`)));
-  $("f-par").addEventListener("change", e => { choix.par = e.target.value; liste(); });
+  $("f-mode").append(...[["", "Tous"], ...Object.entries(MODES)].map(([k, t]) => el("option", { value: k }, `${t} : ${I.socle.filter(x => !k || x.mode === k).length}`)));
+  $("f-mode").addEventListener("change", e => { choix.mode = e.target.value; liste(); });
   liste();
 
   // Le recensement
@@ -71,6 +69,6 @@
   $("f-document").addEventListener("change", recensement); $("f-pilier").addEventListener("change", recensement);
   recensement();
 
-  $("t-reunir").append(...I.a_reunir.map(x => el("li", {}, el("b", {}, x.document), x.utilite, el("small", {}, "À demander : " + x.service))));
+  $("t-reunir").append(...I.a_reunir.map(x => el("li", {}, el("b", {}, x.document), x.utilite)));
   $("pied").textContent = `Suivi mis à jour le ${date(I.genere_le)}.`;
 })();

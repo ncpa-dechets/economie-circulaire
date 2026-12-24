@@ -188,7 +188,7 @@ class Indicateurs(unittest.TestCase):
         self.assertEqual(len(self.fusion([(5, "A-1", 2025, 3, "x"), (6, "A-1", 2025, 4, "x")])[2]), 1)
 
     def test_source_facultative(self):
-        self.assertEqual(self.fusion([(5, "A-1", 2025, 3, None)])[0]["valeurs"][0]["source"], "Transmis par : Achats")
+        self.assertEqual(self.fusion([(5, "A-1", 2025, 3, None)])[0]["valeurs"][0]["source"], "Donnée transmise à l'observatoire")
 
     def test_remarques(self):
         for texte, attendu in [("Vu", {"A-1": "Vu"}), (None, {"A-1": "Avant"}), ("-", {})]:

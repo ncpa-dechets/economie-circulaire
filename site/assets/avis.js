@@ -49,14 +49,14 @@
     return boite;
   }
   const ligne = x => el("article", { class: "avis" },
-    el("div", {}, el("h4", {}, x.nom), el("p", { class: "def" }, x.definition), el("small", {}, `Unité : ${x.unite}. Service concerné : ${x.service}.`)),
+    el("div", {}, el("h4", {}, x.nom), el("p", { class: "def" }, x.definition), el("small", {}, `Unité : ${x.unite}`)),
     el("div", { class: "choix" }, ...question(x, "suivre", Q_SUIVRE, SUIVRE),
       ...(x.mode === "auto" ? [el("span", {}, Q_DONNEE), el("span", { class: "calcul" }, "Oui, calculée automatiquement")] : question(x, "donnee", Q_DONNEE, DONNEE)), remarque(x)));
 
   // Filtres. La liste ne bouge pas pendant qu'on répond : elle n'est refaite qu'au changement de filtre
-  const F = { sans: false, service: "" }, services = x => x.service.split(", ").map(s => s[0].toUpperCase() + s.slice(1));
+  const F = { sans: false };
   function liste() {
-    const vus = I.socle.filter(x => (!F.sans || !avis(x.id).suivre) && (!F.service || services(x).includes(F.service)));
+    const vus = I.socle.filter(x => !F.sans || !avis(x.id).suivre);
     $("liste").replaceChildren(...Object.entries(I.piliers).flatMap(([id, nom]) => {
       const l = vus.filter(x => x.pilier === id);
       return l.length ? [el("h3", {}, nom, el("small", {}, pluriel(l.length, "indicateur"))), ...l.map(ligne)] : [];
@@ -65,8 +65,6 @@
   }
   const vues = [[false, "Tous"], [true, "Sans avis"]].map(([v, t]) => el("button", { type: "button", "aria-pressed": String(v === F.sans), onclick: e => { F.sans = v; vues.forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); liste(); } }, t));
   $("f-vus").append(...vues);
-  $("f-service").append(el("option", { value: "" }, `Tous : ${I.socle.length}`), ...[...new Set(I.socle.flatMap(services))].sort((a, b) => a.localeCompare(b, "fr")).map(s => el("option", { value: s }, `${s} : ${I.socle.filter(x => services(x).includes(s)).length}`)));
-  $("f-service").addEventListener("change", e => { F.service = e.target.value; liste(); });
 
   // Propositions
   function propositions() {

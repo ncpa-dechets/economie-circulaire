@@ -112,9 +112,9 @@ def fusionner(registre, saisies, lignes, avancement, annee_max):
     """Ajoute les lignes du classeur aux saisies. Renvoie (nouvelles saisies, changements, erreurs).
 
     lignes : [(numéro de ligne, code, année, valeur, source)]. Une valeur vidée dont la source est restée est effacée, une ligne vide ou absente est conservée.
-    Sans source, le service est cité. avancement : {code: remarque}. Une remarque vide ne change rien, un tiret l'efface.
+    Sans source, une mention neutre est enregistrée : le site ne nomme pas le service. avancement : {code: remarque}. Une remarque vide ne change rien, un tiret l'efface.
     """
-    modes, services = {x["id"]: x["mode"] for x in registre["socle"]}, {x["id"]: x.get("service") for x in registre["socle"]}
+    modes = {x["id"]: x["mode"] for x in registre["socle"]}
     gardees = {(s["code"], s["annee"]): s for s in saisies["valeurs"]}
     changements, erreurs, vues = [], [], set()
     for n, code, annee, valeur, source in lignes:
@@ -155,7 +155,7 @@ def fusionner(registre, saisies, lignes, avancement, annee_max):
         else:
             vues.add(cle)
             valeur = int(valeur) if valeur == int(valeur) else valeur
-            source = source or f"Transmis par : {services[code]}"
+            source = source or "Donnée transmise à l'observatoire"
             nouveau, ancien = {"code": code, "annee": annee, "valeur": valeur, "source": source}, gardees.get(cle)
             if nouveau != ancien:
                 changements.append(f"{code} {annee} : {ancien['valeur'] if ancien else 'vide'} → {valeur}")
