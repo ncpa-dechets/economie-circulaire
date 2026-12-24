@@ -5,7 +5,7 @@ Où en est l'économie circulaire dans les 38 communes de Normandie Cabourg Pays
 L'entrée du site est une roue cliquable, d'après le schéma de l'ADEME : trois axes et sept piliers (approvisionnement durable, écoconception, écologie industrielle et territoriale, économie de la fonctionnalité, consommation responsable, allongement de la durée d'usage, recyclage).
 
 Chaque page a quatre volets : état des lieux, déjà engagé, ailleurs, à engager. L'état des lieux commence par les indicateurs à suivre, renseignés ou non, dans un bloc replié. Viennent ensuite trois ou quatre chiffres repères, les cartes et les graphiques. Chaque action engagée a un statut (`place`, `prevu`, `envisage`), un porteur et une source, avec la page quand c'est un PDF. Ces textes sont dans `site/assets/piliers.js`, les exemples et les documents dans `site/assets/retours.js`.
-`site/index.html` présente les piliers, `site/explorer.html` donne accès à la carte et aux données détaillées.
+`site/index.html` présente les piliers, `site/sources.html` réunit les sources, les fichiers à télécharger et les précautions de lecture. `site/explorer.html` ne fait que rediriger les anciens liens.
 
 ## Mettre à jour les données
 

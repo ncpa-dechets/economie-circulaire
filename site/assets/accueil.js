@@ -113,8 +113,7 @@
       el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), el("p", {}, "Les barres montrent les indicateurs déjà renseignés. ", el("a", { href: "suivi.html" }, "Voir le suivi de tous les indicateurs")), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
         el("ul", {}, ...PILIERS.filter(p => p.axe === cle).map(p => el("li", {}, el("a", { class: "q", href: "#" + p.id }, el("span", { class: "rond" }, icone(p.icone)), el("div", {}, el("small", {}, p.nom), el("h4", {}, p.q), el("p", {}, p.r), jauge(p)), p.mini()))))))),
       el("section", { class: "large transversal" }, el("h2", {}, "Ce qui concerne tous les piliers"), el("p", {}, "Budget, formation, organisation : ces indicateurs montrent la place de l'économie circulaire dans la collectivité."), blocSuivi({ id: "transversal" }, "Les indicateurs transversaux")),
-      el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#recyclage" }, "Voir la page Recyclage"))),
-      el("section", { class: "large libre" }, el("h3", {}, "Explorer les données"), el("p", {}, "La carte des lieux, le détail par filière et par commune, les chiffres des déchets et les fichiers à télécharger restent accessibles dans un ", el("a", { href: "explorer.html" }, "espace séparé"), ".")));
+      el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#recyclage" }, "Voir la page Recyclage"))));
     return { redessiner: () => {}, cartes: [] };
   }
 
@@ -156,8 +155,7 @@
     const bloc = b => b.vitrine ? sousPartie(b, cartes) : b.fiches ? el("section", { class: "large" }, el("h3", { class: "titre-fiches" }, b.titre), ...figure(b, redessins, cartes)) : el("section", { class: "large pourquoi" }, el("div", { class: "txt" }, el("h3", {}, b.titre), ...b.textes.map(t => el("p", {}, t))), el("div", {}, ...figure(b, redessins, cartes)));
     const premiere = v ? null : e.blocs.find(b => b.vitrine) || e.blocs.find(b => b.carte);
     const constat = [
-      ...(v ? [el("section", { class: "ample" }, el("h3", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))),
-        el("p", {}, el("a", { href: "explorer.html#carte" }, "Chercher un lieu par nom, objet ou commune")))] : []),
+      ...(v ? [el("section", { class: "ample" }, el("h3", {}, e.vitrine.titre), ...v.noeuds, el("div", { class: "constats" }, ...e.vitrine.constats.map(t => el("p", {}, t))))] : []),
       ...(premiere ? [bloc(premiere)] : []),
       el("section", { class: "preuve" }, el("div", { class: "large" }, el("h3", {}, e.preuve.titre), ...(e.preuve.textes || []).map(t => el("p", {}, t)), ...figure(e.preuve, redessins, cartes))),
       ...e.blocs.filter(b => b !== premiere).map(bloc),
@@ -178,10 +176,10 @@
     return { redessiner: () => redessins.forEach(f => f()), cartes: cartes.map(f => f()).filter(Boolean), quitter: suivre(m) };
   }
 
-  // Anciennes adresses du site : elles mènent à la page « Explorer les données »
-  if (["#synthese", "#carte", "#dechets", "#economie", "#methode"].includes(location.hash)) { location.replace("explorer.html" + location.hash); return; }
+  // Anciennes adresses du site
+  if (["#economie", "#methode"].includes(location.hash)) { location.replace("sources.html"); return; }
   // Adresses des anciennes étapes et des anciens thèmes
-  const ANCIENNES = { "#produire": "#approvisionnement", "#nourrir": "#approvisionnement", "#exemple": "#approvisionnement", "#construire": "#ecoconception", "#batir": "#ecoconception", "#cooperer": "#ecologie", "#entreprendre": "#ecologie",
+  const ANCIENNES = { "#carte": "#duree", "#dechets": "#recyclage", "#synthese": "#accueil", "#produire": "#approvisionnement", "#nourrir": "#approvisionnement", "#exemple": "#approvisionnement", "#construire": "#ecoconception", "#batir": "#ecoconception", "#cooperer": "#ecologie", "#entreprendre": "#ecologie",
     "#partager": "#fonctionnalite", "#accueillir": "#consommation", "#faire-durer": "#duree", "#equiper": "#duree", "#recycler": "#recyclage", "#bilan": "#recyclage" };
 
   let page, affiche;

@@ -1,0 +1,7 @@
+/* Page « Sources et données » : reprend l'en-tête, les titres et les bandes des piliers (accueil.css). */
+.question .reponse{max-width:56ch;font-size:22px} .question{padding-bottom:28px}
+.bloc{padding-bottom:48px} .preuve+.bloc{padding-top:48px} .bloc h2,.preuve h2{font-size:28px;margin-bottom:4px} .bloc ul{margin:10px 0 0;padding-left:20px;max-width:80ch} .bloc li{margin:8px 0}
+#t-sources{max-height:none} #t-sources table{font-size:16px} #t-sources :is(th,td){text-align:left;padding:11px 9px} #t-sources :is(th,td):first-child{padding-left:0}
+.fichiers{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 48px}
+.large,main~footer{max-width:1480px}
+@media(max-width:850px){.fichiers{grid-template-columns:minmax(0,1fr)} .question .reponse{font-size:19px} #t-sources :is(th,td){padding:9px 7px}}

@@ -57,6 +57,8 @@ const PILIERS = (() => {
   const flux = D.dechets.flux.map(f => ({ nom: f.nom === "DEEE" ? "Appareils électriques" : f.nom, avant: f[a.annee], apres: f[z.annee], plus: f[z.annee] - f[a.annee] })).filter(f => f.plus >= 100).sort((x, y) => y.plus - x.plus);
   const hausse = z.decheterie_t - a.decheterie_t, cent = v => nb(Math.round(v / 100) * 100), refus = D.dechets.refus.at(-1);
   const parts = [{ cle: "matiere", nom: "Recyclage", couleur: T.bleu }, { cle: "organique", nom: "Compostage", couleur: "#5C8A2E" }, { cle: "energie", nom: "Incinération avec énergie", couleur: "#7A5195" }, { cle: "stockage", nom: "Stockage", couleur: T.rouge }];
+  // Déchets par habitant : évolution, puis comparaison avec les voisins et la moyenne normande
+  const DC = D.dechets.comparaison, NO = D.normandie, plusQueNO = k => pct((DC[0][k] / NO["kg_" + k] - 1) * 100);
   // Les sept piliers
   const AC = C.acces, ZA = C.zones, eco = C.projets.filter(p => p.theme === "ecoconception"), durables = C.projets.filter(p => p.theme === "tourisme");
   const somme = (l, k) => l.reduce((s, x) => s + x[k], 0), nCircuit = c => Q.lieux.filter(l => l.circuit === c && !l.annexe).length, casiers = Q.lieux.filter(l => l.circuit === "panier" && /casier/i.test(l.nom)).length, amap = nCircuit("panier") - casiers;
@@ -247,7 +249,7 @@ const PILIERS = (() => {
         repere("Recycleries et ressourceries", nb(C.recycleries), `L'Auguste et l'ASTA, parmi ${nb(dons.length)} points de don`),
         repere("Commerces d'occasion", nb(F.occasion.etablissements), "friperies, brocantes et dépôts-ventes réunis"),
         repere("Habitants à 15 minutes à pied d'un réparateur", pct(AC.reparation.pied.part), `${pct(AC.reparation.voiture.part)} en voiture`)],
-      vitrine: { titre: `${eviter.length} lieux pour réparer, donner, emprunter ou acheter d'occasion`, lieux: eviter,
+      vitrine: { titre: `${eviter.length} lieux pour réparer, donner, emprunter ou acheter d'occasion`, lieux: eviter, recherche: true,
         categories: CATEGORIES.filter(c => c.id !== "trier"),
         constats: [`${villes[0][0]} et ${villes[1][0]} réunissent ${pct((villes[0][1] + villes[1][1]) / eviter.length * 100)} des lieux. ${nc - servies} communes sur ${nc} n'en ont aucun.`,
           `Pour ${loin.length} communes, la recyclerie la plus proche est hors du territoire. ${maxi.nom} est la plus éloignée, à ${nb(maxi.recyclerie.km)} km à vol d'oiseau.`] },
@@ -290,6 +292,12 @@ const PILIERS = (() => {
         repere("Tonnages en déchèterie", `${cent(z.decheterie_t)} t`, `${cent(a.decheterie_t)} t en ${a.annee}`)],
       preuve: { titre: "Le recyclage progresse lentement", unite: "Part des tonnages selon le premier traitement, en %", legende: parts.map(p => [p.nom, p.couleur]), dessin: h => empile(h, { donnees: S, parts, hauteur: 300 }), note: "Le stockage comprend les déchets inertes, comme les gravats." },
       blocs: [
+        { titre: `${pct((z.dma_insee / a.dma_insee - 1) * 100)} de déchets en plus par habitant depuis ${a.annee}`, unite: "Kilogrammes par habitant, gravats compris", legende: [["Par habitant à l'année", T.rouge], ["Avec résidences secondaires", T.bleu]],
+          textes: ["Les quantités ont reculé jusqu'en 2020, puis nettement augmenté en 2021. Depuis, elles varient peu.", "La population avec résidences secondaires, ou population DGF, n'est connue qu'à partir de 2018."],
+          dessin: h => courbes(h, { annees: S.map(s => s.annee), unite: "kg", hauteur: 270, series: [{ nom: "Par habitant à l'année", couleur: T.rouge, valeurs: S.map(s => s.dma_insee) }, { nom: "Avec résidences secondaires", couleur: T.bleu, valeurs: S.map(s => s.dma_dgf) }] }) },
+        { titre: "Plus de déchets par habitant que la moyenne normande", unite: `Kilogrammes par habitant en ${D.dechets.annee_comparaison}, gravats compris`, choix: POPULATION,
+          textes: [`L'écart est de ${plusQueNO("insee")} par habitant à l'année. Il tombe à ${plusQueNO("dgf")} en comptant les résidences secondaires, une mesure plus juste pour un territoire touristique.`, "La comparaison suppose que les gravats sont comptés partout de la même façon, ce qui reste à confirmer."],
+          dessin: (h, k) => barresAdaptees(h, { unite: "kg par habitant", couleur: T.rouge, reperes: [{ nom: "Normandie", valeur: NO["kg_" + k] }], lignes: [...DC].sort((x, y) => y[k] - x[k]).map(c => ({ nom: c.nom, valeur: c[k], fort: c === DC[0], detail: [{ valeur: `${nb(c.insee)} kg`, nom: "par habitant à l'année" }, { valeur: `${nb(c.dgf)} kg`, nom: "avec résidences secondaires" }] })) }) },
         { titre: "Les gravats tirent la hausse en déchèterie", unite: `Tonnes supplémentaires en déchèterie, ${a.annee}-${z.annee}`,
         textes: [`Les déchèteries reçoivent ${cent(hausse)} tonnes de plus qu'en ${a.annee}. Les gravats en représentent ${pct(flux[0].plus / hausse * 100)}, sans compter ceux que les entreprises traitent elles-mêmes.`, `Les ordures résiduelles, elles, ont reculé de ${cent(a.omr_t - z.omr_t)} tonnes.`],
         dessin: h => barresAdaptees(h, { unite: "t", couleur: T.rouge, lignes: flux.map((f, i) => ({ nom: f.nom, valeur: f.plus, fort: i === 0, detail: [{ valeur: `${nb(f.avant)} t`, nom: `en ${a.annee}` }, { valeur: `${nb(f.apres)} t`, nom: `en ${z.annee}` }] })) }) },
@@ -297,7 +305,7 @@ const PILIERS = (() => {
           textes: [`La collecte à domicile est passée de ${cent(v0.domicile)} à ${cent(v1.domicile)} tonnes depuis ${v0.annee}, tandis que les apports en déchèterie gagnaient ${cent(v1.decheterie - v0.decheterie)} tonnes.`, `Au total, la quantité n'a presque pas changé : ${cent(v1.decheterie + v1.domicile)} tonnes.`],
           dessin: h => courbes(h, { annees: veg.map(x => x.annee), unite: "t", hauteur: 260, series: [{ nom: "Déchets verts en déchèterie", couleur: "#5C8A2E", valeurs: veg.map(x => x.decheterie) }, { nom: "Collecte à domicile", couleur: T.ambre, valeurs: veg.map(x => x.domicile) }] }) },
         { id: "points-de-tri", titre: "Où trier et rapporter ?", vers: "Voir la carte des points de tri", chapeau: "Bornes, déchèteries et commerces qui reprennent des objets usagés. Cliquez sur un repère pour voir ce qui est accepté.",
-          vitrine: { lieux: tri, categories: TRI, constats: [`${pav.length} points d'apport volontaire publics couvrent ${pavCommunes} communes sur ${nc}. Il existe aussi ${D.dechets.sites.filter(s => s[z.annee] > 0).length} déchèteries, dont une pour les professionnels.`,
+          vitrine: { lieux: tri, categories: TRI, recherche: true, constats: [`${pav.length} points d'apport volontaire publics couvrent ${pavCommunes} communes sur ${nc}. Il existe aussi ${D.dechets.sites.filter(s => s[z.annee] > 0).length} déchèteries, dont une pour les professionnels.`,
             `${nb(reprises)} lieux reprennent des matériaux de chantier, selon l'ADEME. La liste est à compléter.`, "Les bornes à biodéchets et les sites de compostage partagé ne figurent pas dans la base publique.",
             ...solidaires("recyclage").map(s => `${s.nom}, à ${s.ville} : ${s.texte[0].toLowerCase() + s.texte.slice(1)}`)] } }],
       attention: ["Une partie de la hausse est peut-être un report", `La collecte des végétaux, biodéchets et encombrants a perdu ${cent(C.report_t)} tonnes depuis ${a.annee}. Une part a pu être apportée en déchèterie. Même si c'était le cas de tout ce tonnage, la hausse y resterait de ${cent(hausse - C.report_t)} tonnes.`],
@@ -322,7 +330,7 @@ const PILIERS = (() => {
         ["recycler", "Les gravats", "Trier sur le chantier et demander des granulats recyclés dans le prochain marché de voirie."],
         ["recycler", "Le fumier", "Étudier avec les éleveurs et les haras son usage local : compostage, épandage, méthanisation."],
         ["eviter", "Les six autres piliers", "Suivre chaque année ce que chacun retire du total : c'est là que la quantité se joue, avant la poubelle."]],
-      sources: [`Tonnages : ADEME, SINOE, ${a.annee}-${z.annee}. Les données de ${z.annee} peuvent encore être révisées.`, "Coût : ADEME, SINOE, coût aidé par habitant à l'année, dernière année publiée.", "Végétaux : ADEME, SINOE. La collecte à domicile est le tonnage composté moins les apports en déchèterie. Les années sans enquête ne figurent pas sur la courbe.", "Recyclage et compostage. " + fiche("REC-3").note, SOURCE_ESS, "Points de tri : ADEME, base des acteurs de l'économie circulaire.", "Population DGF : elle ajoute notamment un habitant par résidence secondaire. C'est une convention, pas une mesure de la fréquentation."] }
+      sources: [`Tonnages : ADEME, SINOE, ${a.annee}-${z.annee}. Les données de ${z.annee} peuvent encore être révisées.`, `Comparaison : ADEME, SINOE, ${D.dechets.annee_comparaison}. Moyenne normande : ${NO.source}, ${NO.annee}.`, "Coût : ADEME, SINOE, coût aidé par habitant à l'année, dernière année publiée.", "Végétaux : ADEME, SINOE. La collecte à domicile est le tonnage composté moins les apports en déchèterie. Les années sans enquête ne figurent pas sur la courbe.", "Recyclage et compostage. " + fiche("REC-3").note, SOURCE_ESS, "Points de tri : ADEME, base des acteurs de l'économie circulaire.", "Population DGF : elle ajoute notamment un habitant par résidence secondaire. C'est une convention, pas une mesure de la fréquentation."] }
   ];
 
   return piliers;

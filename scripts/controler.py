@@ -167,6 +167,7 @@ def controler_themes(d, site, texte):
 
     serie, flux = site["dechets"]["serie"], site["dechets"]["flux"]
     a, z = serie[0], serie[-1]
+    hab = {x["annee"]: x["dma_insee"] for x in serie}
     pros = [v for k, v in next(x for x in site["dechets"]["sites"] if "professionnels" in x["nom"]).items() if k != "nom" and v]
     hausses = {f["nom"]: f[str(z["annee"])] - f[str(a["annee"])] for f in flux}
     for vrai, constat in [
@@ -190,6 +191,9 @@ def controler_themes(d, site, texte):
         (acc["circuits"]["pied"]["part"] < 90, "consommation : acheter au plus près sans voiture n'est pas possible partout"),
         (max(hausses, key=hausses.get) == "Déblais et gravats", "recyclage : les gravats tirent la hausse"),
         ((z["matiere"] + z["organique"]) / z["dma_t"] > (a["matiere"] + a["organique"]) / a["dma_t"] and z["dma_t"] > a["dma_t"], "recyclage : recyclage et tonnages en hausse"),
+        (all(site["dechets"]["comparaison"][0][k] > site["normandie"]["kg_" + k] for k in ("insee", "dgf")), "recyclage : plus de déchets par habitant que la moyenne normande"),
+        (hab[2017] > hab[2018] > hab[2019] > hab[2020] and hab[2021] > 1.1 * hab[2020] and z["dma_insee"] > a["dma_insee"] and all(ecart(v, hab[2021]) < .05 for n, v in hab.items() if n > 2021),
+         "recyclage : déchets par habitant en recul jusqu'en 2020, en hausse en 2021, puis presque stables"),
     ]:
         verifier(vrai, f"constat toujours vrai, {constat} (sinon, réécrire site/assets/piliers.js)")
 

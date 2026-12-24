@@ -1,4 +1,4 @@
-/* Briques communes aux cartes du site (piliers et « Explorer les données ») : fond, catégories à icônes, repères, regroupement des lieux proches. */
+/* Briques communes aux cartes des piliers : fond, catégories à icônes, repères, regroupement des lieux proches. */
 "use strict";
 const RAMPE = ["#EEF0E6", "#CDD4B4", "#A3AF82", "#74834F", "#434E2B"];
 
@@ -83,15 +83,15 @@ function ficheCircuit(l) {
     el("p", { class: "note" }, "Source : ", ...l.sources.flatMap((s, i) => [i ? ", " : null, el("a", { href: sources[s].lien, target: "_blank", rel: "noopener" }, sources[s].nom)]))));
 }
 
-function ficheLieu(l, complete) {
+function ficheLieu(l) {
   if (l.circuit) return ficheCircuit(l);
   const c = categorie(l);
-  return el("div", { class: "fiche", style: `--c:${c.couleur}` }, el("span", { class: "rond" }, icone(c.id)), el("div", {}, el("b", {}, l.nom), complete ? el("p", {}, l.type) : null, el("p", {}, [l.adresse, l.ville].filter(Boolean).join(", ")),
+  return el("div", { class: "fiche", style: `--c:${c.couleur}` }, el("span", { class: "rond" }, icone(c.id)), el("div", {}, el("b", {}, l.nom), el("p", {}, l.type), el("p", {}, [l.adresse, l.ville].filter(Boolean).join(", ")),
     el("p", { class: "gestes" }, ...l.gestes.map(g => el("span", {}, window.DONNEES.libelles.gestes[g].nom))), l.objets.length ? el("p", {}, l.objets.join(", ")) : null,
-    complete && l.bonus ? el("p", {}, "Propose le bonus réparation") : null,
+    l.bonus ? el("p", {}, "Propose le bonus réparation") : null,
     l.place ? null : el("p", {}, "Position erronée dans la base ADEME : ce lieu n'est pas placé sur la carte."),
     /^https?:/.test(l.web) ? el("p", {}, el("a", { href: l.web, target: "_blank", rel: "noopener" }, "Site internet")) : null,
-    complete && l.maj ? el("p", { class: "note" }, `Fiche mise à jour le ${new Date(l.maj + "T12:00").toLocaleDateString("fr-FR")}`) : null));
+    l.maj ? el("p", { class: "note" }, `Fiche mise à jour le ${new Date(l.maj + "T12:00").toLocaleDateString("fr-FR")}`) : null));
 }
 
 /* Communes teintées, alentours estompés par un cadre percé par les communes */
@@ -103,14 +103,14 @@ function territoire() {
 }
 
 /* Repères des lieux, regroupés quand ils se touchent. Renvoie une fonction (lieux, catégorie active) à rappeler après chaque filtre. */
-function coucheLieux(map, calque, complete) {
+function coucheLieux(map, calque) {
   const marqueurs = new Map(), rayonSeul = l => l.tri ? 13 : ({ recyclerie: 20, trier: 12 })[categorie(l).id] || 16;
   const rayon = g => g.lieux.length > 1 ? 21 + Math.min(12, g.lieux.length / 2) : rayonSeul(g.lieux[0]);
   let lieux = [], actif = TOUT;
   const couleurDe = l => actif === TOUT ? categorie(l) : actif;
   const repere = (l, decalage) => {
     const t = 2 * rayonSeul(l), c = couleurDe(l);
-    return L.marker([l.lat, l.lon], { title: l.nom, alt: `${l.nom}, ${l.ville}`, zIndexOffset: 10 * t, icon: L.divIcon({ className: "repere", iconSize: [t, t], iconAnchor: [t / 2 - decalage, t / 2], popupAnchor: [decalage, -t / 2], html: el("span", { class: "rond", style: `--c:${c.couleur}` }, icone(c.id)) }) }).bindPopup(() => ficheLieu(l, complete), { maxWidth: 300 });
+    return L.marker([l.lat, l.lon], { title: l.nom, alt: `${l.nom}, ${l.ville}`, zIndexOffset: 10 * t, icon: L.divIcon({ className: "repere", iconSize: [t, t], iconAnchor: [t / 2 - decalage, t / 2], popupAnchor: [decalage, -t / 2], html: el("span", { class: "rond", style: `--c:${c.couleur}` }, icone(c.id)) }) }).bindPopup(() => ficheLieu(l), { maxWidth: 300 });
   };
   // Groupe : un anneau partagé entre les catégories présentes, avec le nombre de lieux au centre
   const groupe = g => {
@@ -144,13 +144,33 @@ function coucheLieux(map, calque, complete) {
   return { marqueurs, afficher: (l, c) => { lieux = l; actif = c; tracer(); } };
 }
 
-/* Grande carte d'un pilier : v = { categories, lieux, note }. La note remplace la précision affichée quand tous les lieux sont visibles. */
+/* Champs de recherche d'une carte. La liste des résultats n'apparaît que si l'un d'eux est rempli. */
+function recherche(lieux, filtrer) {
+  const options = (tous, l) => [el("option", { value: "" }, tous), ...l.map(([v, n]) => el("option", { value: v }, n))], sansAccent = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const objets = window.DONNEES.libelles.objets.filter(o => lieux.some(l => l.objets.includes(o))), communes = window.DONNEES.communes.filter(c => lieux.some(l => l.commune === c.code)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const texte = el("input", { type: "search", placeholder: "Nom, adresse, objet…", autocomplete: "off", oninput: filtrer });
+  const objet = el("select", { oninput: filtrer }, ...options("Tous les objets", objets.map(o => [o, o]))), commune = el("select", { oninput: filtrer }, ...options("Toutes les communes", communes.map(c => [c.code, c.nom])));
+  const mots = () => sansAccent(texte.value.trim());
+  return {
+    noeud: el("div", { class: "recherche", role: "search" }, el("label", {}, "Chercher un lieu", texte), el("label", {}, "Type d'objet", objet), el("label", {}, "Commune", commune)),
+    active: () => !!(mots() || objet.value || commune.value), commune: () => commune.value,
+    test: l => (!objet.value || l.objets.includes(objet.value)) && (!commune.value || l.commune === commune.value) && (!mots() || sansAccent([l.nom, l.adresse, l.ville, l.type, ...l.objets].join(" ")).includes(mots()))
+  };
+}
+
+/* Grande carte d'un pilier : v = { categories, lieux, note, recherche }. La note remplace la précision affichée quand tous les lieux sont visibles. */
 function vitrine(v) {
   const plan = el("div", { class: "plan", role: "region", "aria-label": "Carte des lieux" }), etat = el("p", { class: "note", role: "status" });
-  let montrer = () => {};
+  const liste = el("ul", { class: "liste", "aria-label": "Lieux trouvés", hidden: true });
+  let montrer = () => {}, ouvrir = () => {}, actif = TOUT;
+  const champs = v.recherche ? recherche(v.lieux, () => choisir(actif)) : null;
   function choisir(c) {
-    const vus = v.lieux.filter(c.test), hors = vus.filter(l => !l.place).length;
-    etat.textContent = `${pluriel(vus.length - hors)} sur la carte.` + (hors ? ` ${pluriel(hors)} en plus, dont la position est erronée dans la base ADEME.` : "") + (c === TOUT ? " " + (v.note || "Un lieu qui propose plusieurs services est compté dans chaque catégorie.") : "");
+    actif = c;
+    const cherche = !!champs?.active(), vus = v.lieux.filter(l => c.test(l) && (!cherche || champs.test(l))), hors = vus.filter(l => !l.place).length;
+    liste.hidden = !cherche || !vus.length;
+    liste.replaceChildren(...(cherche ? vus : []).map(l => { const k = c === TOUT ? categorie(l) : c; return el("li", {}, el("button", { type: "button", onclick: () => ouvrir(l) }, el("span", { class: "rond", style: `--c:${k.couleur}` }, icone(k.id)), el("span", {}, l.nom, el("small", {}, [l.tri && l.adresse ? l.adresse : l.type, l.ville].join(", ") + (l.place ? "" : " (position à vérifier)"))))); }));
+    if (cherche && !vus.length) { etat.textContent = "Aucun lieu ne correspond. Élargissez la recherche."; montrer(vus, c); return; }
+    etat.textContent = `${pluriel(vus.length - hors)} sur la carte.` + (hors ? ` ${pluriel(hors)} en plus, dont la position est erronée dans la base ADEME.` : "") + (c === TOUT && !cherche ? " " + (v.note || "Un lieu qui propose plusieurs services est compté dans chaque catégorie.") : "");
     montrer(vus, c);
   }
   function demarrer() {
@@ -159,11 +179,18 @@ function vitrine(v) {
     const cadrer = () => { if (!plan.isConnected) return; map.invalidateSize(); map.fitBounds(limites, { padding: [14, 14], animate: false }); };
     cadrer(); fond(); voile.addTo(map); contours.addTo(map); calque.addTo(map);
     const couche = coucheLieux(map, calque);
-    montrer = (l, c) => { map.closePopup(); map.fitBounds(limites, { padding: [14, 14], animate: false }); couche.afficher(l, c); };
+    // Commune choisie : la carte s'y recentre
+    const cadre = () => { let b = limites; const code = champs?.commune(); if (code) contours.eachLayer(x => { if (x.feature.properties.code_insee === code) b = x.getBounds(); }); return b; };
+    ouvrir = l => {
+      if (l.place) { map.setView([l.lat, l.lon], Math.max(map.getZoom(), 16), { animate: false }); couche.marqueurs.get(l.id)?.openPopup(); }
+      else L.popup().setLatLng(limites.getCenter()).setContent(ficheLieu(l)).openOn(map);
+      plan.scrollIntoView({ block: "center" });
+    };
+    montrer = (l, c) => { map.closePopup(); map.fitBounds(cadre(), { padding: [14, 14], animate: false }); couche.afficher(l, c); };
     map.on("resize", e => { if (Math.abs(e.newSize.x - e.oldSize.x) > 40) cadrer(); });
     choisir(TOUT);
     requestAnimationFrame(cadrer);
     return map;
   }
-  return { noeuds: [el("div", { class: "vitrine" }, boutonsCategories(v.categories, v.lieux, choisir), plan), etat], demarrer };
+  return { noeuds: [champs?.noeud, el("div", { class: "vitrine" }, boutonsCategories(v.categories, v.lieux, choisir), plan), etat, champs && liste].filter(Boolean), demarrer };
 }
