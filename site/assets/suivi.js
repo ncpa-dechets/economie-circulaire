@@ -2,13 +2,13 @@
 "use strict";
 (() => {
   const I = window.INDICATEURS, $ = id => document.getElementById(id), docs = I.documents;
-  const ETATS = { jour: "À jour", ancien: "À actualiser", vide: "À collecter" };
+  const ETATS = { jour: "À jour", ancien: "À actualiser", vide: "À demander ou à collecter" };
   const compte = e => I.socle.filter(x => x.etat === e).length, date = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const page = x => docs[x.doc].lien + (x.page ? "#page=" + x.page : ""), externe = (href, ...t) => el("a", { href, target: "_blank", rel: "noopener" }, ...t);
   const renvoi = x => externe(page(x), `${docs[x.doc].court}, ${x.ref}${x.page ? ", p. " + x.page : ""}`);
 
   const repris = I.socle.filter(x => x.documents.length).length;
-  $("resume").textContent = `${I.socle.length} indicateurs proposés pour faire vivre l'observatoire. ${repris} viennent de documents déjà adoptés ou du référentiel de l'ADEME. ${compte("jour")} sont à jour, ${compte("vide") + compte("ancien")} restent à remplir.`;
+  $("resume").textContent = `${I.socle.length} indicateurs proposés pour faire vivre l'observatoire. ${repris} viennent de documents déjà adoptés ou de la liste de l'ADEME. ${compte("jour")} sont à jour, ${compte("vide") + compte("ancien")} restent à remplir.`;
 
   // La liste, par pilier
   const valeur = (x, v) => el("b", {}, nb(v, v % 1 ? x.decimales : 0));
@@ -18,7 +18,7 @@
       el("div", {}, el("p", {}, x.definition), x.depart ? el("p", {}, `Point de départ : ${x.depart}.`) : null, x.note ? el("p", {}, x.note) : null,
         suite.length > 1 ? el("table", {}, el("thead", {}, el("tr", {}, ...suite.map(v => el("th", { scope: "col" }, String(v[0]))))), el("tbody", {}, el("tr", {}, ...suite.map(v => el("td", {}, nb(v[1], x.decimales)))))) : null),
       el("dl", {},
-        ...ligne("Documents", ...(x.documents.length ? x.documents.map(d => el("div", {}, renvoi(d))) : ["Aucun. Ajouté par l'observatoire"])),
+        ...ligne("Documents", ...(x.documents.length ? x.documents.map(d => el("div", {}, renvoi(d))) : ["Aucun. Ajouté par l'observatoire"])), ...x.documents.filter(d => d.ecart).flatMap(d => ligne("Différence avec l'ADEME", d.ecart)),
         ...ligne("Source", x.source, ...(x.valeurs.at(-1)?.[2] ? [el("div", {}, x.valeurs.at(-1)[2])] : [])), ...ligne("Service", x.service),
         ...ligne("Remplissage", x.mode === "auto" ? "Automatique" : "À saisir dans Excel", `, ${x.frequence.toLowerCase()}`),
         ...(x.avancement ? ligne("Où en est-on", x.avancement) : []), ...ligne("Code", x.id)));
@@ -29,7 +29,7 @@
       return !vus.length ? [] : [el("h3", {}, nom, el("small", {}, `${tous.filter(x => x.etat === "jour").length} à jour sur ${tous.length}`)), ...vus.map(x => {
         const v = x.valeurs.at(-1);
         return el("details", { class: "ind" }, el("summary", {},
-          el("span", { class: "nom" }, x.nom, el("small", {}, x.unite)),
+          el("span", { class: "nom" }, x.nom, el("small", {}, x.unite + (x.documents.some(d => d.doc === "ademe" && !d.ecart) ? ", indicateur ADEME" : ""))),
           el("span", { class: "val" }, ...(v ? [valeur(x, v[1]), el("small", {}, `en ${v[0]}`)] : [el("small", {}, x.service)])),
           el("small", { class: "but" }, x.cible ? "Objectif : " + x.cible.texte : "Pas d'objectif chiffré"),
           el("span", { class: "pastille " + x.etat }, ETATS[x.etat])), fiche(x));

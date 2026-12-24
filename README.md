@@ -48,7 +48,8 @@ Pour intégrer une copie remplie par un autre service : `python scripts/indicate
 
 - La liste, les documents et le recensement sont dans `data/config/indicateurs.json`. Pour ajouter un indicateur, copier une ligne de `socle` et lui donner un nouveau code. Ne jamais réutiliser un code.
 - Les valeurs saisies sont dans `data/config/indicateurs_saisies.json`, écrit par le script. Passer par Excel, pas par ce fichier.
-- Chaque pilier montre ses indicateurs, renseignés ou non. Un indicateur sans valeur a un champ `collecte` dans `indicateurs.json` : `demander` (la donnée existe sans doute) ou `organiser` (le suivi reste à mettre en place). Il lui faut aussi un texte « Où en est-on », saisi dans le classeur.
+- Chaque pilier montre ses indicateurs, renseignés ou non. Un indicateur sans valeur s'affiche « À demander ou à collecter ». Il lui faut un texte « Où en est-on », saisi dans le classeur. Ceux du groupe « Transversal » sont sur l'accueil.
+- Les indicateurs de l'ADEME portent un code (`eci_…`, `cae_…`) et renvoient au document `ademe`. Si la mesure s'écarte de sa définition, le dire dans `ecart`, à côté du code : la fiche l'explique et perd la mention « Indicateur ADEME ». Le document `referentiel` est la grille d'actions en PDF : elle donne des seuils, pas des indicateurs.
 - Une valeur automatique reprend un chiffre déjà calculé pour le site (`automatiques` dans `scripts/indicateurs.py`). Les comptages SIRENE, connus seulement au jour de la collecte, sont conservés une fois par an.
 
 ## Règles

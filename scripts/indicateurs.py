@@ -17,7 +17,7 @@ from commun import CONFIG, SITE, ecrire, lire_json
 REGISTRE, SAISIES = CONFIG / "indicateurs.json", CONFIG / "indicateurs_saisies.json"
 PAGE, CLASSEUR = SITE / "data" / "indicateurs.js", SITE / "data" / "suivi-indicateurs.xlsx"
 FEUILLES = {"suivi": "Suivi", "saisie": "Saisie", "auto": "Valeurs automatiques"}
-ETATS = {"jour": "À jour", "ancien": "À actualiser", "vide": "À collecter"}
+ETATS = {"jour": "À jour", "ancien": "À actualiser", "vide": "À demander ou à collecter"}
 PERSONNEL = re.compile(r"[\w.]+@[\w-]+\.\w+|(?<!\d)0[1-9](?:[ .-]?\d{2}){4}(?!\d)")
 
 
@@ -43,6 +43,8 @@ def automatiques(d, c):
         "REC-3": {x["annee"]: (x["matiere"] + x["organique"]) / total(x) * 100 for x in serie},
         "REC-4": {x["annee"]: x["taux"] for x in d["dechets"]["refus"]},
         "REC-5": {x["annee"]: x["verre_insee"] for x in serie},
+        "REC-8": {x["annee"]: x["stockage"] / total(x) * 100 for x in serie},
+        "REC-9": {x["annee"]: x["eur_insee"] for x in d["dechets"]["couts"]},
     }
     return {code: {a: round(x, 1) for a, x in s.items() if x is not None} for code, s in v.items()}
 
@@ -50,7 +52,7 @@ def automatiques(d, c):
 def photographies(d):
     """Comptages connus seulement au jour de la collecte : une valeur est gardée par année, pour former une série."""
     filieres = {f["id"]: f["etablissements"] for f in d["economie"]["filieres"]}
-    return int(d["sirene_au"][:4]), {"FON-1": filieres["location"], "DUR-3": filieres["reparation"]}
+    return int(d["sirene_au"][:4]), {"FON-1": filieres["location"], "DUR-3": filieres["reparation"], "DUR-5": round(filieres["occasion"] / d["economie"]["etablissements_total"] * 100, 1)}
 
 
 def etat(valeurs, attendue):
@@ -244,7 +246,7 @@ def ecrire_classeur(p, chemin):
     autos = [(x, a, v) for x in p["socle"] if x["mode"] == "auto" for a, v in x["valeurs"]]
     fin = {"saisie": 4 + len(saisies) + 150, "auto": 4 + len(autos)}
     zone = lambda cle, col: f"'{FEUILLES[cle]}'!${col}$5:${col}${fin[cle]}"
-    colonnes = [("Code", 9), ("Pilier", 24), ("Indicateur", 38), ("Unité", 19), ("Dernière année", 10), ("Dernière valeur", 11), ("Cible", 10), ("Objectif", 32), ("État", 14), ("Où en est-on", 34),
+    colonnes = [("Code", 9), ("Pilier", 24), ("Indicateur", 38), ("Unité", 19), ("Dernière année", 10), ("Dernière valeur", 11), ("Cible", 10), ("Objectif", 32), ("État", 18), ("Où en est-on", 34),
                 ("Documents d'origine", 44), ("Source de la donnée", 34), ("Service", 28), ("Remplissage", 14), ("Ce qui est mesuré", 60), ("Remarque", 52)]
     ws = feuille(FEUILLES["suivi"], "Suivi des indicateurs", "", colonnes, "#5D6643", 4)
     n0, n1 = 6, 5 + len(p["socle"])
@@ -271,9 +273,9 @@ def ecrire_classeur(p, chemin):
         ws.write_formula(l, 8, f'=IF($E{n}="","{ETATS["vide"]}",IF($E{n}>=$C$2,"{ETATS["jour"]}","{ETATS["ancien"]}"))', gras, ETATS[x["etat"]])
         ws.write(l, 9, x.get("avancement", ""), jaune)
         ws.write(l, 10, "\n".join(map(ref, x["documents"])) or "Ajouté par l'observatoire", texte)
-        for k, t in enumerate([x["source"], x["service"], "Automatique" if x["mode"] == "auto" else "À saisir", x["definition"], " ".join(filter(None, [x.get("depart") and "Départ : " + x["depart"] + ".", x.get("note")]))], 11):
+        for k, t in enumerate([x["source"], x["service"], "Automatique" if x["mode"] == "auto" else "À saisir", x["definition"], " ".join(filter(None, [x.get("depart") and "Départ : " + x["depart"] + ".", x.get("note"), *(r.get("ecart") for r in x["documents"])]))], 11):
             ws.write(l, k, t, texte)
-        ws.set_row(l, 15.5 * max(2, len(x["documents"]), -(-len(x["definition"]) // 56), -(-len(x["nom"]) // 34), 3 if cible.get("doc") else 2, -(-len(x.get("note", "") + x.get("depart", "")) // 46)))
+        ws.set_row(l, 15.5 * max(2, len(x["documents"]), -(-len(x["definition"]) // 56), -(-len(x["nom"]) // 34), 3 if cible.get("doc") else 2, -(-len(x.get("note", "") + x.get("depart", "") + "".join(r.get("ecart", "") for r in x["documents"])) // 46)))
     for cle, fond, encre in (("jour", "#DDE8CF", "#3F4A2B"), ("ancien", "#FBE7CC", "#7A4A0C"), ("vide", "#F3DDDE", "#8E141C")):
         ws.conditional_format(n0 - 1, 8, n1 - 1, 8, {"type": "cell", "criteria": "==", "value": f'"{ETATS[cle]}"', "format": wb.add_format({"bg_color": fond, "font_color": encre})})
     ws.autofilter(4, 0, n1 - 1, len(colonnes) - 1)
@@ -346,7 +348,7 @@ def main():
     ecrire(SAISIES, json.dumps(saisies, ensure_ascii=False, indent=1) + "\n")
     ecrire(PAGE, "window.INDICATEURS=" + json.dumps(p, ensure_ascii=False) + ";\n")
     n = [sum(x["etat"] == e for x in p["socle"]) for e in ETATS]
-    print(f"Indicateurs : {len(p['socle'])} suivis, dont {n[0]} à jour, {n[1]} à actualiser et {n[2]} à collecter. {len(p['recensement'])} recensés dans les documents.")
+    print(f"Indicateurs : {len(p['socle'])} suivis, dont {n[0]} à jour, {n[1]} à actualiser et {n[2]} à demander ou à collecter. {len(p['recensement'])} recensés dans les documents.")
 
 
 if __name__ == "__main__":

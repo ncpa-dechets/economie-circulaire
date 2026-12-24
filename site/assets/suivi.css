@@ -6,7 +6,7 @@
 
 /* Liste : un pilier, puis une ligne dépliable par indicateur */
 #liste h3{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:19px;margin:32px 0 0;padding-bottom:8px;border-bottom:3px solid var(--encre)} #liste h3 small{font-size:15px;font-weight:400;color:var(--ardoise);white-space:nowrap}
-.ind{margin:0;font-size:17px;border-bottom:1px solid var(--vert)} .ind summary{display:grid;grid-template-columns:minmax(0,1fr) 190px 190px 122px;gap:4px 20px;align-items:center;width:auto;padding:12px 0;color:inherit;list-style:none} .ind summary::-webkit-details-marker{display:none}
+.ind{margin:0;font-size:17px;border-bottom:1px solid var(--vert)} .ind summary{display:grid;grid-template-columns:minmax(0,1fr) 190px 190px 212px;gap:4px 20px;align-items:center;width:auto;padding:12px 0;color:inherit;list-style:none} .ind summary::-webkit-details-marker{display:none}
 .ind summary:hover .nom,.ind[open] .nom{text-decoration:underline;text-underline-offset:3px} .ind .nom{font-weight:600;line-height:1.3} .ind summary small{display:block;font-size:15px;color:var(--ardoise);line-height:1.35} .ind summary .nom small{display:inline-block;font-weight:400;width:100%} .ind .val b{font-size:20px;font-variant-numeric:tabular-nums}
 .pastille{justify-self:start;font-size:15px;font-weight:600;border-radius:12px;padding:1px 11px;white-space:nowrap} .pastille.jour{background:#5D6643;color:#fff} .pastille.ancien{background:#F6DDB8;color:#6B400A} .pastille.vide{background:var(--craie);color:#8E141C;box-shadow:inset 0 0 0 1px #C98A8E}
 .fiche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;padding:4px 0 24px} .fiche p{max-width:60ch} .fiche p+p{margin-top:8px}

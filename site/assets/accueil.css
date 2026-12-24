@@ -135,9 +135,11 @@ footer{max-width:var(--col);margin:0 auto}
 .a-suivre h3{font-size:20px} .a-suivre summary::after{content:"Voir le détail";margin-left:auto;font-size:16px;color:#17618F;text-decoration:underline} .a-suivre[open] summary::after{content:"Replier"} .a-suivre .jauge{margin:0;font-size:16px}
 .suivis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
 .suivis li{background:var(--craie);display:flex;flex-direction:column;align-items:flex-start;border:1.5px solid var(--c);border-radius:8px;padding:18px 20px} .suivis li.vide{border:1.5px dashed #9A958A}
-.suivis h4{font-size:20px;line-height:1.3;margin:8px 0 4px;text-wrap:balance} .suivis .valeur{margin-bottom:8px} .suivis .valeur b{font-size:30px;line-height:1.15} .suivis .vide .valeur{color:var(--ardoise)}
+.suivis:has(>li:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.suivis .remarque{font-size:16px;color:var(--ardoise);margin-top:6px} .suivis h4{font-size:20px;line-height:1.3;margin:8px 0 4px;text-wrap:balance} .suivis .valeur{margin-bottom:8px} .suivis .valeur b{font-size:30px;line-height:1.15} .suivis .vide .valeur{color:var(--ardoise)}
 .suivis dl{margin:12px 0 0;font-size:16px;line-height:1.4} .suivis dt{color:var(--ardoise);font-size:15px} .suivis dd{margin:0 0 8px} .suivis small{font-size:15px;color:var(--ardoise);margin-top:auto;padding-top:8px}
-.statut.jour{background:#5D6643;color:#fff} .statut.ancien,.statut.demander{background:#F6DDB8;color:#6B400A} .statut.organiser,.statut.vide{border:1px solid #9A958A}
+.statut.jour{background:#5D6643;color:#fff} .statuts{display:flex;flex-wrap:wrap;gap:6px} .statut.ademe{background:#DCE9F3;color:#154A6E} .transversal{--c:var(--ardoise);padding-top:36px} .transversal h2{font-size:24px;margin-bottom:6px} .transversal p{max-width:68ch} .transversal .a-suivre{margin-top:14px}
+.statut.ancien{background:#F6DDB8;color:#6B400A} .statut.vide{border:1px solid #9A958A}
 
 /* Bandeau de titre : photo de fond, voile sombre plus dense du côté du texte */
 .bandeau{position:relative;isolation:isolate;overflow:hidden;background:#2B322F;color:#fff}

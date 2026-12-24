@@ -29,16 +29,25 @@
   "EIT-3": "Absent du rapport annuel déchets 2025. À demander au service.",
   "CON-2": "Absent du rapport annuel déchets 2025. À demander au service.",
   "DUR-1": "Tonnage non communiqué dans le rapport annuel déchets 2025. À demander aux associations.",
-  "EIT-1": "Une enquête est prévue auprès des entreprises de la zone d'activités de Dives-sur-Mer (plan climat, p. 58).",
-  "EIT-2": "À compter dès les premières actions communes, après l'enquête prévue à Dives-sur-Mer.",
+  "EIT-1": "Enquête prévue dans la zone d'activités de Dives-sur-Mer (plan climat, p. 58). Demander d'abord si un premier recensement existe.",
+  "EIT-2": "À demander au développement économique : des actions communes existent peut-être déjà.",
   "APP-1": "En 2024, 5 cantines du territoire sur 18 ont déclaré leurs achats sur « Ma cantine ». À compléter pour celles de NCPA.",
-  "APP-2": "D'abord fixer ce que « local » veut dire, puis faire le calcul à partir des factures.",
+  "APP-2": "Factures à demander à la restauration scolaire, après avoir fixé ce que « local » veut dire.",
   "ECO-2": "À relever dans les marchés de travaux de NCPA et des communes.",
-  "FON-2": "À noter lors des prochains rendez-vous avec les entreprises.",
+  "FON-2": "À demander au développement économique et au SYVEDAC, qui rencontrent les entreprises.",
   "CON-1": "D'abord choisir les labels à retenir, puis demander la liste à l'office de tourisme.",
   "CON-3": "À demander au SYVEDAC, qui mène déjà des animations en milieu scolaire (plan climat, p. 48).",
   "DUR-2": "À recenser auprès des associations et de Mobylis.",
-  "TRA-1": "Score à relever sur la plateforme Territoires en Transitions."
+  "TRA-1": "Score à relever sur la plateforme Territoires en Transitions.",
+  "APP-4": "À demander à la commande publique ou à la comptabilité.",
+  "ECO-3": "À demander à la CCI, à la CMA et aux organismes de formation.",
+  "EIT-4": "À demander au développement économique et à la direction des déchets.",
+  "EIT-5": "À demander à la direction des déchets et au SYVEDAC.",
+  "FON-3": "À demander au développement économique et à la commande publique.",
+  "CON-4": "À demander à la restauration scolaire : des pesées ont peut-être déjà été faites.",
+  "TRA-2": "À demander aux finances, après avoir fixé les dépenses à compter.",
+  "TRA-3": "À demander aux ressources humaines.",
+  "TRA-4": "À remplir avec les services, à partir de la liste des compétences de NCPA."
  },
  "photos": {
   "FON-1": {
@@ -46,6 +55,9 @@
   },
   "DUR-3": {
    "2026": 38
+  },
+  "DUR-5": {
+   "2026": 0.2
   }
  }
 }

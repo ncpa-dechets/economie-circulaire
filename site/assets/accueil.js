@@ -53,26 +53,26 @@
   const cases = (n, sur) => el("span", { "aria-hidden": "true" }, ...Array.from({ length: sur }, (_, i) => el("i", { class: i < n ? "plein" : null })));
   const jauge = p => { const [n, sur] = compte(p); return el("span", { class: "jauge", style: couleur(p) }, cases(n, sur), `${n || "Aucun"} indicateur${n > 1 ? "s" : ""} renseigné${n > 1 ? "s" : ""} sur ${sur}`); };
   const reperes = p => el("ul", { class: "connus" }, ...p.reperes.map(x => el("li", {}, el("b", {}, x.valeur), el("span", {}, x.nom), el("small", {}, x.note))));
-  /* Une fiche par indicateur, la même qu'il soit renseigné ou non. « collecte » dit quel effort reste à faire */
-  const ETATS = { jour: "À jour", ancien: "À actualiser", vide: "À collecter", demander: "À demander", organiser: "À organiser" };
-  const COLLECTE = { demander: "la donnée existe sans doute, il faut l'obtenir", organiser: "le suivi reste à mettre en place" };
-  const effort = x => x.etat === "vide" && x.collecte || x.etat;
+  /* Une fiche par indicateur, la même qu'il soit renseigné ou non. */
+  const ETATS = { jour: "À jour", ancien: "À actualiser", vide: "À demander ou à collecter" };
   function ficheSuivi(x) {
     const docs = window.INDICATEURS.documents, v = x.valeurs.at(-1), ligne = (t, d) => d ? [el("dt", {}, t), el("dd", {}, d)] : [];
-    return el("li", { class: v ? null : "vide" }, el("span", { class: "statut " + effort(x) }, ETATS[effort(x)]), el("h4", {}, x.nom),
-      el("p", { class: "valeur" }, ...(v ? [el("b", {}, nb(v[1], v[1] % 1 ? x.decimales : 0)), ` ${x.unite}, en ${v[0]}`] : ["Pas encore de valeur"])), el("p", {}, x.definition),
-      el("dl", {}, ...ligne("Objectif", !x.cible ? "Pas d'objectif chiffré" : x.cible.annee > window.INDICATEURS.annee_attendue && !x.cible.texte.includes(x.cible.annee) ? `D'ici ${x.cible.annee} : ${x.cible.texte}` : x.cible.texte), ...ligne("Point de départ", !v && x.depart), ...ligne(v ? "Source" : "Où chercher", v?.[2] || x.source), ...ligne("Service concerné", x.service), ...ligne("Où en est-on", x.avancement)),
-      x.documents.length ? el("small", {}, "Prévu par : ", ...x.documents.flatMap((d, i) => [i ? ", " : "", lien(docs[d.doc].lien + (d.page ? "#page=" + d.page : ""), docs[d.doc].court + (d.page ? `, page ${d.page}` : ""))])) : el("small", {}, "Ajouté par l'observatoire"));
+    // Mention réservée aux indicateurs mesurés comme le demande l'ADEME. Sinon, la fiche dit en quoi ils diffèrent
+    const ademe = x.documents.find(d => d.doc === "ademe");
+    return el("li", { class: v ? null : "vide" }, el("div", { class: "statuts" }, el("span", { class: "statut " + x.etat }, ETATS[x.etat]), ademe && !ademe.ecart ? el("span", { class: "statut ademe" }, "Indicateur ADEME") : null), el("h4", {}, x.nom),
+      el("p", { class: "valeur" }, ...(v ? [el("b", {}, nb(v[1], v[1] % 1 ? x.decimales : 0)), ` ${x.unite}, en ${v[0]}`] : ["Pas encore de valeur"])), el("p", {}, x.definition), v && x.note ? el("p", { class: "remarque" }, x.note) : null,
+      el("dl", {}, ...ligne("Objectif", !x.cible ? "Pas d'objectif chiffré" : x.cible.annee > window.INDICATEURS.annee_attendue && !x.cible.texte.includes(x.cible.annee) ? `D'ici ${x.cible.annee} : ${x.cible.texte}` : x.cible.texte), ...ligne("Point de départ", !v && x.depart), ...ligne(v ? "Source" : "Où chercher", v?.[2] || x.source), ...ligne("Service concerné", x.service), ...ligne("Où en est-on", x.avancement), ...ligne("Différence avec l'ADEME", ademe?.ecart)),
+      x.documents.length ? el("small", {}, "Prévu par : ", ...x.documents.flatMap((d, i) => [i ? ", " : "", lien(docs[d.doc].lien + (d.page ? "#page=" + d.page : ""), docs[d.doc].court + (d.page ? `, page ${d.page}` : ` (${d.ref})`))])) : el("small", {}, "Ajouté par l'observatoire"));
   }
-  function listeSuivie(p) {
-    const l = suivis(p), [n, sur] = compte(p), aFaire = Object.keys(COLLECTE).filter(k => l.some(x => effort(x) === k));
-    const reste = ["ancien", "demander", "organiser"].map(k => [l.filter(x => effort(x) === k).length, ETATS[k].toLowerCase()]).filter(([k]) => k).map(([k, t]) => `${k} ${t}`);
+  function blocSuivi(p, titre) {
+    const l = suivis(p), [n, sur] = compte(p);
+    const reste = ["ancien", "vide"].map(k => [l.filter(x => x.etat === k).length, ETATS[k].toLowerCase()]).filter(([k]) => k).map(([k, t]) => `${k} ${t}`);
     // Replié par défaut : seul le bilan se lit, le détail s'ouvre d'un clic
-    return [el("details", { class: "a-suivre" }, el("summary", {}, el("h3", {}, "Les indicateurs à suivre"), el("span", { class: "jauge" }, cases(n, sur), [`${n || "Aucun"} renseigné${n > 1 ? "s" : ""} sur ${sur}`, ...reste].join(", "))),
-      el("p", { class: "unite" }, "Liste proposée, à valider. Elle est tirée des documents de référence de la collectivité."),
-      el("ul", { class: "suivis" }, ...l.map(ficheSuivi)), aFaire.length ? el("p", { class: "note" }, aFaire.map(k => `${ETATS[k]} : ${COLLECTE[k]}`).join(". ") + ".") : null),
-      el("h3", { class: "titre-etat" }, "Repères sur le territoire"), reperes(p)];
+    return el("details", { class: "a-suivre" }, el("summary", {}, el("h3", {}, titre), el("span", { class: "jauge" }, cases(n, sur), [`${n || "Aucun"} renseigné${n > 1 ? "s" : ""} sur ${sur}`, ...reste].join(", "))),
+      el("p", { class: "unite" }, "Liste proposée, à valider. Elle est tirée des documents de référence de la collectivité et des indicateurs de l'ADEME."),
+      el("ul", { class: "suivis" }, ...l.map(ficheSuivi)), n < sur ? el("p", { class: "note" }, "Une donnée sans valeur existe peut-être déjà en interne : il reste à la demander ou à la collecter.") : null);
   }
+  const listeSuivie = p => [blocSuivi(p, "Les indicateurs à suivre"), el("h3", { class: "titre-etat" }, "Repères sur le territoire"), reperes(p)];
   /* Initiatives concrètes : une fiche par projet */
   const fichesProjets = l => el("ul", { class: "projets" + (l.length === 4 ? " deux" : "") }, ...l.map(x => el("li", {}, el("small", {}, x.annee ? `${x.ville}, ${x.annee}` : x.ville), el("h3", {}, x.titre), el("p", {}, x.texte), el("p", {}, el("b", {}, x.nom)), x.montant ? el("small", {}, `Aide de ${nb(x.montant)} €`) : null)));
   const legende = (l, rond) => el("div", { class: "leg" }, ...l.map(([n, c]) => el("span", {}, el("i", { style: `background:${c}${rond ? ";border-radius:50%" : ""}` }), n)));
@@ -112,6 +112,7 @@
         roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME. ", ...creditPhoto("accueil")))),
       el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
         el("ul", {}, ...PILIERS.filter(p => p.axe === cle).map(p => el("li", {}, el("a", { class: "q", href: "#" + p.id }, el("span", { class: "rond" }, icone(p.icone)), el("div", {}, el("small", {}, p.nom), el("h4", {}, p.q), el("p", {}, p.r), jauge(p)), p.mini()))))))),
+      el("section", { class: "large transversal" }, el("h2", {}, "Ce qui concerne tous les piliers"), el("p", {}, "Budget, formation, organisation : ces indicateurs montrent la place de l'économie circulaire dans la collectivité."), blocSuivi({ id: "transversal" }, "Les indicateurs transversaux")),
       el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#recyclage" }, "Voir la page Recyclage"))),
       el("section", { class: "large libre" }, el("h3", {}, "Explorer les données"), el("p", {}, "La carte des lieux, le détail par filière et par commune, les chiffres des déchets et les fichiers à télécharger restent accessibles dans un ", el("a", { href: "explorer.html" }, "espace séparé"), ".")));
     return { redessiner: () => {}, cartes: [] };
