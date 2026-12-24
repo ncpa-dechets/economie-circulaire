@@ -31,6 +31,12 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Contrôles des données (bloquants)
         run: python scripts/controler.py
+      # Les navigateurs gardent chaque fichier dix minutes. Sans numéro de version, une page à jour peut charger un ancien script et rester vide
+      - name: Version des scripts, des styles et des données
+        run: |
+          sed -i -E "s#(src|href)=\"((assets|data)/[^\"?]+\.(js|css))\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" site/*.html
+          if grep -nE '(src|href)="(assets|data)/[^"?]+\.(js|css)"' site/*.html; then exit 1; fi
+          grep -q "assets/suivi.js?v=${GITHUB_SHA::8}" site/suivi.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

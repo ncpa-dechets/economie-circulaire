@@ -35,6 +35,7 @@ La commande enchaîne sept étapes et s'arrête à la première erreur :
 
 Pour publier, enregistrer les changements (commit) puis les envoyer (push) sur `main`.
 GitHub relance les tests et les contrôles, et ne publie que s'ils réussissent.
+Il ajoute alors un numéro de version aux scripts, aux styles et aux données appelés par les pages (`suivi.js?v=…`). Sans lui, un navigateur peut associer une page à jour à un ancien script gardé en mémoire, et la page reste vide. Ne rien ajouter à la main dans `site/`.
 
 ## Suivre les indicateurs
 
