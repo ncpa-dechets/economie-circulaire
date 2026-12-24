@@ -38,7 +38,7 @@ GitHub relance les tests et les contrôles, et ne publie que s'ils réussissent.
 
 ## Suivre les indicateurs
 
-`site/suivi.html` présente la liste des indicateurs suivis dans la durée, leur source, leur objectif et leur état. Aucune page n'y renvoie, mais elle est publique : n'y mettre ni nom de personne ni information confidentielle.
+`site/suivi.html` présente la liste des indicateurs suivis dans la durée, leur source, leur objectif et leur état. Un lien y mène depuis l'en-tête de chaque page. Elle est publique : n'y mettre ni nom de personne ni information confidentielle.
 
 1. Ouvrir `site/data/suivi-indicateurs.xlsx`, remplir les cases jaunes de la feuille « Saisie », enregistrer et fermer.
 2. Lancer `python scripts/indicateurs.py`. Le classeur est relu et contrôlé, puis la page et le classeur sont régénérés. En cas d'erreur, rien n'est enregistré.

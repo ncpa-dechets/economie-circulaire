@@ -106,11 +106,11 @@
   }
 
   function accueil(m) {
-    m.append(bandeau("accueil", el("div", { class: "large titre-accueil" }, el("h1", {}, "Où en est l'économie circulaire sur notre territoire ?"),
+    m.append(bandeau("accueil", el("div", { class: "large titre-accueil" }, el("h1", {}, "Où en est l'économie circulaire sur le territoire ?"),
         el("p", { class: "chapeau" }, "Sept façons de produire et de consommer autrement, réunies en trois axes. Choisissez un pilier pour voir ce que l'on sait des 38 communes."))),
       el("section", { class: "ouverture" }, el("div", { class: "large" },
-        roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME. ", ...creditPhoto("accueil")))),
-      el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
+        roue(PILIERS, AXES), el("p", { class: "credit" }, "D'après le schéma de l'économie circulaire de l'ADEME."))),
+      el("section", { class: "large questions" }, el("h2", {}, "Une question par pilier"), el("p", {}, "Les barres montrent les indicateurs déjà renseignés. ", el("a", { href: "suivi.html" }, "Voir le suivi de tous les indicateurs")), ...Object.entries(AXES).map(([cle, axe]) => el("section", { id: "axe-" + cle, style: `--c:${axe.couleur}` }, el("h3", { class: "axe-titre" }, axe.nom),
         el("ul", {}, ...PILIERS.filter(p => p.axe === cle).map(p => el("li", {}, el("a", { class: "q", href: "#" + p.id }, el("span", { class: "rond" }, icone(p.icone)), el("div", {}, el("small", {}, p.nom), el("h4", {}, p.q), el("p", {}, p.r), jauge(p)), p.mini()))))))),
       el("section", { class: "large transversal" }, el("h2", {}, "Ce qui concerne tous les piliers"), el("p", {}, "Budget, formation, organisation : ces indicateurs montrent la place de l'économie circulaire dans la collectivité."), blocSuivi({ id: "transversal" }, "Les indicateurs transversaux")),
       el("section", { class: "large bilan" }, el("h2", {}, "Le bilan : ce qui finit quand même en déchet"), chiffres(), el("p", {}, el("a", { href: "#recyclage" }, "Voir la page Recyclage"))),
@@ -172,7 +172,7 @@
       volet("engage", large(engagees(e), el("p", { class: "note" }, "Relevé dans les documents cités. L'avancement réel reste à vérifier avec les services.")), ...(e.zoom ? [bloc(e.zoom)] : [])),
       volet("ailleurs", large(experiences(e))),
       volet("engager", large(...pistes(e))),
-      el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s)), el("li", {}, ...creditPhoto(e.id))))),
+      el("section", { class: "large methode" }, el("details", {}, el("summary", {}, "Sources et précautions"), el("ul", {}, ...e.sources.map(s => el("li", {}, s))))),
       el("nav", { class: "large voisins", "aria-label": "Piliers voisins" }, voisine(PILIERS[i - 1], "Précédent"), voisine(PILIERS[i + 1], "Suivant")));
     redessins.forEach(f => f());
     return { redessiner: () => redessins.forEach(f => f()), cartes: cartes.map(f => f()).filter(Boolean), quitter: suivre(m) };
@@ -200,10 +200,11 @@
     if (i < 0) m.removeAttribute("style"); else m.setAttribute("style", couleur(PILIERS[i]));
     m.replaceChildren(); bulle.cacher(); scrollTo(0, 0);
     document.title = (i < 0 ? "" : PILIERS[i].nom + " – ") + "Observatoire de l'économie circulaire";
+    document.getElementById("pied").replaceChildren(el("p", {}, collecte), el("p", {}, ...creditPhoto(i < 0 ? "accueil" : PILIERS[i].id)));
     page = i < 0 ? accueil(m) : pilier(m, PILIERS[i], i);
     if (i >= 0 && !cible(PILIERS[i])) document.getElementById(location.hash.slice(1)).scrollIntoView();
   }
-  document.getElementById("pied").textContent = `Données ouvertes collectées le ${new Date(D.collecte_le + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`;
+  const collecte = `Données ouvertes collectées le ${new Date(D.collecte_le + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`;
   addEventListener("hashchange", afficher);
   let w = innerWidth, t; addEventListener("resize", () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(() => page.redessiner(), 150); });
   afficher();
