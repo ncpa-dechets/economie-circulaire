@@ -106,6 +106,9 @@ footer{max-width:var(--col);margin:0 auto}
   .entree{grid-template-columns:minmax(0,1fr);grid-template-areas:"cercle" "offre" "demande" "dechets";gap:20px} .cercle{width:min(100%,430px);margin:0 auto} .groupe-axe.demande{grid-template-columns:minmax(0,1fr)} .groupe-axe.demande h2{text-align:left} .groupe-axe.demande .etiquette:nth-of-type(n){order:0}
 }
 @media(max-width:850px){.ouverture{padding:24px 0 20px} .ouverture h1{font-size:30px} .connus{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px} .connus b{font-size:25px} .titre-fiches{margin-top:36px}}
+/* Roue sur téléphone et tablette. Sans Calibri, les lettres sont plus larges : à 19px, « Demande et comportement » déborde de son arc et perd ses lettres de bord.
+   La taille des icônes est fixée ici, car certaines versions de Chrome appliquent les 55 % de .ico à la roue entière */
+@media(max-width:850px),(hover:none) and (pointer:coarse){.roue .nom-axe{font-size:16px;letter-spacing:0} .roue .suite-axe{font-size:15px} .noeud .ico{width:26px;height:26px}}
 
 /* Page en quatre volets : sommaire toujours visible, puis une partie par volet */
 .question,.methode,.voisins,.fil ol,main:has(.sommaire)~footer{max-width:1480px}
