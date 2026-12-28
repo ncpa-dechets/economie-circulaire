@@ -184,6 +184,11 @@
   const ANCIENNES = { "#carte": "#duree", "#dechets": "#recyclage", "#synthese": "#accueil", "#produire": "#approvisionnement", "#nourrir": "#approvisionnement", "#exemple": "#approvisionnement", "#construire": "#ecoconception", "#batir": "#ecoconception", "#cooperer": "#ecologie", "#entreprendre": "#ecologie",
     "#partager": "#fonctionnalite", "#accueillir": "#consommation", "#faire-durer": "#duree", "#equiper": "#duree", "#recycler": "#recyclage", "#bilan": "#recyclage" };
 
+  /* Sur téléphone, la liste des piliers se déplie sous ce bouton. Sur grand écran, elle est toujours visible et le bouton est masqué */
+  const ouvrirMenu = (fil, oui) => { fil.classList.toggle("ouvert", oui); fil.querySelector("button")?.setAttribute("aria-expanded", String(oui)); };
+  const menuPiliers = fil => { fil.classList.remove("ouvert"); return el("button", { type: "button", "aria-expanded": "false", "aria-controls": "liste-piliers", onclick: () => ouvrirMenu(fil, !fil.classList.contains("ouvert")) }, "Changer de pilier", el("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, el("path", { d: "M6 9l6 6 6-6" }))); };
+  document.getElementById("fil").addEventListener("keydown", e => { const fil = e.currentTarget; if (e.key === "Escape" && fil.classList.contains("ouvert")) { ouvrirMenu(fil, false); fil.querySelector("button").focus(); } });
+
   let page, affiche;
   function afficher() {
     if (location.hash === "#contenu") return;
@@ -196,7 +201,7 @@
     page?.quitter?.();
     page?.cartes.forEach(c => c.remove());
     fil.hidden = i < 0;
-    fil.replaceChildren(el("ol", {}, ...PILIERS.map((e, k) => el("li", { class: k === i ? "ici" : null, style: couleur(e) }, el("a", { href: "#" + e.id, "aria-current": k === i ? "page" : null, "aria-label": e.nom }, e.court || e.nom)))));
+    fil.replaceChildren(menuPiliers(fil), el("ol", { id: "liste-piliers" }, ...PILIERS.map((e, k) => el("li", { class: k === i ? "ici" : null, style: couleur(e) }, el("a", { href: "#" + e.id, "aria-current": k === i ? "page" : null, "aria-label": e.nom, onclick: () => ouvrirMenu(fil, false) }, el("span", { class: "court" }, e.court || e.nom), el("span", { class: "entier" }, e.nom))))));
     if (i < 0) m.removeAttribute("style"); else m.setAttribute("style", couleur(PILIERS[i]));
     m.replaceChildren(); bulle.cacher(); scrollTo(0, 0);
     document.title = (i < 0 ? "" : PILIERS[i].nom + " – ") + "Observatoire de l'économie circulaire";

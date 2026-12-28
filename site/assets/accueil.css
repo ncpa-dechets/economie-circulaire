@@ -1,7 +1,8 @@
 /* Accueil et pages des piliers : reprend les couleurs de site.css, change l'échelle et le rythme. */
 body{background:var(--craie);font-size:18px;line-height:1.55}
-:root{--col:1120px;--pale:#A9BAC4}
-.tete{display:flex;align-items:center;gap:20px;padding:12px 28px;border-top:4px solid var(--rouge);border-bottom:1px solid var(--trait)}
+/* --col : largeur unique de toutes les pages, en-tête compris. Les textes longs gardent leur propre limite */
+:root{--col:1480px;--pale:#A9BAC4}
+.tete{display:flex;align-items:center;gap:20px;padding:12px max(28px,calc((100% - var(--col))/2 + 28px));border-top:4px solid var(--rouge);border-bottom:1px solid var(--trait)}
 .tete .titre{color:var(--encre);text-decoration:none;font-weight:600;font-size:18px;line-height:1.25} .tete .suivi{margin-left:auto;font-size:16px} .tete .etat{margin-left:0}
 .retour{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 16px 7px 12px;border-radius:6px;background:var(--encre);color:#fff;font-size:16px;font-weight:600;line-height:1.3;text-decoration:none} .retour:hover{background:var(--rouge);color:#fff} .retour svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .retour[hidden]{display:none} .tete .retour:not([hidden])+.suivi{margin-left:0}
 .tete .suivi{padding:5px 14px;border:2px solid var(--encre);border-radius:6px;color:var(--encre);font-weight:600;line-height:1.3;text-decoration:none} .tete .suivi:hover{background:var(--encre);color:#fff}
@@ -29,7 +30,7 @@ h1,h2,h3{text-wrap:balance}
 .mini .bande{display:flex;gap:2px;height:22px;margin-bottom:6px} .mini .bande i{border-radius:2px}
 
 /* Fil des chapitres */
-.fil{border-bottom:1px solid var(--trait)} .fil ol{display:flex;gap:6px;list-style:none;margin:0 auto;padding:12px 28px;max-width:var(--col)} .fil li{flex:1;border-top:4px solid var(--trait);padding-top:6px;font-size:15px;line-height:1.3;color:var(--ardoise)} .fil li.ici{border-color:var(--c);color:var(--encre);font-weight:600}
+.fil{border-bottom:1px solid var(--trait)} .fil ol{display:flex;gap:6px;list-style:none;margin:0 auto;padding:12px 28px;max-width:var(--col)} .fil li{flex:1;border-top:4px solid var(--trait);padding-top:6px;font-size:15px;line-height:1.3;color:var(--ardoise)} .fil li.ici{border-color:var(--c);color:var(--encre);font-weight:600} .fil button,.fil .entier{display:none}
 
 /* Chapitre */
 .question{padding-top:48px;padding-bottom:40px} .question .rang{display:flex;align-items:center;gap:12px;color:var(--c);font-weight:600;font-size:20px;line-height:1.25;margin-bottom:12px} .rang small{display:block;font-size:15px;font-weight:400;color:var(--ardoise)} .question h1{font-size:44px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 18px} .question .reponse{font-size:24px;line-height:1.4;max-width:42ch}
@@ -45,7 +46,8 @@ footer{max-width:var(--col);margin:0 auto}
   body{font-size:17px} .large{padding-left:16px;padding-right:16px} .tete{padding:10px 16px;gap:8px 14px;flex-wrap:wrap} .tete .titre{flex:1 1 calc(100% - 160px)} .tete .etat{order:1;flex:none} .tete .suivi,.tete .retour{order:2;margin-left:0}
   .pourquoi{grid-template-columns:minmax(0,1fr);gap:24px} .question h1{font-size:33px} .question{padding-top:28px;padding-bottom:28px} .question .reponse{font-size:21px}
   .q{grid-template-columns:minmax(0,1fr);gap:12px} .q>.rond{display:none} .questions{padding-top:36px}
-  .fil ol{padding:10px 16px} .fil li{font-size:0;padding:0} .fil li.ici{flex:4;font-size:15px;padding-top:6px}
+  .fil button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 16px;border:0;background:none;font-weight:600;cursor:pointer} .fil button:focus-visible{outline-offset:-3px} .fil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .fil.ouvert svg{transform:rotate(180deg)}
+  .fil ol{display:none;padding:0 16px 12px} .fil.ouvert ol{display:grid;gap:4px} .fil li{border-top:0;border-left:4px solid var(--c);font-size:17px} .fil li.ici{background:var(--vert-clair)} .fil .court{display:none} .fil .entier{display:inline}
 }
 @media print{.tete .suivi,.retour,.fil,.voisins,.bouton{display:none}}
 
@@ -63,11 +65,14 @@ footer{max-width:var(--col);margin:0 auto}
 .fil li{padding-top:0} .fil a{display:block;padding-top:6px;color:inherit;text-decoration:none} .fil a:hover{color:var(--c)}
 .voisins a{display:block;max-width:46%;text-decoration:none} .voisins a:last-child{text-align:right} .voisins a:hover b{color:var(--rouge)} .voisins small{font-size:15px;color:var(--ardoise)}
 .echanges table{font-size:16px} .echanges th,.echanges td{text-align:left;position:static;padding:9px 12px 9px 0} .echanges td:nth-child(2){font-weight:600}
-@media(max-width:850px){.plan,.preuve .plan{height:350px}.fil a{padding-top:8px;min-height:22px}.pourquoi{padding-top:36px}}
+@media(max-width:850px){.plan,.preuve .plan{height:350px}.fil a{display:flex;align-items:center;min-height:44px;padding:4px 12px}.pourquoi{padding-top:36px}}
 
+
+/* Consigne affichée quand un seul doigt glisse sur une carte */
+.deux-doigts{position:absolute;inset:0;z-index:1100;display:grid;place-items:center;padding:24px;text-align:center;text-wrap:balance;font-size:19px;font-weight:600;color:#fff;background:rgba(20,26,24,.62);opacity:0;pointer-events:none;transition:opacity .2s} .deux-doigts.vu{opacity:1}
 
 /* Grande carte d'ouverture d'un pilier (vitrine.js). */
-.ample{max-width:1480px;margin:0 auto;padding:0 28px 48px} .ample :is(h2,h3){font-size:24px;margin-bottom:14px}
+.ample{max-width:var(--col);margin:0 auto;padding:0 28px 48px} .ample :is(h2,h3){font-size:24px;margin-bottom:14px}
 .vitrine{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:stretch} .vitrine .plan{height:clamp(500px,74vh,760px)}
 .cats{display:flex;flex-direction:column;gap:8px}
 .cat{--c:var(--encre);flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px 8px 12px;background:var(--craie);border:1px solid var(--trait);border-radius:8px;cursor:pointer;line-height:1.25}
@@ -88,7 +93,7 @@ footer{max-width:var(--col);margin:0 auto}
 
 /* L'écologie industrielle, en clair */
 .eit{padding-top:56px}.eit>p+p{margin-top:12px}.eit h3{font-size:28px;margin-bottom:12px}.eit>p{max-width:72ch}
-.eit>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin:20px 0} .eit>div>div{border-top:3px solid var(--vert);padding-top:10px} .eit small{display:block;font-size:15px;color:var(--ardoise);margin-top:8px} .eit h4{font-size:20px;margin:0 0 4px}
+.eit>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;max-width:1120px;margin:20px 0} .eit>div>div{border-top:3px solid var(--vert);padding-top:10px} .eit small{display:block;font-size:15px;color:var(--ardoise);margin-top:8px} .eit h4{font-size:20px;margin:0 0 4px}
 @media(max-width:850px){.eit{padding-top:40px}.eit>div{grid-template-columns:minmax(0,1fr)}}
 
 /* Sous-partie d'un pilier, avec sa grande carte */
@@ -111,11 +116,10 @@ footer{max-width:var(--col);margin:0 auto}
 @media(max-width:850px),(hover:none) and (pointer:coarse){.roue .nom-axe{font-size:16px;letter-spacing:0} .roue .suite-axe{font-size:15px} .noeud .ico{width:26px;height:26px}}
 
 /* Page en quatre volets : sommaire toujours visible, puis une partie par volet */
-.question,.methode,.voisins,.fil ol,main:has(.sommaire)~footer{max-width:1480px}
 .sommaire{position:sticky;top:0;z-index:10;background:var(--craie);border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
-.sommaire ol{display:flex;gap:8px 36px;list-style:none;margin:0 auto;padding:0 28px;max-width:1480px} .sommaire a{display:block;padding:13px 0 10px;border-bottom:4px solid transparent;color:var(--encre);text-decoration:none;line-height:1.25} .sommaire a:hover{border-color:var(--trait)}
+.sommaire ol{display:flex;gap:8px 36px;list-style:none;margin:0 auto;padding:0 28px;max-width:var(--col)} .sommaire a{display:block;padding:13px 0 10px;border-bottom:4px solid transparent;color:var(--encre);text-decoration:none;line-height:1.25} .sommaire a:hover{border-color:var(--trait)}
 .sommaire a[aria-current]{border-color:var(--c);font-weight:600} .sommaire span{color:var(--ardoise);font-weight:400}
-.volet{scroll-margin-top:50px;padding:48px 0 56px} .volet+.volet{border-top:1px solid var(--trait)} .volet>.large,.volet>.ample{max-width:1480px} .volet .preuve>.large{max-width:1480px}
+.volet{scroll-margin-top:50px;padding:48px 0 56px} .volet+.volet{border-top:1px solid var(--trait)}
 .titre-volet{margin-bottom:24px} .titre-volet h2{font-size:32px;line-height:1.2;margin-bottom:2px} .titre-volet p{color:var(--ardoise)}
 .volet .connus{list-style:none;margin:0 0 40px;padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .large:has(>.connus)+:is(.partie,.pourquoi){margin-top:0;padding-top:0;border-top:0} .volet :is(.partie,.pourquoi)+.preuve{margin-top:48px}

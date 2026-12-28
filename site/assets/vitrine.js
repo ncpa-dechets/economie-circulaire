@@ -2,10 +2,19 @@
 "use strict";
 const RAMPE = ["#EEF0E6", "#CDD4B4", "#A3AF82", "#74834F", "#434E2B"];
 
+/* Écran tactile : un doigt fait défiler la page, deux doigts déplacent et agrandissent la carte */
+const TACTILE = matchMedia("(hover:none) and (pointer:coarse)").matches;
+function deuxDoigts(h) {
+  const aide = el("p", { class: "deux-doigts", "aria-hidden": "true" }, "Utilisez deux doigts pour déplacer la carte");
+  let t; h.append(aide);
+  h.addEventListener("touchmove", e => { clearTimeout(t); aide.classList.toggle("vu", e.touches.length === 1); t = setTimeout(() => aide.classList.remove("vu"), 1200); }, { passive: true });
+}
+
 /* Fond de carte */
 function socle(h, options) {
-  const map = L.map(h, { zoomControl: false, scrollWheelZoom: false, minZoom: 8, maxZoom: 18, ...options }), toile = document.createElement("canvas");
+  const map = L.map(h, { zoomControl: false, scrollWheelZoom: false, dragging: !TACTILE, minZoom: 8, maxZoom: 18, ...options }), toile = document.createElement("canvas");
   L.control.zoom({ position: "topright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(map); map.attributionControl.setPrefix(false);
+  if (TACTILE) deuxDoigts(h);
   const fond = () => window.maplibregl && L.maplibreGL && (toile.getContext("webgl2") || toile.getContext("webgl")) ? L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/positron", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map) : null;
   return { map, fond };
 }
